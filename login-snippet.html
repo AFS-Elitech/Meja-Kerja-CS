@@ -1,0 +1,40 @@
+<div id="login">
+ <section class="lg-stage" aria-label="Sambutan">
+  <div class="lg-wall" id="wall" aria-hidden="true"><i></i><i></i></div>
+  <div class="lg-deco" aria-hidden="true"><b class="c1"></b><b class="c2"></b><b class="c3"></b><b class="r1"></b><b class="s1"></b><b class="s2"></b><b class="d1"></b></div>
+  <header class="lg-hello">
+   <h1>Halo, Selamat Datang!</h1>
+   <p>Siap memulai aktivitas hari ini?</p>
+  </header>
+  <div class="lg-bear" id="bear" data-s="idle" aria-hidden="true"><div class="lg-track" id="track"><div class="lg-float">
+   <img data-s="idle" class="on" src="assets/bear/idle.webp" width="741" height="1069" style="--h:94.2%" alt="">
+   <img data-s="watching" src="assets/bear/watching.webp" width="702" height="1135" style="--h:100%" alt="" loading="lazy">
+   <img data-s="cover" src="assets/bear/cover.webp" width="639" height="1094" style="--h:96.5%" alt="" loading="lazy">
+   <img data-s="peek" src="assets/bear/peek.webp" width="663" height="1090" style="--h:96.1%" alt="" loading="lazy">
+   <img data-s="laugh" src="assets/bear/laugh.webp" width="694" height="1082" style="--h:95.4%" alt="" loading="lazy">
+   <img data-s="celebrate" src="assets/bear/celebrate.webp" width="764" height="1046" style="--h:92.2%" alt="" loading="lazy">
+  </div></div></div>
+  <p class="lg-cap" id="cap" hidden><i class="fas fa-cake-candles"></i><span>Today's Sweet Inspiration</span><b id="capn"></b></p>
+ </section>
+
+ <section class="lg-panel">
+  <form id="lg" class="lg-card">
+   <div class="lg-brand"><img src="https://i.ibb.co.com/7dw6NGZM/elitech-id-plain.png" alt="Elitech"><span>Meja Kerja CS</span></div>
+   <h2 id="lh">Welcome Back!</h2>
+   <p class="lg-sub" id="lsub">Silakan masuk untuk melanjutkan pekerjaan Anda.</p>
+
+   <label class="lg-f"><span class="lg-l">Nama</span><span class="lg-i"><i class="fas fa-user"></i><input id="ln" autocomplete="username" required></span></label>
+
+   <label class="lg-f" id="lsqw" hidden><span class="lg-l">Pertanyaan keamanan</span><span class="lg-i"><i class="fas fa-circle-question"></i><select id="lsq"><option>Memuat…</option></select></span></label>
+   <div class="lg-f lg-q" id="lqt" hidden><span class="lg-l">Pertanyaan keamanan</span><b id="lqtx"></b></div>
+   <label class="lg-f" id="ljw" hidden><span class="lg-l" id="ljl">Jawaban rahasia</span><span class="lg-i"><i class="fas fa-key"></i><input id="lj" autocomplete="off"></span></label>
+
+   <label class="lg-f" id="lpw"><span class="lg-l" id="lpl">Password</span><span class="lg-i pw"><i class="fas fa-lock"></i><input id="lp" type="password" autocomplete="current-password" required><button type="button" id="eye" aria-label="Tampilkan password"><i class="fas fa-eye"></i></button></span></label>
+
+   <div id="le" role="alert"></div>
+   <button class="lg-btn" id="lbtn">Masuk</button>
+   <p class="lnk"><button type="button" data-m="reg">Buat akun</button> <span data-m="sp">·</span> <button type="button" data-m="rst">Lupa password?</button><button type="button" data-m="in" hidden>← Kembali ke halaman masuk</button></p>
+   <p class="lg-foot">Meja Kerja CS · Versi 1.0 · Elitech</p>
+  </form>
+ </section>
+</div>
