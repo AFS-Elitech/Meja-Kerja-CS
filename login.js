@@ -46,11 +46,13 @@
   function desiredState() {
     if (forcedState) return forcedState;
     var active = document.activeElement;
+    /* State mengikuti field yang sedang aktif, bukan sekadar isi field.
+       Nama = watching; password tersembunyi = cover; password terlihat = peek. */
     if (passwordWrap && !passwordWrap.hidden &&
-        (active === passwordInput || active === eyeButton || passwordInput.value.length > 0)) {
+        (active === passwordInput || active === eyeButton)) {
       return passwordInput.type === 'text' ? 'peek' : 'cover';
     }
-    if (active === nameInput || active === answerInput || active === questionSelect) return 'watching';
+    if (active === nameInput) return 'watching';
     return 'idle';
   }
 
