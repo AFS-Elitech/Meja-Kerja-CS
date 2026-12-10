@@ -103,6 +103,7 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="login.css">
+<link rel="stylesheet" href="bear.css">
 </head>
 <body>
 <div id="login">
@@ -113,14 +114,32 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
    <h1>Halo, Selamat Datang!</h1>
    <p>Siap memulai aktivitas hari ini?</p>
   </header>
-  <div class="lg-bear" id="bear" data-s="idle" aria-hidden="true"><div class="lg-track" id="track"><div class="lg-float">
-   <img data-s="idle" class="on" src="assets/bear/idle.webp" width="741" height="1069" style="--h:94.2%" alt="">
-   <img data-s="watching" src="assets/bear/watching.webp" width="702" height="1135" style="--h:100%" alt="" loading="lazy">
-   <img data-s="cover" src="assets/bear/cover.webp" width="639" height="1094" style="--h:96.5%" alt="" loading="lazy">
-   <img data-s="peek" src="assets/bear/peek.webp" width="663" height="1090" style="--h:96.1%" alt="" loading="lazy">
-   <img data-s="laugh" src="assets/bear/laugh.webp" width="694" height="1082" style="--h:95.4%" alt="" loading="lazy">
-   <img data-s="celebrate" src="assets/bear/celebrate.webp" width="764" height="1046" style="--h:92.2%" alt="" loading="lazy">
-  </div></div></div>
+<div class="lg-bear" id="bear" data-s="idle" aria-hidden="true"><div class="mb-track" id="track">
+ <img class="mb-l mb-sh" src="assets/bear/effects/shadow.png" alt="">
+ <div class="mb-float"><div class="mb-react">
+  <div class="mb-rig">
+   <img class="mb-l" src="assets/bear/body/body%20base.png" alt="">
+   <img class="mb-l mb-arm-rest" src="assets/bear/arms/arm%20left%20rest.png" alt="">
+   <img class="mb-l mb-arm-rest" src="assets/bear/arms/arm%20right%20rest.png" alt="">
+   <img class="mb-l mb-arm-up" src="assets/bear/arms/arm%20left%20raised.png" alt="">
+   <img class="mb-l mb-arm-up" src="assets/bear/arms/arm%20right%20raised.png" alt="">
+   <div class="mb-hd"><div class="hdi">
+    <img class="mb-l" src="assets/bear/body/ears.png" alt="">
+    <img class="mb-l" src="assets/bear/body/head.png" alt="">
+    <img class="mb-l mb-ec" src="assets/bear/face/eyes%20closed.png" alt="">
+    <img class="mb-l mb-eo" src="assets/bear/face/eyes%20open.png" alt="">
+    <div class="mb-pm"><img class="mb-l mb-pu" src="assets/bear/face/pupils.png" alt=""></div>
+    <img class="mb-l mb-mo n" src="assets/bear/face/mouth%20neutral.png" alt="">
+    <img class="mb-l mb-mo s" src="assets/bear/face/mouth%20smile.png" alt="">
+    <img class="mb-l mb-mo l" src="assets/bear/face/mouth%20laugh.png" alt="">
+   </div></div>
+  </div>
+  <img class="mb-l mb-pz" data-p="cover" src="assets/bear/poses/cover.webp" alt="">
+  <img class="mb-l mb-pz" data-p="peek" src="assets/bear/poses/peek.webp" alt="">
+  <img class="mb-l mb-pz" data-p="laugh" src="assets/bear/poses/laugh.webp" alt="">
+  <img class="mb-l mb-sp" src="assets/bear/effects/celebration%20sparkles.png" alt="">
+ </div></div>
+</div></div>
   <p class="lg-cap" id="cap" hidden><i class="fas fa-cake-candles"></i><span>Today's Sweet Inspiration</span><b id="capn"></b></p>
  </section>
 
