@@ -121,8 +121,10 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
  <div class="lf"><form id="lg">
   <h2 id="lh">Selamat datang kembali</h2>
   <label class="f">Nama<input id="ln" autocomplete="username" required></label>
-  <label class="f">Password<div class="pw"><input id="lp" type="password" autocomplete="current-password" required><button type="button" id="eye" aria-label="Tampilkan password"><i class="fas fa-eye"></i></button></div></label>
-  <label class="f" id="lkw" hidden>Kode admin<input id="lk" type="password" autocomplete="off" placeholder="Minta ke admin"></label>
+  <label class="f" id="lsqw" hidden>Pertanyaan keamanan<select id="lsq"><option>Memuat…</option></select></label>
+  <div class="f" id="lqt" hidden>Pertanyaan keamanan<b id="lqtx" style="color:var(--text);font-size:.95rem;font-weight:600"></b></div>
+  <label class="f" id="ljw" hidden><span id="ljl">Jawaban rahasia</span><input id="lj" autocomplete="off"></label>
+  <label class="f" id="lpw"><span id="lpl">Password</span><div class="pw"><input id="lp" type="password" autocomplete="current-password" required><button type="button" id="eye" aria-label="Tampilkan password"><i class="fas fa-eye"></i></button></div></label>
   <div id="le" role="alert"></div>
   <button class="btn p" id="lbtn">Masuk</button>
   <p class="soft lnk"><button type="button" data-m="reg">Buat akun</button> <span data-m="sp">·</span> <button type="button" data-m="rst">Lupa password?</button><button type="button" data-m="in" hidden>← Kembali ke halaman masuk</button></p>
@@ -363,12 +365,20 @@ function editMemo(){var d=S.d,v=d.values;
   function(o){o.kategoriKode=d.kategoriKode;return api('memoUbah',[d.nomor,o,d.versi])},function(){bukaDetail('memo',d.nomor);if(S.k=='memo'&&S.v=='d')S.lp=muat()})}
 
 /* ---------- login, daftar, lupa password ---------- */
-var LM='in',LT={in:['Selamat datang kembali','Masuk'],reg:['Buat akun baru','Daftar'],rst:['Atur ulang password','Simpan password baru']};
-function lmode(m){LM=m;$('lh').textContent=LT[m][0];$('lbtn').textContent=LT[m][1];$('lkw').hidden=m=='in';$('lk').required=m!='in';$('lp').autocomplete=m=='in'?'current-password':'new-password';$('lp').placeholder=m=='in'?'':'Minimal 8 karakter';$('le').textContent='';
- [].forEach.call(document.querySelectorAll('[data-m]'),function(b){b.hidden=m=='in'?b.dataset.m=='in':b.dataset.m!='in'})}
+var LM='in',RS=0,SQ=null,LH={in:'Selamat datang kembali',reg:'Buat akun baru',rst:'Lupa password'};
+function pertanyaan(){return SQ?Promise.resolve(SQ):api('pertanyaanDaftar').then(function(l){SQ=l;return l})}
+function lui(){var rst=LM=='rst',s1=rst&&RS==1;
+ $('lh').textContent=LH[LM];$('lbtn').textContent=LM=='in'?'Masuk':LM=='reg'?'Daftar':s1?'Simpan password baru':'Lanjut';
+ $('lsqw').hidden=LM!='reg';$('lqt').hidden=!s1;$('ljw').hidden=!(LM=='reg'||s1);$('lpw').hidden=rst&&!s1;
+ $('lp').required=!$('lpw').hidden;$('lj').required=!$('ljw').hidden;$('ln').readOnly=s1;
+ $('lpl').textContent=s1?'Password baru':'Password';$('ljl').textContent=s1?'Jawabanmu':'Jawaban rahasia (ingat baik-baik)';
+ $('lp').autocomplete=LM=='in'?'current-password':'new-password';$('lp').placeholder=LM=='in'?'':'Minimal 8 karakter';
+ [].forEach.call(document.querySelectorAll('[data-m]'),function(x){x.hidden=LM=='in'?x.dataset.m=='in':x.dataset.m!='in'})}
+function lmode(m){LM=m;RS=0;$('le').textContent='';$('lj').value='';$('lp').value='';lui();
+ if(m=='reg')pertanyaan().then(function(l){$('lsq').innerHTML=l.map(function(q,i){return '<option value="'+i+'">'+esc(q)+'</option>'}).join('')}).catch(function(e){$('le').className='bad';$('le').textContent=e.message})}
 document.querySelector('.lnk').addEventListener('click',function(e){var b=e.target.closest('button');if(b)lmode(b.dataset.m)});
 function keluar(msg){if(!msg&&sessionStorage.getItem('mkcs_token'))api('logout').catch(function(){});
- sessionStorage.removeItem('mkcs_token');sessionStorage.removeItem('mkcs_nama');clearInterval(S.pi);
+ sessionStorage.removeItem('mkcs_token');sessionStorage.removeItem('mkcs_nama');sessionStorage.removeItem('mkcs_perlu');clearInterval(S.pi);
  S.id='';S.d=null;S.opsi=null;S.kp=null;S.nm=null;S.ld=0;G.flat=[];G.q='';
  ['list','det','dash','gp','np'].forEach(function(i){$(i).innerHTML=''});$('gq').value='';$('lq').value='';$('nb').hidden=true;
  [].forEach.call(document.querySelectorAll('.mo'),function(m){m.remove()});fo(false);gOpen(false);nOpen(false);
@@ -379,14 +389,21 @@ function masuk(anim){var go=function(){$('login').hidden=true;$('app').hidden=fa
   var k=location.hash.match(/^#\/(komplain|perbaikan|memo|token)\/(.+)$/),t=k&&k[1]!='token'?k[1]:(ls('mkcs_tab')||'komplain');if(!K[t])t='komplain';
   setTab(t,k&&k[1]!='token'?'d':'r');
   if(k){try{var id=decodeURIComponent(k[2]);k[1]=='token'?openToken(id):App.open(k[1],id)}catch(e){}}
-  notif();clearInterval(S.pi);S.pi=setInterval(notif,60000)};
+  notif();clearInterval(S.pi);S.pi=setInterval(notif,60000);if(sessionStorage.getItem('mkcs_perlu'))setTimeout(fSetQ,700)};
  if(anim){$('login').classList.add('out');setTimeout(go,450)}else go()}
 $('eye').onclick=function(){var p=$('lp'),s=p.type=='password';p.type=s?'text':'password';this.firstChild.className='fas fa-eye'+(s?'-slash':'')};
-$('lg').addEventListener('submit',function(e){e.preventDefault();var b=$('lbtn'),m=LM;b.disabled=true;b.textContent='Memproses...';$('le').textContent='';
- var p=m=='in'?api('login',[$('ln').value,$('lp').value]):api(m=='reg'?'register':'resetPassword',[$('ln').value,$('lp').value,$('lk').value]);
- p.then(function(r){if(m=='in'){sessionStorage.setItem('mkcs_token',r.token);sessionStorage.setItem('mkcs_nama',r.nama);$('lp').value='';b.disabled=false;b.textContent='Masuk';masuk(true)}
-  else{$('lp').value='';$('lk').value='';lmode('in');$('le').className='ok';$('le').textContent=r;b.disabled=false}})
- .catch(function(er){b.disabled=false;b.textContent=LT[m][1];$('le').className='bad';$('le').textContent=er.message})});
+$('lg').addEventListener('submit',function(e){e.preventDefault();var bt=$('lbtn'),m=LM,n=$('ln').value,p;bt.disabled=true;bt.textContent='Memproses...';$('le').textContent='';
+ if(m=='in')p=api('login',[n,$('lp').value]);
+ else if(m=='reg')p=api('register',[n,$('lp').value,+$('lsq').value,$('lj').value]);
+ else if(RS==0)p=api('pertanyaanLupa',[n]);
+ else p=api('resetPassword',[n,$('lj').value,$('lp').value]);
+ p.then(function(r){bt.disabled=false;
+  if(m=='in'){sessionStorage.setItem('mkcs_token',r.token);sessionStorage.setItem('mkcs_nama',r.nama);if(r.perlu)sessionStorage.setItem('mkcs_perlu','1');$('lp').value='';lui();masuk(true)}
+  else if(m=='rst'&&RS==0){RS=1;$('lqtx').textContent=r;lui();$('lj').focus()}
+  else{lmode('in');$('le').className='ok';$('le').textContent=r}})
+ .catch(function(er){bt.disabled=false;lui();$('le').className='bad';$('le').textContent=er.message})});
+function fSetQ(){pertanyaan().then(function(l){form('Pasang pertanyaan keamanan',[['q','Pertanyaan (dipakai kalau lupa password)',l,1],['jawab','Jawaban rahasia','text',1]],{q:l[0]},
+ function(o){return api('setPertanyaan',[l.indexOf(o.q),o.jawab])},function(){sessionStorage.removeItem('mkcs_perlu')})}).catch(function(){})}
 $('out').onclick=function(){keluar()};
 function tema(t,s){document.documentElement.dataset.theme=t;if(s)ls('mkcs_tema',t);$('th').firstChild.className='fas fa-'+(t=='dark'?'sun':'moon')}
 $('th').onclick=function(){tema(document.documentElement.dataset.theme=='dark'?'light':'dark',1)};
