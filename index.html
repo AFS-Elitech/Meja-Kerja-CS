@@ -19,17 +19,6 @@ input,select,textarea{font:inherit;color:var(--text)}
 .tk{color:var(--ac);font-weight:600;text-decoration:underline dotted;cursor:pointer}.soft{color:var(--soft)}.bad{color:var(--bad)}.ok{color:var(--ok)}
 @keyframes fade{from{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(14px)}}@keyframes pop{from{opacity:0;transform:scale(.96)}}
 @keyframes sh{to{background-position:0 50%}}@keyframes grow{from{transform:scaleX(0)}}
-#login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;transition:opacity .4s var(--e),transform .4s var(--e)}
-#login.out{opacity:0;transform:scale(.97)}
-.lb{background:#0028B3;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:56px;animation:fade .8s var(--e)}
-.lb img{height:28px;filter:brightness(0) invert(1);align-self:flex-start;animation:pop .8s var(--e)}
-.lb h1{font-size:2.3rem;margin:22px 0 10px;animation:up .8s var(--e) .1s backwards}
-.lb p{opacity:.8;max-width:34ch;line-height:1.6;animation:up .8s var(--e) .2s backwards}
-.lf{display:grid;place-items:center;padding:24px}
-.lf form{width:min(380px,100%);display:grid;gap:14px;animation:pop .8s var(--e) .15s backwards}
-.lf h2{font-size:1.5rem}
-.pw{position:relative}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:6px 10px;color:var(--soft)}
-.lnk button{color:var(--ac);font-weight:600;text-decoration:underline}
 .f{display:grid;gap:5px;font-size:.78rem;color:var(--soft);font-weight:500}
 .f input,.f select,.f textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);font-size:.95rem;outline:none}
 .f input:focus,.f select:focus,.f textarea:focus{border-color:var(--ac);background:var(--card)}
@@ -106,7 +95,6 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
 .mb h2{margin-bottom:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b3140;color:#fff;padding:9px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:100;max-width:90vw}#toast.show{opacity:1}
 @media(max-width:900px){
- #login{grid-template-columns:1fr}.lb{display:none}
  #app{display:block;height:auto}.main{display:block}.pane{overflow:visible}#list{overflow:visible}#dash{overflow:visible}
  .dp{position:fixed;inset:0;top:60px;z-index:40;background:var(--bg);padding:14px;display:none}body.det .dp{display:block}body.det .pane:first-child{display:none}
  .back{display:block}.brand span,#hi,.gs kbd{display:none}.gs{margin-left:0}
@@ -114,21 +102,48 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
 @media(max-width:640px){.g{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="login.css">
 </head>
 <body>
 <div id="login">
- <div class="lb"><img src="https://i.ibb.co.com/7dw6NGZM/elitech-id-plain.png" alt="Elitech"><h1>Meja Kerja CS</h1><p>Komplain, perbaikan, dan memo customer service dalam satu tempat.</p></div>
- <div class="lf"><form id="lg">
-  <h2 id="lh">Selamat datang kembali</h2>
-  <label class="f">Nama<input id="ln" autocomplete="username" required></label>
-  <label class="f" id="lsqw" hidden>Pertanyaan keamanan<select id="lsq"><option>Memuat…</option></select></label>
-  <div class="f" id="lqt" hidden>Pertanyaan keamanan<b id="lqtx" style="color:var(--text);font-size:.95rem;font-weight:600"></b></div>
-  <label class="f" id="ljw" hidden><span id="ljl">Jawaban rahasia</span><input id="lj" autocomplete="off"></label>
-  <label class="f" id="lpw"><span id="lpl">Password</span><div class="pw"><input id="lp" type="password" autocomplete="current-password" required><button type="button" id="eye" aria-label="Tampilkan password"><i class="fas fa-eye"></i></button></div></label>
-  <div id="le" role="alert"></div>
-  <button class="btn p" id="lbtn">Masuk</button>
-  <p class="soft lnk"><button type="button" data-m="reg">Buat akun</button> <span data-m="sp">·</span> <button type="button" data-m="rst">Lupa password?</button><button type="button" data-m="in" hidden>← Kembali ke halaman masuk</button></p>
- </form></div>
+ <section class="lg-stage" aria-label="Sambutan">
+  <div class="lg-wall" id="wall" aria-hidden="true"><i></i><i></i></div>
+  <div class="lg-deco" aria-hidden="true"><b class="c1"></b><b class="c2"></b><b class="c3"></b><b class="r1"></b><b class="s1"></b><b class="s2"></b><b class="d1"></b></div>
+  <header class="lg-hello">
+   <h1>Halo, Selamat Datang!</h1>
+   <p>Siap memulai aktivitas hari ini?</p>
+  </header>
+  <div class="lg-bear" id="bear" data-s="idle" aria-hidden="true"><div class="lg-track" id="track"><div class="lg-float">
+   <img data-s="idle" class="on" src="assets/bear/idle.webp" width="741" height="1069" style="--h:94.2%" alt="">
+   <img data-s="watching" src="assets/bear/watching.webp" width="702" height="1135" style="--h:100%" alt="" loading="lazy">
+   <img data-s="cover" src="assets/bear/cover.webp" width="639" height="1094" style="--h:96.5%" alt="" loading="lazy">
+   <img data-s="peek" src="assets/bear/peek.webp" width="663" height="1090" style="--h:96.1%" alt="" loading="lazy">
+   <img data-s="laugh" src="assets/bear/laugh.webp" width="694" height="1082" style="--h:95.4%" alt="" loading="lazy">
+   <img data-s="celebrate" src="assets/bear/celebrate.webp" width="764" height="1046" style="--h:92.2%" alt="" loading="lazy">
+  </div></div></div>
+  <p class="lg-cap" id="cap" hidden><i class="fas fa-cake-candles"></i><span>Today's Sweet Inspiration</span><b id="capn"></b></p>
+ </section>
+
+ <section class="lg-panel">
+  <form id="lg" class="lg-card">
+   <div class="lg-brand"><img src="https://i.ibb.co.com/7dw6NGZM/elitech-id-plain.png" alt="Elitech"><span>Meja Kerja CS</span></div>
+   <h2 id="lh">Welcome Back!</h2>
+   <p class="lg-sub" id="lsub">Silakan masuk untuk melanjutkan pekerjaan Anda.</p>
+
+   <label class="lg-f"><span class="lg-l">Nama</span><span class="lg-i"><i class="fas fa-user"></i><input id="ln" autocomplete="username" required></span></label>
+
+   <label class="lg-f" id="lsqw" hidden><span class="lg-l">Pertanyaan keamanan</span><span class="lg-i"><i class="fas fa-circle-question"></i><select id="lsq"><option>Memuat…</option></select></span></label>
+   <div class="lg-f lg-q" id="lqt" hidden><span class="lg-l">Pertanyaan keamanan</span><b id="lqtx"></b></div>
+   <label class="lg-f" id="ljw" hidden><span class="lg-l" id="ljl">Jawaban rahasia</span><span class="lg-i"><i class="fas fa-key"></i><input id="lj" autocomplete="off"></span></label>
+
+   <label class="lg-f" id="lpw"><span class="lg-l" id="lpl">Password</span><span class="lg-i pw"><i class="fas fa-lock"></i><input id="lp" type="password" autocomplete="current-password" required><button type="button" id="eye" aria-label="Tampilkan password"><i class="fas fa-eye"></i></button></span></label>
+
+   <div id="le" role="alert"></div>
+   <button class="lg-btn" id="lbtn">Masuk</button>
+   <p class="lnk"><button type="button" data-m="reg">Buat akun</button> <span data-m="sp">·</span> <button type="button" data-m="rst">Lupa password?</button><button type="button" data-m="in" hidden>← Kembali ke halaman masuk</button></p>
+   <p class="lg-foot">Meja Kerja CS · Versi 1.0 · Elitech</p>
+  </form>
+ </section>
 </div>
 
 <div id="app" hidden>
@@ -365,7 +380,7 @@ function editMemo(){var d=S.d,v=d.values;
   function(o){o.kategoriKode=d.kategoriKode;return api('memoUbah',[d.nomor,o,d.versi])},function(){bukaDetail('memo',d.nomor);if(S.k=='memo'&&S.v=='d')S.lp=muat()})}
 
 /* ---------- login, daftar, lupa password ---------- */
-var LM='in',RS=0,SQ=null,LH={in:'Selamat datang kembali',reg:'Buat akun baru',rst:'Lupa password'};
+var LM='in',RS=0,SQ=null,LH={in:'Welcome Back!',reg:'Buat akun baru',rst:'Lupa password'};
 function pertanyaan(){return SQ?Promise.resolve(SQ):api('pertanyaanDaftar').then(function(l){SQ=l;return l})}
 function lui(){var rst=LM=='rst',s1=rst&&RS==1;
  $('lh').textContent=LH[LM];$('lbtn').textContent=LM=='in'?'Masuk':LM=='reg'?'Daftar':s1?'Simpan password baru':'Lanjut';
@@ -413,5 +428,6 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)noti
 lmode('in');
 if(sessionStorage.getItem('mkcs_token'))masuk(false);
 </script>
+<script src="login.js"></script>
 </body>
 </html>
