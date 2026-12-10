@@ -1,9 +1,14 @@
 /* ===== Login Meja Kerja CS (redesign, maskot setengah badan). Hanya menyentuh #login. ===== */
-#login{--p:#415C7A;--pd:#30465F;--pl:#6F87A0;--sb:#EAF0F6;--sf:#F8FAFC;--t:#202A35;--t2:#788493;--bd:#E3E9EF;--er:#B3382C;--ok:#2E7D32;--e:cubic-bezier(.22,1,.36,1);
- display:flex;min-height:100vh;grid-template-columns:none;background:#fff;color:var(--t);font-family:'Plus Jakarta Sans',system-ui,sans-serif;position:relative;overflow:hidden;
+#login{--p:#415C7A;--pd:#30465F;--pl:#6F87A0;--sb:#EAF0F6;--sf:#F8FAFC;--t:#202A35;--t2:#788493;--bd:#E3E9EF;--er:#B3382C;--ok:#2E7D32;--e:cubic-bezier(.22,1,.36,1);--fh:46px;
+ display:flex;align-items:flex-start;min-height:100vh;grid-template-columns:none;background:#fff;color:var(--t);font-family:'Plus Jakarta Sans',system-ui,sans-serif;position:relative;overflow:hidden;
  transition:opacity .4s var(--e),transform .4s var(--e)}
 #login.out{opacity:0;transform:scale(.97)}
-#login *{font-family:inherit}
+/* footer hitam: z-index 2, di atas dekorasi (1) dan di bawah maskot (3) */
+#login::after{content:'Aftersales \00A9  2026';position:fixed;left:0;right:0;bottom:0;height:var(--fh);z-index:2;display:flex;align-items:center;justify-content:center;background:#111;color:rgba(255,255,255,.82);font-size:12.5px;font-weight:500;letter-spacing:.06em;pointer-events:none}
+#login *:not(.fas):not(.far):not(.fab):not(.fa-solid){font-family:inherit}
+/* Penyebab ikon berbentuk kotak: aturan "#login *{font-family:inherit}" (spesifisitas tinggi) menimpa font Font Awesome pada <i class="fas ...">, sehingga karakter ikon dirender dengan font teks. Dua aturan ini memulihkannya. */
+#login .fas,#login .fa-solid{font-family:"Font Awesome 6 Free";font-weight:900;font-style:normal}
+#login .far{font-family:"Font Awesome 6 Free";font-weight:400;font-style:normal}
 
 /* ---- sisi kiri: panggung maskot ---- */
 .lg-stage{
@@ -11,12 +16,12 @@
  --bs:clamp(520px,min(52vw,94vh),880px);
  --drop:17%;
  position:relative;flex:55 1 0;min-width:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
- padding:clamp(28px,6vh,64px) 32px 0;overflow:hidden;animation:lgFade .9s var(--e)}
+ padding:clamp(28px,6vh,64px) 32px 0;overflow:hidden}
 .lg-wall{position:absolute;inset:0;z-index:0;opacity:.3;pointer-events:none;
  -webkit-mask-image:radial-gradient(ellipse 85% 70% at 50% 88%,#000 0,transparent 74%);mask-image:radial-gradient(ellipse 85% 70% at 50% 88%,#000 0,transparent 74%)}
 .lg-wall i{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity 1.6s ease}
 .lg-wall i.on{opacity:1}
-.lg-deco{position:absolute;inset:0;z-index:1;pointer-events:none}
+.lg-deco{position:absolute;inset:0;z-index:1;pointer-events:none;animation:lgFade .9s var(--e)}
 .lg-deco b{position:absolute;display:block}
 .lg-deco .c1{width:clamp(420px,56vw,760px);aspect-ratio:1;border-radius:50%;background:var(--sb);opacity:.8;left:50%;bottom:-24%;transform:translateX(-50%)}
 .lg-deco .c2{width:150px;height:150px;border-radius:50%;background:var(--sb);top:-40px;left:-40px;opacity:.9}
@@ -31,12 +36,12 @@
 .lg-hello p{margin-top:8px;color:var(--t2);font-size:clamp(1rem,1.3vw,1.15rem)}
 
 /* maskot: kanvas persegi, bagian bawah sengaja keluar dari tepi bawah panggung (overflow:hidden di .lg-stage) */
-.lg-bear{position:absolute;z-index:2;left:50%;bottom:0;width:var(--bs);height:var(--bs);transform:translate(-50%,var(--drop));pointer-events:none}
+.lg-bear{position:absolute;z-index:3;animation:lgFade 1s var(--e);left:50%;bottom:0;width:var(--bs);height:var(--bs);transform:translate(-50%,var(--drop));pointer-events:none}
 .lg-cap{position:absolute;z-index:4;left:24px;bottom:20px;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:20px;background:rgba(255,255,255,.88);border:1px solid var(--bd);font-size:.78rem;color:var(--t2);backdrop-filter:blur(6px)}
 .lg-cap i{color:var(--p)}.lg-cap b{color:var(--pd);font-weight:600}
 
 /* ---- sisi kanan: kartu login ---- */
-.lg-panel{flex:45 1 0;min-width:0;display:grid;place-items:center;min-height:100vh;padding:28px;background:var(--sf);border-left:1px solid var(--bd);position:relative;z-index:4}
+.lg-panel{flex:45 1 0;min-width:0;display:grid;place-items:center;height:calc(100vh - var(--fh));padding:28px;background:var(--sf);border-left:1px solid var(--bd);position:relative;z-index:1}
 .lg-card{width:min(410px,100%);display:grid;gap:14px;padding:34px 32px 24px;background:#fff;border:1px solid var(--bd);border-radius:20px;box-shadow:0 10px 40px rgba(48,70,95,.1);animation:lgUp .8s var(--e) .1s backwards}
 .lg-card.shake{animation:lgShake .5s ease}
 .lg-brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--pd)}
@@ -91,10 +96,11 @@
  .lg-stage{--bs:clamp(250px,min(78vw,44vh),360px);--drop:0;height:auto;flex:none;overflow:visible;padding:18px 20px 0}
  .lg-hello h1{font-size:1.5rem}
  .lg-hello p{font-size:.9rem;margin-top:4px}
- .lg-bear{position:relative;left:auto;bottom:auto;transform:none;margin:4px auto calc(var(--bs)*-.2)}
+ .lg-bear{position:relative;left:auto;bottom:auto;transform:none;margin:4px auto calc(var(--bs)*-.2);z-index:2}
+ #login::after{z-index:6}
  .lg-cap{display:none}
  .lg-deco .c1{bottom:-10%}
- .lg-panel{min-height:0;padding:0 16px 28px;background:#fff;border:0}
+ .lg-panel{height:auto;position:relative;z-index:3;padding:0 16px calc(28px + var(--fh));background:#fff;border:0}
  .lg-card{padding:26px 22px 20px;box-shadow:0 10px 30px rgba(48,70,95,.12)}
  .lg-card h2{font-size:1.4rem}
 }
