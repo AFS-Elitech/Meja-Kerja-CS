@@ -1,21 +1,25 @@
-/* ===== Login Meja Kerja CS: maskot, wallpaper harian, mikro-interaksi =====
+/* ===== Login Meja Kerja CS: maskot berlapis, wallpaper harian, mikro-interaksi =====
    Tidak menyentuh autentikasi. Hanya MENGAMATI: fokus input, tipe field password,
    pesan hasil di #le (diisi kode lama dari respons server), dan fungsi masuk(). */
 (function () {
   var $ = function (i) { return document.getElementById(i); };
   var lg = $('login'), bear = $('bear');
   if (!lg || !bear) return;
-  var track = $('track'), imgs = [].slice.call(bear.querySelectorAll('img')),
-      ln = $('ln'), lp = $('lp'), lj = $('lj'), lsq = $('lsq'), le = $('le'), card = $('lg'),
+  var ln = $('ln'), lp = $('lp'), lj = $('lj'), lsq = $('lsq'), le = $('le'), card = $('lg'),
       RM = matchMedia('(prefers-reduced-motion:reduce)').matches,
       cur = 'idle', lock = '', lt = 0, pend = 0;
 
-  /* ---------- pose maskot (satu gambar per pose, crossfade) ---------- */
-  function show(s) {
-    if (s === cur) return;
-    cur = s; bear.dataset.s = s;
-    imgs.forEach(function (i) { i.classList.toggle('on', i.dataset.s === s); });
+  /* ---------- laporan aset yang gagal dimuat (tidak diganti diam-diam) ---------- */
+  window.BEAR_MISSING = [];
+  function cekAset() {
+    window.BEAR_MISSING = [].slice.call(bear.querySelectorAll('img')).filter(function (i) { return !(i.complete && i.naturalWidth > 0); })
+      .map(function (i) { return decodeURIComponent(i.getAttribute('src')); });
+    if (window.BEAR_MISSING.length) console.error('[Maskot] aset tidak bisa dimuat:\n' + window.BEAR_MISSING.join('\n'));
   }
+  if (document.readyState === 'complete') setTimeout(cekAset, 800); else addEventListener('load', function () { setTimeout(cekAset, 800); });
+
+  /* ---------- state maskot ---------- */
+  function show(s) { if (s === cur) return; cur = s; bear.dataset.s = s; look(); }
   function calc() {
     if (lock) return lock;
     var a = document.activeElement, isi = lp.value.length > 0;
@@ -30,6 +34,44 @@
   lg.addEventListener('focusout', function () { setTimeout(upd, 0); });
   lp.addEventListener('input', upd);
   new MutationObserver(upd).observe(lp, { attributes: true, attributeFilter: ['type'] });   // ikon mata (tampil/sembunyi password)
+
+  /* ---------- mata dan kepala mengikuti kursor, atau menoleh ke form saat mengetik nama ---------- */
+  var px = 0, py = 0, tx = 0, ty = 0, gx = 0, gy = 0, hx = 0, hy = 0, raf = 0;
+  var clamp = function (v) { return Math.max(-1, Math.min(1, v)); };
+  function look() {
+    if (cur === 'watching') { tx = .9; ty = .25; }          // menoleh ke form di sisi kanan
+    else if (cur === 'idle') { tx = px; ty = py; }
+    else { tx = 0; ty = 0; }
+    if (RM) { gx = hx = tx; gy = hy = ty; paint(); } else if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function paint() {
+    bear.style.setProperty('--gx', gx.toFixed(3)); bear.style.setProperty('--gy', gy.toFixed(3));
+    bear.style.setProperty('--hx', hx.toFixed(3)); bear.style.setProperty('--hy', hy.toFixed(3));
+  }
+  function tick() {
+    gx += (tx - gx) * .22; gy += (ty - gy) * .22;     // mata: cepat (sekitar 200 ms)
+    hx += (tx - hx) * .1;  hy += (ty - hy) * .1;      // kepala: lebih lambat (sekitar 400 ms)
+    paint();
+    raf = (Math.abs(tx - gx) + Math.abs(ty - gy) + Math.abs(tx - hx) + Math.abs(ty - hy) > .004) ? requestAnimationFrame(tick) : 0;
+  }
+  if (!RM && matchMedia('(hover:hover)').matches) {
+    addEventListener('pointermove', function (e) {
+      if (lg.hidden || e.pointerType === 'touch') return;
+      var r = bear.getBoundingClientRect();
+      px = clamp((e.clientX - (r.left + r.width / 2)) / (innerWidth / 2));
+      py = clamp((e.clientY - (r.top + r.height * .25)) / (innerHeight / 2));
+      look();
+    }, { passive: true });
+  }
+
+  /* ---------- kedip acak (hanya saat tubuh berlapis tampil) ---------- */
+  (function blink() {
+    if (!RM && !lg.hidden && (cur === 'idle' || cur === 'watching')) {
+      bear.classList.add('blink'); setTimeout(function () { bear.classList.remove('blink'); }, 140);
+      if (Math.random() < .2) setTimeout(function () { bear.classList.add('blink'); setTimeout(function () { bear.classList.remove('blink'); }, 120); }, 260);
+    }
+    setTimeout(blink, 2200 + Math.random() * 3800);
+  })();
 
   /* ---------- hasil autentikasi asli ---------- */
   card.addEventListener('submit', function () { pend = 1; setTimeout(function () { pend = 0; }, 20000); });
@@ -59,24 +101,6 @@
   function sub() { $('lsub').textContent = SUB[$('lh').textContent.trim()] || ''; }
   new MutationObserver(sub).observe($('lh'), { childList: true, characterData: true, subtree: true }); sub();
 
-  /* ---------- gerak halus mengikuti kursor ---------- */
-  if (!RM && matchMedia('(hover:hover)').matches) {
-    var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
-    var clamp = function (v) { return Math.max(-1, Math.min(1, v)); };
-    var tick = function () {
-      cx += (tx - cx) * 0.08; cy += (ty - cy) * 0.08;
-      track.style.transform = 'translate3d(' + (cx * 10).toFixed(2) + 'px,' + (cy * 4).toFixed(2) + 'px,0) rotate(' + (cx * 2.2).toFixed(2) + 'deg)';
-      raf = (Math.abs(tx - cx) > 0.002 || Math.abs(ty - cy) > 0.002) ? requestAnimationFrame(tick) : 0;
-    };
-    addEventListener('pointermove', function (e) {
-      if (lg.hidden || e.pointerType === 'touch') return;
-      var r = bear.getBoundingClientRect();
-      tx = clamp((e.clientX - (r.left + r.width / 2)) / (innerWidth / 2));
-      ty = clamp((e.clientY - (r.top + r.height * 0.3)) / (innerHeight / 2));
-      if (!raf) raf = requestAnimationFrame(tick);
-    }, { passive: true });
-  }
-
   /* ---------- Daily Dessert: foto lokal, sama untuk semua orang pada tanggal yang sama (WIB) ---------- */
   var D = [['strawberry-cheesecake', 'Strawberry Cheesecake'], ['chocolate-lava-cake', 'Chocolate Lava Cake'], ['matcha-tiramisu', 'Matcha Tiramisu'],
     ['blueberry-pancake', 'Blueberry Pancake'], ['french-macarons', 'French Macarons'], ['croissant', 'Croissant'], ['ice-cream-sundae', 'Ice Cream Sundae'],
@@ -103,10 +127,7 @@
     });
   }
   var idle = window.requestIdleCallback || function (f) { setTimeout(f, 300); };
-  idle(function () {
-    imgs.forEach(function (i) { var p = new Image(); p.src = i.src; });   // siapkan semua pose agar pergantian tanpa jeda
-    dessert();
-  });
+  idle(dessert);
   setInterval(dessert, 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) dessert(); });
 })();
