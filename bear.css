@@ -1,52 +1,68 @@
-/* ===== Maskot Elitech (layer + pose). Muat SETELAH login.css. Hanya menyentuh #bear. ===== */
-/* Ukuran dan posisi (setengah badan) diatur oleh --bs dan --drop di .lg-stage (login.css). Semua layer berbagi satu kanvas persegi yang sama, tidak ada layer yang dipotong sendiri. */
-#bear{--e:cubic-bezier(.22,1,.36,1)}
-.mb-track{position:absolute;inset:0;transform:translate3d(calc(var(--hx,0)*1.2%),0,0);will-change:transform}
+/* ===== Maskot Elitech (layer + pose) v2. Muat SETELAH login.css. Hanya menyentuh #bear. ===== */
+/* Ukuran/posisi diatur --bs dan --drop di .lg-stage (login.css). Semua layer berbagi satu kanvas persegi. */
+#bear{--e:cubic-bezier(.22,1,.36,1);--ease:cubic-bezier(.45,.05,.25,1);--dur:.45s}
+.mb-track{position:absolute;inset:0;transform:translate3d(calc(var(--hx,0)*1.2%),0,0);transition:transform .9s var(--e);will-change:transform}
 .mb-l,.mb-hd,.hdi,.mb-pm,.mb-rig,.mb-float,.mb-react{position:absolute;inset:0;width:100%;height:100%}
 .mb-l{object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
-.mb-float{transform-origin:50% 100%;animation:mbBreath 4s ease-in-out infinite}
+
+/* idle: melayang pelan (6.4s, 8px) + napas halus (5s). Memakai properti translate/scale terpisah agar berjalan independen. */
+.mb-float{transform-origin:50% 100%;animation:mbFloat 6.4s ease-in-out infinite,mbBreath 5s ease-in-out infinite}
 .mb-react{transform-origin:50% 100%}
-.mb-sh{opacity:.9;transform-origin:50% 96%;animation:mbShadow 4s ease-in-out infinite}
-.mb-rig{transition:opacity .25s ease .1s}
-#bear[data-s=cover] .mb-rig,#bear[data-s=peek] .mb-rig,#bear[data-s=laugh] .mb-rig{opacity:0}
+.mb-sh{opacity:.9;transform-origin:50% 96%;animation:mbShadow 6.4s ease-in-out infinite}
 
-/* kepala: mengikuti kursor / form, plus goyang pelan saat diam */
-.mb-hd{transform-origin:51% 41%;transform:translate(calc(var(--hx,0)*.9%),calc(var(--hy,0)*.5%)) rotate(calc(var(--hx,0)*2.6deg))}
-.hdi{transform-origin:51% 41%;animation:mbSway 6.5s ease-in-out infinite}
+/* ---- rig berlapis <-> pose penuh: crossfade tanpa "dip" ----
+   Prinsip: lapisan yang masuk memudar di ATAS lapisan lama yang tetap 100% buram,
+   lapisan lama baru disembunyikan setelah transisi selesai (delay = --dur).
+   Saat kembali ke rig, rig langsung buram di bawah dan pose memudar keluar. Tidak ada momen setengah transparan. */
+.mb-rig{opacity:1;transition:opacity .01s linear}
+#bear:is([data-s=cover],[data-s=peek],[data-s=laugh]) .mb-rig{opacity:0;transition:opacity .01s linear var(--dur)}
 
-/* mata */
-.mb-ec{opacity:0;transition:opacity .06s}
-.mb-eo,.mb-pm{transition:opacity .06s}
+.mb-pz{opacity:0;z-index:1;transform:none;will-change:opacity;transition:opacity var(--dur) var(--ease)}
+#bear:is([data-s=cover],[data-s=peek],[data-s=laugh]) .mb-pz{transition:opacity .01s linear var(--dur)}
+#bear[data-s=cover] .mb-pz[data-p=cover],
+#bear[data-s=peek] .mb-pz[data-p=peek],
+#bear[data-s=laugh] .mb-pz[data-p=laugh]{opacity:1;z-index:2;transition:opacity var(--dur) var(--ease)}
+
+/* kepala: ikut kursor/form dengan easing halus; menuju netral saat pose penuh agar posisinya cocok */
+.mb-hd{transform-origin:51% 41%;transform:translate(calc(var(--hx,0)*.9%),calc(var(--hy,0)*.5%)) rotate(calc(var(--hx,0)*2.6deg));transition:transform .5s var(--ease)}
+#bear:is([data-s=cover],[data-s=peek],[data-s=laugh]) .mb-hd{transform:none}
+.hdi{transform-origin:51% 41%;animation:mbSway 8s ease-in-out infinite}
+
+/* mata: pupil digeser di dalam bentuk mata (mask), kedip lewat eyes closed */
+.mb-ec{opacity:0;transition:opacity .08s}
+.mb-eo,.mb-pm{transition:opacity .08s}
 .mb-pm{-webkit-mask:url("assets/bear/face/eyes%20open.png") center/contain no-repeat;mask:url("assets/bear/face/eyes%20open.png") center/contain no-repeat}
-.mb-pu{transform:translate(calc(var(--gx,0)*.7%),calc(var(--gy,0)*.5%))}
+.mb-pu{transform:translate(calc(var(--gx,0)*.7%),calc(var(--gy,0)*.5%));transition:transform .35s ease-out}
 #bear.blink .mb-ec{opacity:1}#bear.blink .mb-eo,#bear.blink .mb-pm{opacity:0}
 
-/* mulut dan lengan per state */
-.mb-mo{opacity:0;transition:opacity .3s ease}
-.mb-mo.n{opacity:1}
-#bear[data-s=watching] .mb-mo.n,#bear[data-s=celebrate] .mb-mo.n{opacity:0}
-#bear[data-s=watching] .mb-mo.s,#bear[data-s=celebrate] .mb-mo.l{opacity:1}
-.mb-arm-up{opacity:0;transform:translateY(5%);transform-origin:50% 60%;transition:opacity .35s ease,transform .6s var(--e)}
-.mb-arm-rest{transition:opacity .3s ease}
-#bear[data-s=celebrate] .mb-arm-up{opacity:1;transform:none}
-#bear[data-s=celebrate] .mb-arm-rest{opacity:0}
+/* mulut: yang aktif memudar di atas, yang lama bertahan sampai selesai */
+.mb-mo{opacity:0;z-index:1;transition:opacity .01s linear .28s}
+#bear .mb-mo.n,#bear[data-s=watching] .mb-mo.s,#bear[data-s=celebrate] .mb-mo.l{opacity:1;z-index:2;transition:opacity .28s var(--ease)}
+#bear[data-s=watching] .mb-mo.n,#bear[data-s=celebrate] .mb-mo.n{opacity:0;z-index:1;transition:opacity .01s linear .28s}
 
-/* pose lengkap */
-.mb-pz{opacity:0;transform:translateY(2.2%) scale(.985);transform-origin:50% 100%;transition:opacity .3s ease,transform .5s var(--e)}
-#bear[data-s=cover] .mb-pz[data-p=cover],#bear[data-s=peek] .mb-pz[data-p=peek],#bear[data-s=laugh] .mb-pz[data-p=laugh]{opacity:1;transform:none}
+/* lengan: terangkat naik sambil memudar masuk, lengan istirahat memudar keluar bersamaan */
+.mb-arm-rest{opacity:1;transition:opacity .3s ease}
+.mb-arm-up{opacity:0;transform:translateY(6%) scale(.985);transform-origin:50% 60%;transition:opacity var(--dur) var(--ease),transform .8s var(--e)}
+#bear[data-s=celebrate] .mb-arm-up{opacity:1;transform:none}
+#bear[data-s=celebrate] .mb-arm-rest{opacity:0;transition:opacity .3s ease .1s}
 
 /* percikan perayaan */
-.mb-sp{opacity:0;transform:scale(.9);transition:opacity .35s ease,transform .7s var(--e)}
-#bear[data-s=celebrate] .mb-sp{opacity:1;transform:none;animation:mbSpark 1.5s ease-in-out .5s infinite alternate}
+.mb-sp{z-index:6;opacity:0;transform:scale(.9);transition:opacity .45s ease .15s,transform .9s var(--e)}
+#bear[data-s=celebrate] .mb-sp{opacity:1;transform:none;animation:mbSpark 2s ease-in-out .6s infinite alternate}
 
 /* reaksi tubuh */
-#bear[data-s=laugh] .mb-react{animation:mbWobble .5s ease-in-out 4}
-#bear[data-s=celebrate] .mb-react{animation:mbBounce .6s cubic-bezier(.3,1.5,.5,1) 3}
+#bear[data-s=laugh] .mb-react{animation:mbWobble .7s ease-in-out .1s 3}
+#bear[data-s=celebrate] .mb-react{animation:mbBounce .8s cubic-bezier(.3,1.3,.5,1) .05s 2}
 
-@keyframes mbBreath{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-1.1%) scaleY(1.012)}}
-@keyframes mbShadow{0%,100%{transform:scaleX(1);opacity:.9}50%{transform:scaleX(.95);opacity:.7}}
-@keyframes mbSway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.2deg)}}
-@keyframes mbWobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg) translateY(-1%)}75%{transform:rotate(3deg) translateY(-1%)}}
-@keyframes mbBounce{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-4.5%) scale(1.02)}}
+@keyframes mbFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes mbBreath{0%,100%{scale:1 1}50%{scale:1 1.008}}
+@keyframes mbShadow{0%,100%{transform:scaleX(1);opacity:.9}50%{transform:scaleX(.96);opacity:.72}}
+@keyframes mbSway{0%,100%{transform:rotate(-.8deg)}50%{transform:rotate(.9deg)}}
+@keyframes mbWobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-2.2deg) translateY(-.8%)}75%{transform:rotate(2.2deg) translateY(-.8%)}}
+@keyframes mbBounce{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-3.5%) scale(1.015)}}
 @keyframes mbSpark{from{transform:scale(1);opacity:.85}to{transform:scale(1.04) rotate(1deg);opacity:1}}
-@media(prefers-reduced-motion:reduce){.mb-rig,.mb-pz,.mb-mo,.mb-arm-up,.mb-sp{transition-duration:.01s}}
+@media(prefers-reduced-motion:reduce){
+ #bear *{animation:none!important}
+ #bear{--dur:.01s}
+ .mb-track,.mb-hd,.mb-pu,.mb-arm-up,.mb-sp{transition-duration:.01s}
+}
