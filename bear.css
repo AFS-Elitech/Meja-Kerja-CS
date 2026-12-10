@@ -1,5 +1,5 @@
 /* ===== Maskot Elitech (layer + pose). Muat SETELAH login.css. Hanya menyentuh #bear. ===== */
-#login .lg-bear{aspect-ratio:1/1;height:clamp(300px,66vh,680px);max-width:100%}
+/* Ukuran dan posisi (setengah badan) diatur oleh --bs dan --drop di .lg-stage (login.css). Semua layer berbagi satu kanvas persegi yang sama, tidak ada layer yang dipotong sendiri. */
 #bear{--e:cubic-bezier(.22,1,.36,1)}
 .mb-track{position:absolute;inset:0;transform:translate3d(calc(var(--hx,0)*1.2%),0,0);will-change:transform}
 .mb-l,.mb-hd,.hdi,.mb-pm,.mb-rig,.mb-float,.mb-react{position:absolute;inset:0;width:100%;height:100%}
@@ -14,7 +14,7 @@
 .mb-hd{transform-origin:51% 41%;transform:translate(calc(var(--hx,0)*.9%),calc(var(--hy,0)*.5%)) rotate(calc(var(--hx,0)*2.6deg))}
 .hdi{transform-origin:51% 41%;animation:mbSway 6.5s ease-in-out infinite}
 
-/* mata: pupil digeser di dalam bentuk mata (dipotong dengan mask), kedip dengan eyes closed */
+/* mata */
 .mb-ec{opacity:0;transition:opacity .06s}
 .mb-eo,.mb-pm{transition:opacity .06s}
 .mb-pm{-webkit-mask:url("assets/bear/face/eyes%20open.png") center/contain no-repeat;mask:url("assets/bear/face/eyes%20open.png") center/contain no-repeat}
@@ -31,7 +31,7 @@
 #bear[data-s=celebrate] .mb-arm-up{opacity:1;transform:none}
 #bear[data-s=celebrate] .mb-arm-rest{opacity:0}
 
-/* pose lengkap: cover (password), peek (password terlihat), laugh (login gagal) */
+/* pose lengkap */
 .mb-pz{opacity:0;transform:translateY(2.2%) scale(.985);transform-origin:50% 100%;transition:opacity .3s ease,transform .5s var(--e)}
 #bear[data-s=cover] .mb-pz[data-p=cover],#bear[data-s=peek] .mb-pz[data-p=peek],#bear[data-s=laugh] .mb-pz[data-p=laugh]{opacity:1;transform:none}
 
