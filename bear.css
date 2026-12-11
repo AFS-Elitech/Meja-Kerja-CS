@@ -1,5 +1,4 @@
-/* Elitech bear: rig 2D berlapis dari PNG 1000x1000 dengan koordinat kanvas yang sama.
-   Semua part tetap pada kanvas induknya; transform hanya memutar/menggeser anggota badan. */
+/* Elitech bear rig — semua PNG memakai kanvas 1000x1000 dan koordinat global yang sama. */
 #bear{--ease:cubic-bezier(.22,1,.36,1);--smooth:cubic-bezier(.45,.05,.25,1)}
 #bear .mb-track,#bear .mb-float,#bear .mb-react,#bear .mb-rig,
 #bear .mb-l,#bear .mb-hd,#bear .hdi,#bear .mb-arm-back,#bear .mb-arm-front{
@@ -11,15 +10,15 @@
 #bear .mb-rig{isolation:isolate}
 #bear .mb-body{z-index:1}
 #bear .mb-arm-back{z-index:2}
-#bear .mb-hd{z-index:3;transform-origin:50% 43%;transition:transform .48s var(--smooth)}
+#bear .mb-hd{z-index:3;transform-origin:50% 43%;transition:transform .52s var(--smooth)}
 #bear .hdi{transform-origin:50% 43%;animation:bearSway 8s ease-in-out infinite}
 #bear .mb-arm-front{z-index:4}
 #bear .mb-ear{z-index:1}
 #bear .mb-head{z-index:2}
 #bear .mb-brow{z-index:3}
-#bear .mb-eye-open{z-index:4;opacity:1;transition:opacity .09s}
-#bear .mb-eye-close{z-index:5;opacity:0;transition:opacity .09s}
-#bear .mb-pupil{z-index:6;opacity:1;transform:translate(calc(var(--gx,0)*.32%),calc(var(--gy,0)*.25%));transition:transform .22s ease-out,opacity .09s}
+#bear .mb-eye-open{z-index:4;opacity:1;transition:opacity .1s ease}
+#bear .mb-eye-close{z-index:5;opacity:0;transition:opacity .1s ease}
+#bear .mb-pupil{z-index:6;opacity:1;transform:translate(calc(var(--gx,0)*1.05%),calc(var(--gy,0)*.72%));transition:transform .22s ease-out,opacity .1s ease}
 #bear.blink .mb-eye-open,#bear.blink .mb-pupil{opacity:0}
 #bear.blink .mb-eye-close{opacity:1}
 #bear .mb-mouth{z-index:7;opacity:0;transition:opacity .16s ease}
@@ -27,12 +26,11 @@
 #bear[data-s=laugh] .mouth-neutral,#bear[data-s=celebrate] .mouth-neutral{opacity:0}
 #bear[data-s=laugh] .mouth-laugh{opacity:1}
 #bear[data-s=celebrate] .mouth-smile{opacity:1}
-#bear .mb-arm-layer{z-index:auto;opacity:0;transform:translate3d(0,0,0);transition:opacity .18s ease,transform .62s var(--ease);will-change:transform,opacity}
+#bear .mb-arm-layer{z-index:auto;opacity:0;transform:translate3d(0,0,0);transition:opacity .16s ease,transform .58s var(--ease);will-change:transform,opacity}
 #bear .arm-rest{opacity:1}
 #bear .arm-cover,#bear .arm-thumb{opacity:0}
 
-/* Titik pivot mengikuti anatomi pada kanvas 1000 x 1000.
-   Bear-left berada di sisi kanan layar; bear-right berada di sisi kiri layar. */
+/* Pivot anatomis. Bear-left berada di kanan layar, bear-right di kiri layar. */
 #bear [data-side=left][data-part=upper]{transform-origin:73% 47%}
 #bear [data-side=left][data-part=forearm]{transform-origin:79% 61%}
 #bear [data-side=left][data-part=hand]{transform-origin:82% 71%}
@@ -40,28 +38,21 @@
 #bear [data-side=right][data-part=forearm]{transform-origin:21% 61%}
 #bear [data-side=right][data-part=hand]{transform-origin:18% 71%}
 
-/* Password fokus: tangan naik dari posisi santai ke posisi menutup mata.
-   Layer pengganti sudah disiapkan di koordinat pose target, lalu dianimasikan masuk. */
-#bear .arm-cover[data-side=left][data-part=upper]{transform:translate(2.8%,7%) rotate(9deg)}
-#bear .arm-cover[data-side=left][data-part=forearm]{transform:translate(2.5%,8%) rotate(-8deg)}
-#bear .arm-cover[data-side=left][data-part=hand]{transform:translate(2%,9%) rotate(-7deg)}
-#bear .arm-cover[data-side=right][data-part=upper]{transform:translate(-2.8%,7%) rotate(-9deg)}
-#bear .arm-cover[data-side=right][data-part=forearm]{transform:translate(-2.5%,8%) rotate(8deg)}
-#bear .arm-cover[data-side=right][data-part=hand]{transform:translate(-2%,9%) rotate(7deg)}
-#bear[data-s=cover] .arm-rest{opacity:0}
-#bear[data-s=cover] .arm-cover{opacity:1;transform:none}
+/* CLOSE EYES — kedua lengan terangkat, telapak menutup area mata. */
+#bear[data-s=close-eyes] .arm-rest{opacity:0}
+#bear[data-s=close-eyes] .arm-cover{opacity:1;transform:none}
+#bear[data-s=close-eyes] .mb-eye-open,#bear[data-s=close-eyes] .mb-pupil{opacity:0}
+#bear[data-s=close-eyes] .mb-eye-close{opacity:1}
 
-/* Password terlihat: kedua tangan bergeser sedikit menjauh dari mata untuk mengintip. */
-#bear[data-s=peek] .arm-rest{opacity:0}
-#bear[data-s=peek] .arm-cover{opacity:1;transform:translateY(-1.5%)}
-#bear[data-s=peek] .arm-cover[data-side=left][data-part=hand]{transform:translate(4.2%,-2.5%) rotate(-3deg)}
-#bear[data-s=peek] .arm-cover[data-side=right][data-part=hand]{transform:translate(-4.2%,-2.5%) rotate(3deg)}
-#bear[data-s=cover] .mb-eye-open,#bear[data-s=cover] .mb-pupil{opacity:0}
-#bear[data-s=cover] .mb-eye-close{opacity:1}
-#bear[data-s=peek] .mb-eye-close{opacity:0}
-#bear[data-s=peek] .mb-eye-open,#bear[data-s=peek] .mb-pupil{opacity:1}
+/* PEEP — lengan tetap terangkat, kedua tangan membuka ruang agar mata terlihat. */
+#bear[data-s=peep] .arm-rest{opacity:0}
+#bear[data-s=peep] .arm-cover{opacity:1;transform:translateY(-.65%)}
+#bear[data-s=peep] .arm-cover[data-side=left][data-part=hand]{transform:translate(5.2%,-1.1%) rotate(-2deg)}
+#bear[data-s=peep] .arm-cover[data-side=right][data-part=hand]{transform:translate(-5.2%,-1.1%) rotate(2deg)}
+#bear[data-s=peep] .mb-eye-close{opacity:0}
+#bear[data-s=peep] .mb-eye-open,#bear[data-s=peep] .mb-pupil{opacity:1}
 
-/* Berhasil: pose thumbs-up memakai aset upper arm, forearm, dan hand khusus. */
+/* THUMBS UP — memakai upper arm/forearm up dan hand thumbs up. */
 #bear[data-s=celebrate] .arm-rest{opacity:0}
 #bear[data-s=celebrate] .arm-thumb{opacity:1;transform:none}
 #bear .arm-thumb[data-side=left][data-part=upper]{transform:translate(1%,7%) rotate(7deg)}
@@ -72,12 +63,12 @@
 #bear[data-s=celebrate] .mb-react{animation:bearCelebrate .8s cubic-bezier(.3,1.25,.5,1) 2}
 #bear[data-s=laugh] .mb-react{animation:bearLaugh .72s ease-in-out 3}
 
-/* Watch: mata/kepala menoleh ke arah form. */
-#bear[data-s=watching] .mb-hd{transform:translate(calc(var(--hx,0)*.45%),calc(var(--hy,0)*.25%)) rotate(calc(var(--hx,0)*1deg))}
-#bear:is([data-s=cover],[data-s=peek]) .mb-hd{transform:none}
+/* WATCHING — pupil bergerak lebih dahulu, kepala menyusul perlahan ke arah form. */
+#bear[data-s=watching] .mb-hd{transform:translate(calc(var(--hx,0)*.75%),calc(var(--hy,0)*.4%)) rotate(calc(var(--hx,0)*2.2deg))}
+#bear:is([data-s=close-eyes],[data-s=peep]) .mb-hd{transform:none}
 
 @keyframes bearFloat{0%,100%{translate:0 0}50%{translate:0 -6px}}
-@keyframes bearSway{0%,100%{transform:rotate(-.45deg)}50%{transform:rotate(.45deg)}}
+@keyframes bearSway{0%,100%{transform:rotate(-.35deg)}50%{transform:rotate(.35deg)}}
 @keyframes bearLaugh{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.7deg) translateY(-.5%)}75%{transform:rotate(1.7deg) translateY(-.5%)}}
 @keyframes bearCelebrate{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-2.5%) scale(1.012)}}
 @media(prefers-reduced-motion:reduce){
