@@ -67,3 +67,39 @@
  #bear{--dur:.01s}
  .mb-track,.mb-hd,.mb-pu,.mb-arm-up,.mb-sp{transition-duration:.01s}
 }
+
+/* ===== Segmented arm rig v1: aligned 1000x1000 PNG parts ===== */
+#bear .mb-rig{opacity:1!important;transition:none!important;z-index:1}
+#bear .mb-pz{display:none!important;opacity:0!important}
+#bear .mb-arm-back,#bear .mb-arm-front{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#bear .mb-arm-back{z-index:2}
+#bear .mb-hd{z-index:3}
+#bear .mb-arm-front{z-index:4}
+#bear .mb-arm-layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:translate3d(0,0,0);transition:opacity .16s linear,transform .56s cubic-bezier(.22,1,.36,1);will-change:opacity,transform}
+#bear .mb-arm-layer.arm-rest{opacity:1}
+#bear .mb-arm-layer.arm-cover,#bear .mb-arm-layer.arm-thumb{opacity:0}
+
+/* Staggered pivots: shoulder, elbow, then wrist. The supplied PNGs already retain
+   their exact 1000x1000 composition coordinates, so no image cropping or scaling occurs. */
+#bear .arm-cover[data-side=left][data-part=upper]{transform-origin:76% 46%;transform:translate(3.2%,5.2%) rotate(11deg)}
+#bear .arm-cover[data-side=left][data-part=forearm]{transform-origin:72% 62%;transform:translate(3.8%,6.5%) rotate(-9deg)}
+#bear .arm-cover[data-side=left][data-part=hand]{transform-origin:62% 27%;transform:translate(2.2%,7%) rotate(-5deg)}
+#bear .arm-cover[data-side=right][data-part=upper]{transform-origin:24% 46%;transform:translate(-3.2%,5.2%) rotate(-11deg)}
+#bear .arm-cover[data-side=right][data-part=forearm]{transform-origin:28% 62%;transform:translate(-3.8%,6.5%) rotate(9deg)}
+#bear .arm-cover[data-side=right][data-part=hand]{transform-origin:38% 27%;transform:translate(-2.2%,7%) rotate(5deg)}
+#bear[data-s=cover] .arm-rest,#bear[data-s=peek] .arm-rest{opacity:0}
+#bear[data-s=cover] .arm-cover,#bear[data-s=peek] .arm-cover{opacity:1;transform:none}
+#bear[data-s=cover] .mb-hd .mb-ec{opacity:1}
+#bear[data-s=cover] .mb-hd .mb-eo,#bear[data-s=cover] .mb-hd .mb-pm{opacity:0}
+#bear[data-s=peek] .arm-cover[data-side=left][data-part=hand]{transform:translate(4.2%,-1.2%) rotate(-2deg)}
+#bear[data-s=peek] .mb-hd .mb-ec{opacity:0}
+#bear[data-s=peek] .mb-hd .mb-eo,#bear[data-s=peek] .mb-hd .mb-pm{opacity:1}
+#bear .arm-thumb{transform-origin:50% 65%;transform:translateY(7%) rotate(5deg)}
+#bear[data-s=celebrate] .arm-rest{opacity:0}
+#bear[data-s=celebrate] .arm-thumb{opacity:1;transform:none}
+#bear[data-s=celebrate] .mb-hd .mb-ec{opacity:0}
+#bear[data-s=celebrate] .mb-hd .mb-eo,#bear[data-s=celebrate] .mb-hd .mb-pm{opacity:1}
+#bear:is([data-s=laugh],[data-s=watching],[data-s=idle]) .arm-rest{opacity:1}
+#bear:is([data-s=laugh],[data-s=watching],[data-s=idle]) .arm-cover,
+#bear:is([data-s=laugh],[data-s=watching],[data-s=idle]) .arm-thumb{opacity:0}
+@media(prefers-reduced-motion:reduce){#bear .mb-arm-layer{transition-duration:.01s!important}}
