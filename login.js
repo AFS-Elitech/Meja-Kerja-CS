@@ -20,11 +20,11 @@
     } else if (c.indexOf('ok') > -1) { pend = 0; bear('celebrate', 1800); }
   }).observe(le, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 
-  var m0 = window.masuk;           // login berhasil: beri waktu perayaan, lalu jalankan masuk() asli
-  if (typeof m0 === 'function') window.masuk = function (anim) {
-    if (anim) { pend = 0; bear('celebrate', 1700); setTimeout(function () { m0(true); }, 1150); }
-    else m0(anim);
-  };
+var m0 = window.masuk, RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+if (typeof m0 === 'function') window.masuk = function (anim) {
+  if (anim) { pend = 0; $('lbtn').disabled = true; bear('celebrate', 1700); setTimeout(function () { m0(true); }, RM ? 150 : 1150); }
+  else m0(anim);
+};
 
   /* ---------- subjudul mengikuti judul (judul diatur kode lama) ---------- */
   var SUB = { 'Welcome Back!': 'Silakan masuk untuk melanjutkan pekerjaan Anda.', 'Selamat datang kembali': 'Silakan masuk untuk melanjutkan pekerjaan Anda.',
