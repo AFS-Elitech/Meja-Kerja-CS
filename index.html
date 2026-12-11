@@ -101,6 +101,7 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
 }
 @media(max-width:640px){.g{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+ #zoomfx{position:fixed;inset:0;z-index:9999;background:var(--ac);pointer-events:none}
 </style>
 <link rel="stylesheet" href="login.css">
 <link rel="stylesheet" href="bear.css">
@@ -393,13 +394,20 @@ function keluar(msg){if(!msg&&sessionStorage.getItem('mkcs_token'))api('logout')
  [].forEach.call(document.querySelectorAll('.mo'),function(m){m.remove()});fo(false);gOpen(false);nOpen(false);
  $('app').hidden=true;$('login').hidden=false;$('login').classList.remove('out');$('lbtn').disabled=false;lmode('in');
  if(msg){$('le').className='bad';$('le').textContent=msg}}
-function masuk(anim){var go=function(){$('login').hidden=true;$('app').hidden=false;$('app').style.animation='up .6s var(--e)';
+function masuk(anim){var go=function(){$('login').hidden=true;$('app').hidden=false;if(!anim)$('app').style.animation='up .6s var(--e)';
   var h=new Date().getHours(),n=sessionStorage.getItem('mkcs_nama')||'';$('hi').textContent=(h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam')+', '+n;
   var k=location.hash.match(/^#\/(komplain|perbaikan|memo|token)\/(.+)$/),t=k&&k[1]!='token'?k[1]:(ls('mkcs_tab')||'komplain');if(!K[t])t='komplain';
   setTab(t,k&&k[1]!='token'?'d':'r');
   if(k){try{var id=decodeURIComponent(k[2]);k[1]=='token'?openToken(id):App.open(k[1],id)}catch(e){}}
   notif();clearInterval(S.pi);S.pi=setInterval(notif,60000);if(sessionStorage.getItem('mkcs_perlu'))setTimeout(fSetQ,700)};
- if(anim){$('login').classList.add('out');setTimeout(go,450)}else go()}
+ if(!anim){go();return}
+ $('lbtn').disabled=true;
+ var fx=document.createElement('div');fx.id='zoomfx';document.body.appendChild(fx);
+ if(!fx.animate){fx.remove();$('login').classList.add('out');setTimeout(go,450);return}
+ fx.animate([{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(80% at 50% 50%)'}],{duration:650,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'}).onfinish=function(){
+  go();
+  fx.animate([{opacity:1},{opacity:0}],{duration:500,easing:'ease-out',fill:'forwards'}).onfinish=function(){fx.remove()};
+  $('app').animate([{opacity:0,transform:'scale(.94)'},{opacity:1,transform:'scale(1)'}],{duration:650,easing:'cubic-bezier(.22,1,.36,1)'})}}
 $('eye').onclick=function(){var p=$('lp'),s=p.type=='password';p.type=s?'text':'password';this.firstChild.className='fas fa-eye'+(s?'-slash':'')};
 $('lg').addEventListener('submit',function(e){e.preventDefault();var bt=$('lbtn'),m=LM,n=$('ln').value,p;bt.disabled=true;bt.textContent='Memproses...';$('le').textContent='';
  if(m=='in')p=api('login',[n,$('lp').value]);
