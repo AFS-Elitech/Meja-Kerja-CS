@@ -22,16 +22,15 @@
 .b-react{transform-origin:50% 96%}
 .b-lean{transform-origin:50% 96%;transition:transform .7s var(--spring)}
 #bear[data-s=watching] .b-lean{transform:translateX(.9%) rotate(1.6deg)}
-#bear[data-s=cover] .b-lean{transform:translateY(.4%)}
-#bear[data-s=peek] .b-lean{transform:translateX(-.6%) rotate(-1.2deg)}
 #bear[data-s=laugh] .b-lean{transform:rotate(-2.2deg) translateY(.8%)}
 #bear[data-s=celebrate] .b-lean{transform:translateY(-.4%) scale(1.01)}
 
 /* ---- kepala ---- */
 .b-head{transform-origin:51% 44%;transition:transform .6s var(--spring)}
-#bear[data-s=watching] .b-head{transform:translate(2.6%,-.6%) rotate(4.5deg)}
-#bear[data-s=cover] .b-head{transform:translateY(1.6%) rotate(-1.2deg)}
-#bear[data-s=peek] .b-head{transform:translate(-1.4%,1.2%) rotate(-3.2deg)}
+/* watching: potongan wajah/telinga/mulut versi menoleh sudah membawa arah pandang, jadi kepala hanya diberi sedikit miring.
+   cover & peek: kepala TIDAK digeser, karena posisi tangan di rig dipasang pas terhadap kepala netral. */
+#bear[data-s=watching] .b-head{transform:rotate(1.4deg)}
+#bear[data-s=greet] .b-head{transform:translateY(-.5%) rotate(2deg)}
 #bear[data-s=laugh] .b-head{transform:translate(-1%,-.8%) rotate(-6deg)}
 #bear[data-s=celebrate] .b-head{transform:translateY(-1.2%) rotate(3deg)}
 .b-head.nod{transform:translateY(.9%)}
@@ -40,6 +39,10 @@
 
 /* telinga: pegas menyusul gerak kepala (tindak lanjut), plus kedutan acak */
 .b-ear{transition:transform .25s ease}
+.b-ef,.b-es{transition:opacity .12s linear}
+.b-es{opacity:0}
+#bear[data-s=watching] .b-ef{opacity:0}
+#bear[data-s=watching] .b-es{opacity:1}
 .b-ear.l{transform-origin:68% 19%;transform:rotate(calc(var(--ea)*1deg))}
 .b-ear.r{transform-origin:32% 19%;transform:rotate(calc(var(--ea)*1deg))}
 .b-ear.twitch.l{animation:bTwL .42s ease-in-out}
@@ -68,14 +71,15 @@
 /* alis bergerak ikut ekspresi */
 .b-brow{transition:transform .35s var(--spring)}
 #bear[data-s=cover] .b-brow,#bear[data-s=peek] .b-brow{transform:translateY(-.9%)}
-#bear[data-s=celebrate] .b-brow{transform:translateY(-1.1%)}
+#bear:is([data-s=celebrate],[data-s=greet]) .b-brow{transform:translateY(-1.1%)}
 #bear[data-s=laugh] .b-brow{transform:translateY(-.5%)}
 #bear.blink .b-brow{transform:translateY(.35%)}
 
 /* mulut: yang aktif memudar di atas, yang lama bertahan sampai selesai */
 .b-mo{opacity:0;z-index:1;transition:opacity .01s linear .22s}
 #bear[data-s=idle] .b-mo.s,#bear[data-s=cover] .b-mo.s,#bear[data-s=peek] .b-mo.s,
-#bear:is([data-s=watching],[data-s=laugh],[data-s=celebrate]) .b-mo.o{opacity:1;z-index:2;transition:opacity .22s var(--soft)}
+#bear[data-s=watching] .b-mo.w,
+#bear:is([data-s=laugh],[data-s=celebrate],[data-s=greet]) .b-mo.o{opacity:1;z-index:2;transition:opacity .22s var(--soft)}
 
 /* ---- lengan: tiap pose punya set sendiri; naik dari bawah sambil memudar masuk ---- */
 .b-set{opacity:0;z-index:1;transition:opacity .01s linear var(--dur)}
@@ -84,15 +88,13 @@
 .b-arm.r{transform-origin:28% 46%}.b-arm.l{transform-origin:72% 46%}
 .b-set:not(.on) .b-arm{transform:translateY(8%) scale(.97)}
 .b-set[data-set=idle]:not(.on) .b-arm{transform:translateY(-1.5%)}
-/* cover & peek memakai set lengan yang sama: cover merapatkan tangan menutup mata, peek merenggangkannya */
-#bear[data-s=cover] .b-set.on .b-arm.r{transform:translate(1.6%,-.8%) rotate(-3deg) scale(1.025)}
-#bear[data-s=cover] .b-set.on .b-arm.l{transform:translate(-1.6%,-.8%) rotate(3deg) scale(1.025)}
-#bear[data-s=peek] .b-set.on .b-arm.r{transform:translate(-.8%,.6%) rotate(2deg)}
-#bear[data-s=peek] .b-set.on .b-arm.l{transform:translate(.8%,.6%) rotate(-2deg)}
+.b-mir{position:absolute;inset:0;transform:scaleX(-1)}
+.b-set[data-set=thumbs]:not(.on) .b-arm{transform:translateY(5%) scale(.97)}
 #bear[data-s=laugh] .b-arms{animation:bJig .17s ease-in-out infinite alternate}
 
 /* ---- reaksi tubuh ---- */
 #bear[data-s=laugh] .b-react{animation:bLaugh .26s ease-in-out .08s 9}
+#bear[data-s=greet] .b-react{animation:bHop .8s cubic-bezier(.3,.7,.4,1) .12s 1}
 #bear[data-s=celebrate] .b-react{animation:bJump .95s cubic-bezier(.3,.7,.4,1) .04s 2}
 
 /* ---- konfeti perayaan (CSS murni, tanpa aset) ---- */
@@ -110,6 +112,7 @@
 @keyframes bTwR{0%,100%{rotate:0deg}35%{rotate:-7deg}65%{rotate:2deg}}
 @keyframes bJig{from{translate:0 -.5%}to{translate:0 .7%}}
 @keyframes bLaugh{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-1%) rotate(-1.4deg)}75%{transform:translateY(-.4%) rotate(1.4deg)}}
+@keyframes bHop{0%,100%{transform:translateY(0)}35%{transform:translateY(-2.4%) scale(.995,1.01)}65%{transform:translateY(0) scale(1.01,.99)}}
 @keyframes bJump{0%{transform:translateY(0) scale(1,1)}14%{transform:translateY(.8%) scale(1.025,.965)}42%{transform:translateY(-5.5%) scale(.99,1.02)}72%{transform:translateY(0) scale(1.02,.975)}86%{transform:translateY(-.6%) scale(1,1)}100%{transform:translateY(0) scale(1,1)}}
 @keyframes bConf{0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}10%{opacity:1}100%{opacity:0;transform:translate(calc(var(--dx)*1cqw),calc(var(--dy)*1cqh)) scale(1) rotate(var(--rt))}}
 

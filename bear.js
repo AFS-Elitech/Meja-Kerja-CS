@@ -42,7 +42,8 @@
   /* kepala: pose (CSS) > look (JS, pegas) > idle (goyang halus) */
   var head = el('div', 'b-head', rig), look = el('div', 'b-look', head), idle = el('div', 'b-idle', look);
   var earR = el('div', 'b-ear r', idle), earL = el('div', 'b-ear l', idle);
-  im('head/ear right', '', earR); im('head/ear left', '', earL);
+  im('head/ear right', 'b-ef', earR); im('head/ear watching right', 'b-es', earR);
+  im('head/ear left', 'b-ef', earL); im('head/ear watching left', 'b-es', earL);
   im('body/head', '', idle);
 
   var face = el('div', 'b-face', idle);
@@ -62,22 +63,28 @@
   faceSet('side', { open: 'head/eyes open watching', pupil: 'head/eyes pupil watching', brow: 'head/eyebrow watching' });
   im('head/mouth smile', 'b-mo s', face);
   im('head/mouth laugh', 'b-mo o', face);
+  im('head/mouth watching', 'b-mo w', face);
 
   /* lengan: satu set per pose; urutan tiap lengan = upper arm, forearm, hand */
+  /* mirror:1 = lengan kanan memakai potongan lengan kiri yang dicerminkan (rig tidak punya versi kanan yang pas untuk pose ini) */
   var SETS = {
-    idle:   { v: 'idle',     hl: 'idle',      hr: 'idle' },
-    peek:   { v: 'peep',     hl: 'peep',      hr: 'peep' },
-    cheers: { v: 'cheers',   hl: 'cheers',    hr: 'cheers' }
+    idle:   { v: 'idle',       hl: 'idle',      hr: 'idle' },
+    cover:  { v: 'close eyes', hl: 'close',     mirror: 1 },
+    peek:   { v: 'peep',       hl: 'peep',      hr: 'peep' },
+    cheers: { v: 'cheers',     hl: 'cheers',    hr: 'cheers' },
+    thumbs: { v: 'close',      hl: 'thumbs up', mirror: 1, nofore: 1 }   // tanpa forearm: potongan forearm 'close' meninggalkan tonjolan bulu di bahu
   };
   var arms = el('div', 'b-arms', rig), setEls = {};
+  function armParts(parent, side, v, hand, nofore) {
+    im('arms/' + side + '/upper arm ' + v + ' ' + side, '', parent);
+    if (!nofore) im('arms/' + side + '/forearm ' + v + ' ' + side, '', parent);
+    im('arms/' + side + '/hand ' + hand + ' ' + side, '', parent);
+  }
   Object.keys(SETS).forEach(function (k) {
     var S = SETS[k], set = el('div', 'b-set', arms); set.setAttribute('data-set', k); setEls[k] = set;
-    [['right', 'r', S.hr], ['left', 'l', S.hl]].forEach(function (a) {
-      var arm = el('div', 'b-arm ' + a[1], set), side = a[0];
-      im('arms/' + side + '/upper arm ' + S.v + ' ' + side, '', arm);
-      im('arms/' + side + '/forearm ' + S.v + ' ' + side, '', arm);
-      im('arms/' + side + '/hand ' + a[2] + ' ' + side, '', arm);
-    });
+    var ar = el('div', 'b-arm r', set), al = el('div', 'b-arm l', set);
+    if (S.mirror) armParts(el('div', 'b-mir', ar), 'left', S.v, S.hl, S.nofore); else armParts(ar, 'right', S.v, S.hr);
+    armParts(al, 'left', S.v, S.hl, S.nofore);
   });
 
   /* konfeti */
@@ -102,16 +109,17 @@
   if (document.readyState === 'complete') setTimeout(cekAset, 800); else addEventListener('load', function () { setTimeout(cekAset, 800); });
 
   /* ============================== 2. STATE MACHINE ============================== */
-  var F = { name: false, pw: false }, H = { laugh: 0, celebrate: 0 }, T = {}, cur = '', idleT = 0;
+  var F = { name: false, pw: false }, H = { laugh: 0, celebrate: 0, greet: 0 }, T = {}, cur = '', idleT = 0;
 
   function want() {
     if (H.celebrate) return 'celebrate';
     if (H.laugh) return 'laugh';
     if (F.pw) return lp && lp.type === 'text' ? 'peek' : 'cover';
     if (F.name) return 'watching';
+    if (H.greet) return 'greet';
     return 'idle';
   }
-  var ARMS = { idle: 'idle', watching: 'idle', laugh: 'idle', cover: 'peek', peek: 'peek', celebrate: 'cheers' };
+  var ARMS = { idle: 'idle', watching: 'idle', laugh: 'idle', cover: 'cover', peek: 'peek', celebrate: 'cheers', greet: 'thumbs' };
   function setArms(k) { for (var s in setEls) setEls[s].classList.toggle('on', s === k); }
   function pop() {
     bear.classList.remove('pop'); void bear.offsetWidth; bear.classList.add('pop');
@@ -124,6 +132,7 @@
     aim();
   }
   function apply() {
+    if (F.name || F.pw) { H.greet = 0; clearTimeout(T.greet); }      // menyapa dibatalkan begitu pengguna mulai mengisi
     var w = want(); clearTimeout(idleT);
     /* jeda kecil sebelum idle agar perpindahan Nama -> Password tidak sempat kembali ke idle */
     if (w === 'idle' && cur && cur !== 'idle') { idleT = setTimeout(function () { set(want()); }, IDLE_DELAY); return; }
@@ -183,7 +192,7 @@
   function aim() {
     if (cur === 'watching') { tx = gz; ty = .18; }
     else if (cur === 'idle') { tx = clamp(px + g2x, -1, 1); ty = clamp(py + g2y, -1, 1); }
-    else if (cur === 'peek') { tx = 0; ty = .8; }
+    else if (cur === 'peek') { tx = 0; ty = .55; }
     else { tx = 0; ty = 0; }
     if (RM) { S.hx = S.ex = tx; S.hy = S.ey = ty; S.tr = px; paint(); } else if (!raf) { last = 0; raf = requestAnimationFrame(tick); }
   }
@@ -196,12 +205,14 @@
   function tick(now) {
     var dt = last ? Math.min((now - last) / 1000, .032) : .016; last = now;
     var hxT = cur === 'watching' ? tx * .5 : tx * .8;
-    spr('hx', hxT, 70, 12, dt); spr('hy', ty * .8, 70, 12, dt);
+    var hyT = (cur === 'idle' || cur === 'watching') ? ty * .8 : 0;   // saat tangan menutup wajah, kepala tidak boleh bergeser dari tangan
+    if (cur === 'cover' || cur === 'peek') hxT = 0;
+    spr('hx', hxT, 70, 12, dt); spr('hy', hyT, 70, 12, dt);
     spr('ex', tx, 320, 27, dt); spr('ey', ty, 320, 27, dt);
     spr('tr', cur === 'idle' ? px : 0, 30, 9, dt);
     spr('ea', clamp(-S.hxv * 5, -14, 14), 140, 8, dt);
     paint();
-    var moving = Math.abs(hxT - S.hx) + Math.abs(ty * .8 - S.hy) + Math.abs(tx - S.ex) + Math.abs(ty - S.ey) +
+    var moving = Math.abs(hxT - S.hx) + Math.abs(hyT - S.hy) + Math.abs(tx - S.ex) + Math.abs(ty - S.ey) +
       Math.abs(S.hxv) + Math.abs(S.hyv) + Math.abs(S.exv) + Math.abs(S.eyv) + Math.abs(S.ea) + Math.abs(S.eav) +
       Math.abs((cur === 'idle' ? px : 0) - S.tr) + Math.abs(S.trv);
     raf = moving > .006 ? requestAnimationFrame(tick) : 0;
@@ -247,4 +258,6 @@
   window.Bear = { hold: hold, state: function () { return cur; } };
 
   focusState(); setArms('idle'); set(want()); aim();
+  /* sapaan: thumbs up sekali saat halaman dibuka/di-refresh, lalu kembali idle (tangan turun) */
+  if (!RM) setTimeout(function () { if (login && !login.hidden && !F.name && !F.pw) hold('greet', 2600); }, 600);
 })();
