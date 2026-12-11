@@ -1,0 +1,34 @@
+/* Panel kiri harus position:relative; overflow:hidden.
+   Beruang harus punya z-index lebih tinggi dari .dessert-stage (mis. z-index: 2). */
+.dessert-stage{
+  position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden;
+  --plate: clamp(320px, 78vh, 640px);   /* diameter piring */
+  --plate-y: -26%;                       /* negatif = sebagian piring keluar lewat atas, seperti desain */
+}
+.dessert-plate{
+  position:absolute; left:50%; top:0;
+  width:var(--plate); height:var(--plate);
+  margin-left:calc(var(--plate) / -2);
+  transform:translateY(calc(var(--plate) * -1.4)) rotate(-120deg);   /* posisi awal: di luar layar */
+  opacity:0; will-change:transform, opacity;
+}
+.dessert-plate.is-rest{ transform:translateY(calc(var(--plate) * -0.26)) rotate(0deg); opacity:1; }
+.dessert-plate img{
+  display:block; width:100%; height:100%; object-fit:contain;
+  filter:drop-shadow(0 18px 28px rgba(30,40,60,.22));
+  animation:dessert-idle 120s linear infinite;    /* 1 putaran / 120 detik, searah jarum jam */
+  will-change:transform;
+}
+@keyframes dessert-idle{ to{ transform:rotate(360deg); } }
+
+.dessert-label{
+  position:absolute; top:6%; left:calc(50% + var(--plate) / 2 + 8px);
+  writing-mode:vertical-rl; letter-spacing:.04em;
+  font-size:clamp(14px,1.6vw,20px); font-weight:500; line-height:1; font-family:inherit; color:#3d5273;
+  opacity:0; transition:opacity .8s ease;
+}
+.dessert-label.is-visible{ opacity:.85; }
+
+@media (prefers-reduced-motion: reduce){
+  .dessert-plate img{ animation:none; }
+}
