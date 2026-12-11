@@ -23,7 +23,7 @@
   function calc() {
     if (lock) return lock;
     var a = document.activeElement, isi = lp.value.length > 0;
-    if (!$('lpw').hidden && (a === lp || isi)) return lp.type === 'text' ? 'peek' : 'cover';
+    if (!$('lpw').hidden && (a === lp || isi)) return lp.type === 'text' ? 'peep' : 'close-eyes';
     if (a === ln || a === lj || a === lsq) return 'watching';
     return 'idle';
   }
@@ -39,7 +39,7 @@
   var px = 0, py = 0, tx = 0, ty = 0, gx = 0, gy = 0, hx = 0, hy = 0, raf = 0;
   var clamp = function (v) { return Math.max(-1, Math.min(1, v)); };
   function look() {
-    if (cur === 'watching') { tx = .9; ty = .25; }          // menoleh ke form di sisi kanan
+    if (cur === 'watching') { tx = 1; ty = .12; }          // menoleh ke form di sisi kanan
     else if (cur === 'idle') { tx = px; ty = py; }
     else { tx = 0; ty = 0; }
     if (RM) { gx = hx = tx; gy = hy = ty; paint(); } else if (!raf) raf = requestAnimationFrame(tick);
