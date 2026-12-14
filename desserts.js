@@ -1,29 +1,28 @@
-/* Daftar dessert. Tambah dessert baru = taruh file di assets/dessert/ lalu tambah 1 baris di sini.
-   Nama tampilan otomatis dari nama file ("cherry-pie" -> "cherry pie").
-   Kalau mau nama tampilan berbeda (aksen, dll), isi di NAMA_KHUSUS. */
+/* Daftar dessert = nama file di assets/dessert/ TANPA ekstensi .webp (huruf besar/kecil harus sama persis).
+   Dessert baru: taruh file .webp di assets/dessert/ lalu tambah 1 baris di sini.
+   Nama yang tampil otomatis dari nama file ("Cherry_Pie" -> "cherry pie").
+   Kalau mau nama tampilan lain (aksen, dll), isi di DESSERT_NAMA_KHUSUS. */
 window.DESSERT_FILES = [
-  'assorted-colorful-macarons',
-  'berry-cream-cake',
-  'berry-topped-cheesecake',
-  'caramel-cream-layer-cake',
-  'chocolate-berry-mousse',
-  'chocolate-cake-with-berry-sauce',
-  'chocolate-cream-pastry',
-  'chocolate-crepe-with-ice-cream',
-  'chocolate-mousse-cake',
-  'citrus-cream-panna-cotta',
-  'classic-creme-brulee',
-  'colorful-fruit-tart',
-  'fresh-fruit-tart-dark-plate',
-  'golden-mango-mousse-cake',
-  'layered-caramel-cake',
-  'lemon-cream-tart',
-  'matcha-mousse-dessert',
-  'mini-fruit-topped-cheesecake',
-  'raspberry-mousse-dessert',
-  'strawberry-shortcake'
+  'Assorted_Colorful_Macarons',
+  'Berry_Cream_Cake',
+  'Berry_Topped_Cheesecake',
+  'Caramel_Cream_Layer_Cake',
+  'Chocolate_Berry_Mousse',
+  'Chocolate_Cake_with_Berry_Sauce',
+  'Chocolate_Cream_Pastry',
+  'Chocolate_Crepe_with_Ice_Cream',
+  'Chocolate_Mousse_Cake',
+  'Citrus_Cream_Panna_Cotta',
+  'Classic_Creme_Brulee',
+  'Colorful_Fruit_Tart',
+  'Fresh_Fruit_Tart_Dark_Plate',
+  'Golden_Mango_Mousse_Cake',
+  'Layered_Caramel_Cake',
+  'Lemon_Cream_Tart',
+  'Matcha_Mousse_Dessert',
+  'Mini_Fruit_Topped_Cheesecake'
 ];
 
 window.DESSERT_NAMA_KHUSUS = {
-  'classic-creme-brulee': 'classic crème brûlée'
+  'Classic_Creme_Brulee': 'classic crème brûlée'
 };

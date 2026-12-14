@@ -1,72 +1,145 @@
-/* Dessert harian (ganti tiap hari, zona waktu WIB) untuk splash/login Meja Kerja CS.
-   Pakai:
-     const stage = DessertStage.mount(document.querySelector('.panel-kiri'));
-     await stage.enter();   // frame 2: dessert masuk (berputar searah jarum jam) lalu idle berputar pelan
-     await stage.exit();    // frame 3: setelah login, dessert keluar sambil berputar searah jarum jam
-*/
+/* Splash + dessert harian untuk login Meja Kerja CS. Dimuat SETELAH login.js, bear.js, desserts.js.
+   Frame 1 : beruang thumbs up (bear.js), sapaan di tengah panel kanan, kartu login belum tampil.
+   Frame 2 : sapaan naik, kartu tampil, dessert masuk (searah jarum jam) lalu berputar pelan di porosnya.
+   Frame 3 : login berhasil -> beruang cheers (login.js) + dessert keluar (searah jarum jam). window.masuk dibungkus di sini.
+   Klik atau tekan tombol saat frame 1 = langsung lompat ke frame 2.
+   Tidak menyentuh autentikasi. Uji di console: DessertStage.exit() / DessertStage.enter() */
 (function () {
-  var DIR = 'assets/dessert/';
-  var T = {                       // atur timing di sini (ms)
-    enter: 1800, exit: 1400, labelDelay: 900,
-    easeIn: 'cubic-bezier(.22,.8,.3,1)', easeOut: 'cubic-bezier(.6,0,.8,.4)'
+  'use strict';
+  var login = document.getElementById('login'), bear = document.getElementById('bear'), card = document.getElementById('lg');
+  var host = document.querySelector('.lg-stage'), panel = document.querySelector('.lg-panel');
+  var hello = host && host.querySelector('.lg-hello');
+  if (!login || !host) return;
+
+  /* ===== TIMING (ms) - atur di sini ===== */
+  var T = {
+    start: 3200,      // frame 1 -> 2. Beruang thumbs up berjalan 600..3200 (bear.js: hold('greet', 2600) setelah 600)
+    dessertDelay: 200,// dessert mulai masuk setelah sapaan mulai naik
+    reenter: 500,     // setelah logout: dessert masuk lagi
+    enter: 1700, label: 900,
+    exitDelay: 200, exit: 950,   // exitDelay + exit harus <= 1150 (jeda sebelum zoom di login.js)
+    easeIn: 'cubic-bezier(.22,.9,.3,1)', easeOut: 'cubic-bezier(.55,0,.8,.35)'
   };
-  var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var RM = matchMedia('(prefers-reduced-motion:reduce)').matches, DESK = matchMedia('(min-width:901px)');
+  var DIR = 'assets/dessert/';
+  var REST = 'translateY(-26%) rotate(0deg)', FROM = 'translateY(-145%) rotate(-120deg)', AWAY = 'translateY(-145%) rotate(130deg)'; // rotasi positif = searah jarum jam
 
-  function hariKe() {   // hari ke-N berdasarkan tanggal WIB, sama untuk semua CS
-    var p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date()).split('-');
-    return Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000);
+  /* ---------- elemen piring ---------- */
+  var stage = document.createElement('div'); stage.className = 'dessert-stage'; stage.setAttribute('aria-hidden', 'true');
+  var plate = document.createElement('div'); plate.className = 'dessert-plate';
+  var img = new Image(); img.alt = ''; img.draggable = false;
+  var label = document.createElement('div'); label.className = 'dessert-label';
+  plate.appendChild(img); stage.appendChild(plate); stage.appendChild(label);
+  host.insertBefore(stage, hello || host.firstChild);
+
+  /* ---------- dessert hari ini (WIB); foto yang belum ada dilewati ---------- */
+  function hari() { return Math.floor((Date.now() + 7 * 3600000) / 864e5); }
+  function nama(f) { return (window.DESSERT_NAMA_KHUSUS || {})[f] || f.replace(/[-_]+/g, ' ').toLowerCase(); }
+  function pilih(cb) {
+    var L = window.DESSERT_FILES || [];
+    (function coba(n) {
+      if (!L.length || n >= L.length) { cb(null); return; }
+      var f = L[(hari() + n) % L.length], im = new Image();
+      im.onload = function () { cb(f); };
+      im.onerror = function () { coba(n + 1); };
+      im.src = DIR + f + '.webp';
+    })(0);
   }
-  function pilihHariIni() {
-    var list = window.DESSERT_FILES || [];
-    if (!list.length) return null;
-    var key = list[hariKe() % list.length];
-    var khusus = window.DESSERT_NAMA_KHUSUS || {};
-    return { file: key, nama: khusus[key] || key.replace(/-/g, ' ') };
+
+  /* ---------- tata letak ---------- */
+  function place() {                       // piring sejajar beruang
+    var h = host.getBoundingClientRect(), b = bear && bear.getBoundingClientRect(), P = plate.offsetWidth;
+    var cx = b && b.width ? b.left + b.width / 2 - h.left : h.width / 2;
+    plate.style.left = cx + 'px';
+    var lx = cx + P / 2 + 22;
+    label.style.left = lx + 'px'; label.style.top = Math.max(14, P * .24 - 70) + 'px';
+    label.style.display = lx + 30 > h.width ? 'none' : '';
   }
+  function layout() {                      // sapaan: posisi akhir (di atas kartu) dan posisi frame 1 (tengah panel)
+    if (!hello || !panel || !card || login.hidden || !DESK.matches) return;
+    var pr = panel.getBoundingClientRect();
+    login.style.setProperty('--hx', pr.left + 'px'); login.style.setProperty('--hw', pr.width + 'px');
+    var hh = hello.offsetHeight, fin = Math.max(12, pr.top + card.offsetTop - hh - 22), mid = pr.top + (pr.height - hh) / 2;
+    login.style.setProperty('--hy', fin + 'px'); login.style.setProperty('--dy', Math.max(0, mid - fin) + 'px');
+  }
+  var rz = 0;
+  function relayout() { cancelAnimationFrame(rz); rz = requestAnimationFrame(function () { layout(); if (shown) place(); }); }
+  addEventListener('resize', relayout);
+  if (window.ResizeObserver && card) new ResizeObserver(relayout).observe(card);   // kartu berubah tinggi (daftar / lupa password)
 
-  function mount(container) {
-    var d = pilihHariIni();
-    var stage = document.createElement('div');
-    stage.className = 'dessert-stage';
-    container.appendChild(stage);
-    if (!d) return { enter: function () { return Promise.resolve(); }, exit: function () { return Promise.resolve(); } };
-
-    var plate = document.createElement('div'); plate.className = 'dessert-plate';
-    var img = new Image(); img.alt = d.nama; img.decoding = 'async'; img.src = DIR + d.file + '.webp';
-    plate.appendChild(img);
-    var label = document.createElement('div'); label.className = 'dessert-label'; label.textContent = d.nama;
-    stage.appendChild(plate); stage.appendChild(label);
-
-    var ready = (img.decode ? img.decode() : Promise.resolve()).then(function () { return true; }, function () { return false; });
-    var rest = 'translateY(calc(var(--plate) * -0.26)) rotate(0deg)';
-
-    function enter() {
-      return ready.then(function (ok) {
-        if (!ok) return;
-        if (REDUCED) { plate.classList.add('is-rest'); label.classList.add('is-visible'); return; }
-        var a = plate.animate([
-          { transform: 'translateY(calc(var(--plate) * -1.4)) rotate(-120deg)', opacity: 0 },
-          { transform: rest, opacity: 1 }
-        ], { duration: T.enter, easing: T.easeIn, fill: 'forwards' });
-        setTimeout(function () { label.classList.add('is-visible'); }, T.labelDelay);
-        return a.finished;
+  /* ---------- dessert masuk / keluar ---------- */
+  var st = 'out', shown = false, tk = 0, tm = 0, tl = 0, anim = null;
+  function stop() { if (anim) { anim.cancel(); anim = null; } }
+  function run() {
+    if (st !== 'out') return;
+    if (!DESK.matches) return;             // mobile: tanpa piring
+    st = 'in'; var my = ++tk;
+    pilih(function (f) {
+      if (my !== tk) return;
+      if (!f) { st = 'out'; return; }
+      if (img.dataset.f !== f) { img.dataset.f = f; img.src = DIR + f + '.webp'; img.alt = nama(f); label.textContent = nama(f); }
+      (img.decode ? img.decode() : Promise.resolve()).catch(function () {}).then(function () {
+        if (my !== tk) return;
+        place(); stop(); shown = true;
+        if (RM) { plate.style.opacity = 1; plate.style.transform = REST; label.classList.add('on'); return; }
+        anim = plate.animate([{ transform: FROM, opacity: 0 }, { transform: REST, opacity: 1 }], { duration: T.enter, easing: T.easeIn, fill: 'forwards' });
+        clearTimeout(tl); tl = setTimeout(function () { if (my === tk) label.classList.add('on'); }, T.label);
       });
-    }
-
-    function exit() {
-      label.classList.remove('is-visible');
-      return ready.then(function (ok) {
-        if (!ok) return;
-        if (REDUCED) { plate.style.opacity = 0; return; }
-        var a = plate.animate([
-          { transform: rest, opacity: 1 },
-          { transform: 'translateY(calc(var(--plate) * -1.4)) rotate(130deg)', opacity: 1 }  // searah jarum jam
-        ], { duration: T.exit, easing: T.easeOut, fill: 'forwards' });
-        return a.finished;
-      });
-    }
-    return { enter: enter, exit: exit, nama: d.nama };
+    });
+  }
+  function enter(delay) { clearTimeout(tm); tm = setTimeout(run, delay || 0); }
+  function exit(delay) {
+    clearTimeout(tm); clearTimeout(tl);
+    return new Promise(function (res) {
+      setTimeout(function () {
+        tk++; st = 'out'; label.classList.remove('on');
+        if (!shown) { res(); return; }
+        shown = false;
+        if (RM) { plate.style.opacity = 0; res(); return; }
+        stop();
+        anim = plate.animate([{ transform: REST, opacity: 1 }, { transform: AWAY, opacity: 1 }], { duration: T.exit, easing: T.easeOut, fill: 'forwards' });
+        anim.finished.then(res, res);
+      }, delay || 0);
+    });
   }
 
-  window.DessertStage = { mount: mount, T: T, hariIni: pilihHariIni };
+  /* ---------- splash: frame 1 -> 2 ---------- */
+  var splashOn = false, spT = 0;
+  function skip() { endSplash(); }
+  function endSplash() {
+    if (!splashOn) return;
+    splashOn = false; clearTimeout(spT);
+    removeEventListener('pointerdown', skip); removeEventListener('keydown', skip);
+    login.classList.remove('splash');      // sapaan naik + kartu tampil (animasi dari login.css)
+    enter(T.dessertDelay);
+  }
+  function ready() { layout(); requestAnimationFrame(function () { login.classList.add('ready'); }); }
+
+  if (!login.hidden) {
+    if (hello && DESK.matches && !RM) {
+      splashOn = true; ready();
+      spT = setTimeout(endSplash, T.start);
+      addEventListener('pointerdown', skip); addEventListener('keydown', skip);
+    } else { login.classList.remove('splash'); ready(); enter(RM ? 0 : T.start); }
+  } else login.classList.remove('splash');
+
+  /* ---------- frame 3: bungkus masuk() (sudah dibungkus login.js: celebrate + jeda 1150 ms + zoom) ---------- */
+  var m1 = window.masuk;
+  if (typeof m1 === 'function') window.masuk = function (anim) {
+    if (anim) { endSplash(); exit(T.exitDelay); }
+    return m1.apply(this, arguments);
+  };
+
+  /* ---------- logout -> login tampil lagi: tanpa splash, dessert masuk lagi ---------- */
+  var wasHidden = login.hidden;
+  new MutationObserver(function () {
+    if (login.hidden) { wasHidden = true; return; }
+    if (wasHidden && !login.classList.contains('out')) {
+      wasHidden = false; st = 'out'; tk++; shown = false; stop();
+      plate.style.opacity = ''; plate.style.transform = '';
+      splashOn = false; login.classList.remove('splash'); ready(); enter(T.reenter);
+    }
+  }).observe(login, { attributes: true, attributeFilter: ['hidden', 'class'] });
+
+  window.DessertStage = { enter: enter, exit: exit, T: T };
 })();

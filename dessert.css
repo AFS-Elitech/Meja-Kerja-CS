@@ -1,34 +1,25 @@
-/* Panel kiri harus position:relative; overflow:hidden.
-   Beruang harus punya z-index lebih tinggi dari .dessert-stage (mis. z-index: 2). */
-.dessert-stage{
-  position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden;
-  --plate: clamp(320px, 78vh, 640px);   /* diameter piring */
-  --plate-y: -26%;                       /* negatif = sebagian piring keluar lewat atas, seperti desain */
-}
-.dessert-plate{
-  position:absolute; left:50%; top:0;
-  width:var(--plate); height:var(--plate);
-  margin-left:calc(var(--plate) / -2);
-  transform:translateY(calc(var(--plate) * -1.4)) rotate(-120deg);   /* posisi awal: di luar layar */
-  opacity:0; will-change:transform, opacity;
-}
-.dessert-plate.is-rest{ transform:translateY(calc(var(--plate) * -0.26)) rotate(0deg); opacity:1; }
-.dessert-plate img{
-  display:block; width:100%; height:100%; object-fit:contain;
-  filter:drop-shadow(0 18px 28px rgba(30,40,60,.22));
-  animation:dessert-idle 120s linear infinite;    /* 1 putaran / 120 detik, searah jarum jam */
-  will-change:transform;
-}
-@keyframes dessert-idle{ to{ transform:rotate(360deg); } }
+/* ===== Splash + dessert harian. Muat SETELAH login.css dan bear.css. ===== */
 
-.dessert-label{
-  position:absolute; top:6%; left:calc(50% + var(--plate) / 2 + 8px);
-  writing-mode:vertical-rl; letter-spacing:.04em;
-  font-size:clamp(14px,1.6vw,20px); font-weight:500; line-height:1; font-family:inherit; color:#3d5273;
-  opacity:0; transition:opacity .8s ease;
-}
-.dessert-label.is-visible{ opacity:.85; }
+/* ---- piring dessert: di panel kiri, DI BELAKANG beruang (z 2 < beruang 3) ---- */
+.dessert-stage{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;--plate:min(86vh,43vw)}
+.dessert-plate{position:absolute;top:0;left:50%;width:var(--plate);height:var(--plate);margin-left:calc(var(--plate)/-2);
+  opacity:0;transform:translateY(-145%) rotate(-120deg);will-change:transform}
+.dessert-plate::before{content:"";position:absolute;inset:5%;border-radius:50%;box-shadow:0 20px 34px rgba(48,70,95,.22)}   /* bayangan statis, tidak ikut berputar */
+.dessert-plate img{position:relative;display:block;width:100%;height:100%;object-fit:contain;
+  animation:dessertIdle 120s linear infinite}                                     /* 1 putaran / 120 dtk, searah jarum jam */
+@keyframes dessertIdle{to{transform:rotate(360deg)}}
+.dessert-label{position:absolute;writing-mode:vertical-rl;white-space:nowrap;line-height:1;letter-spacing:.05em;font-weight:500;
+  font-size:clamp(14px,1.5vw,19px);color:var(--pd,#30465F);opacity:0;transition:opacity .7s ease}
+.dessert-label.on{opacity:.85}
+@media(max-width:900px){.dessert-stage{display:none}}
+@media(prefers-reduced-motion:reduce){.dessert-plate img{animation:none}}
 
-@media (prefers-reduced-motion: reduce){
-  .dessert-plate img{ animation:none; }
+/* ---- splash (desktop): sapaan di tengah panel kanan, lalu naik ke atas kartu login ---- */
+@media(min-width:901px){
+  #login .lg-hello{position:fixed;left:var(--hx,55%);width:var(--hw,45%);top:var(--hy,120px);padding:0 24px;z-index:3;
+    transition:none;animation:lgFade .8s var(--e) .15s backwards}
+  #login.ready .lg-hello{transition:transform 1s var(--e),top .5s var(--e)}
+  #login.splash .lg-hello{transform:translateY(var(--dy,0px))}                  /* frame 1: di tengah panel kanan */
+  #login.splash .lg-card{animation:splashHold 8s steps(1,end) forwards}         /* kartu tersembunyi; 8 dtk = pengaman kalau JS gagal */
 }
+@keyframes splashHold{0%{opacity:0;visibility:hidden;pointer-events:none}100%{opacity:1;visibility:visible;pointer-events:auto}}
