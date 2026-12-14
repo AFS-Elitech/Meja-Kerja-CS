@@ -1,6 +1,7 @@
-/* ===== Login Meja Kerja CS: wallpaper harian, mikro-interaksi, jembatan ke maskot (bear.js) =====
+/* ===== Login Meja Kerja CS: mikro-interaksi, jembatan ke maskot (bear.js) =====
    Tidak menyentuh autentikasi. Hanya MENGAMATI pesan hasil di #le (diisi kode lama dari respons server)
-   dan fungsi masuk(). */
+   dan fungsi masuk().
+   Dessert harian sekarang ada di dessert.js (+ desserts.js, dessert.css). */
 (function () {
   var $ = function (i) { return document.getElementById(i); };
   var lg = $('login');
@@ -31,34 +32,4 @@ if (typeof m0 === 'function') window.masuk = function (anim) {
     'Buat akun baru': 'Isi data berikut untuk membuat akun Anda.', 'Lupa password': 'Jawab pertanyaan keamanan untuk membuat password baru.' };
   function sub() { $('lsub').textContent = SUB[$('lh').textContent.trim()] || ''; }
   new MutationObserver(sub).observe($('lh'), { childList: true, characterData: true, subtree: true }); sub();
-
-  /* ---------- Daily Dessert: foto lokal, sama untuk semua orang pada tanggal yang sama (WIB) ---------- */
-  var D = [['strawberry-cheesecake', 'Strawberry Cheesecake'], ['chocolate-lava-cake', 'Chocolate Lava Cake'], ['matcha-tiramisu', 'Matcha Tiramisu'],
-    ['blueberry-pancake', 'Blueberry Pancake'], ['french-macarons', 'French Macarons'], ['croissant', 'Croissant'], ['ice-cream-sundae', 'Ice Cream Sundae'],
-    ['donuts', 'Donuts'], ['waffles', 'Waffles'], ['strawberry-shortcake', 'Strawberry Shortcake']];
-  var wall = $('wall').children, W = 0, hari = -1, slug = '';
-  function hariIni() { return Math.floor((Date.now() + 7 * 3600000) / 864e5); }
-  function cari(i, n, cb) {        // foto yang belum ada dilewati; kalau kosong semua, hanya dekorasi
-    if (n >= D.length) { cb(null); return; }
-    var d = D[(i + n) % D.length], im = new Image();
-    im.onload = function () { cb(d, im.src); };
-    im.onerror = function () { cari(i, n + 1, cb); };
-    im.src = 'assets/dessert/' + d[0] + '.webp';
-  }
-  function dessert() {
-    var h = hariIni(); if (h === hari) return; hari = h;
-    cari(h % D.length, 0, function (d, src) {
-      if (!d) { $('cap').hidden = true; return; }
-      if (d[0] === slug) return;
-      slug = d[0];
-      var nx = wall[W ^ 1];
-      nx.style.backgroundImage = 'url("' + src + '")';
-      nx.classList.add('on'); wall[W].classList.remove('on'); W ^= 1;
-      $('capn').textContent = d[1]; $('cap').hidden = false;
-    });
-  }
-  var idle = window.requestIdleCallback || function (f) { setTimeout(f, 300); };
-  idle(dessert);
-  setInterval(dessert, 60000);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) dessert(); });
 })();
