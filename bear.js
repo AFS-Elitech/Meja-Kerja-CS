@@ -23,7 +23,7 @@
   function el(tag, cls, parent) {
     var e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.appendChild(e); return e;
   }
-  function url(p) { return BASE + encodeURI(p) + '.png'; }
+  function url(p) { return BASE + encodeURI(p) + '.webp'; }
   function im(p, cls, parent) {
     var i = el('img', 'b-l' + (cls ? ' ' + cls : ''), parent);
     i.alt = ''; i.draggable = false; i.decoding = 'async'; i.src = url(p); imgs.push(i); return i;
