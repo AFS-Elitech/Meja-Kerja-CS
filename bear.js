@@ -69,7 +69,7 @@
   /* mirror:1 = lengan kanan memakai potongan lengan kiri yang dicerminkan (rig tidak punya versi kanan yang pas untuk pose ini) */
   var SETS = {
     idle:   { v: 'idle',       hl: 'idle',      hr: 'idle' },
-    cover:  { v: 'close eyes', hl: 'close',     mirror: 1 },
+    cover:  { v: 'peep',       hl: 'close',     mirror: 1 },
     peek:   { v: 'peep',       hl: 'peep',      hr: 'peep' },
     cheers: { v: 'cheers',     hl: 'cheers',    hr: 'cheers' },
     thumbs: { v: 'close',      hl: 'thumbs up', mirror: 1, nofore: 1 }   // tanpa forearm: potongan forearm 'close' meninggalkan tonjolan bulu di bahu
