@@ -154,6 +154,7 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
 <link rel="stylesheet" href="css/dessert.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/sparepart.css">
 </head>
 <body>
 <div id="login" class="splash">
@@ -201,6 +202,7 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
   <button class="tab" data-k="komplain"><i class="fas fa-clipboard-list"></i>Komplain</button>
   <button class="tab" data-k="perbaikan"><i class="fas fa-screwdriver-wrench"></i>Perbaikan</button>
   <button class="tab" data-k="memo"><i class="fas fa-file-lines"></i>Memo</button>
+  <button class="tab" data-k="sparepart"><i class="fas fa-gears"></i>Sparepart</button>
   <div class="seg" id="seg"><button data-v="r">Ringkasan</button><button data-v="d">Data</button></div>
   <i id="ind"></i>
  </nav>
@@ -209,6 +211,38 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
   <section class="pane"><div class="lt"><input id="lq" type="search" placeholder="Filter di daftar ini" aria-label="Filter daftar"><select id="lf" aria-label="Filter"></select><span id="cnt"></span></div><div id="list"></div></section>
   <section class="pane dp" id="det"></section>
  </main>
+ <section id="sp" hidden aria-label="Sparepart">
+  <div class="sp-in">
+   <header class="sp-hero" id="spHero">
+    <h2>Cari<span>•</span>Cocok<span>•</span>Cuan</h2>
+    <p>Cari aja dulu, siapa tau jodoh</p>
+    <div class="sp-search" id="spSearch">
+     <i class="fas fa-magnifying-glass sp-mg"></i>
+     <input id="spQ" type="text" placeholder="Ketik nama produk, part, atau kode..." autocomplete="off" aria-label="Cari sparepart">
+     <button type="button" class="sp-x" id="spX" aria-label="Hapus"><i class="fas fa-xmark"></i></button>
+     <div class="sp-sg" id="spSg"></div>
+    </div>
+   </header>
+   <div class="card sp-tips" id="spTips">
+    <h3><i class="fas fa-lightbulb"></i>Tips</h3>
+    <ul><li>Ketik nama produk, part, atau kode lalu mulai mencari</li><li>Klik foto untuk melihat lebih jelas</li><li>Selalu lakukan double check!</li></ul>
+   </div>
+   <div class="sp-stats" id="spStats" hidden><span>Ditemukan <b id="spCount">0</b> hasil</span></div>
+   <div class="card sp-card" id="spCard" hidden>
+    <table class="sp-t"><thead><tr><th>Foto</th><th>Produk</th><th>Kode</th><th>Part</th><th>Stok</th><th>Harga</th><th>Aksi</th></tr></thead><tbody id="spBody"></tbody></table>
+   </div>
+   <div class="card sp-card" id="spGbmp" hidden>
+    <div class="sp-gh"><h3>Stock GBMP</h3><span id="spGCount"></span></div>
+    <table class="sp-t"><thead><tr><th>Kode</th><th>Nama Barang</th><th>Produk</th><th>Stok Fisik</th><th>Aksi</th></tr></thead><tbody id="spGBody"></tbody></table>
+   </div>
+   <p class="sp-foot soft">StockxHarga Sparepart — Layanan Purna Jual</p>
+  </div>
+  <div class="sp-fl" id="spFloat">
+   <div class="sp-fh" id="spFH"></div>
+   <div class="sp-sg" id="spFSg"></div>
+   <div class="sp-search"><i class="fas fa-magnifying-glass sp-mg"></i><input id="spFQ" type="text" placeholder="Cari lagi..." autocomplete="off" aria-label="Cari sparepart lagi"></div>
+  </div>
+ </section>
  <div id="bd"></div>
  <div id="fab">
   <button class="fa" data-n="komplain" style="bottom:72px;--d:0s" tabindex="-1" inert><i class="fas fa-clipboard-list"></i>Buat Komplain</button>
@@ -220,6 +254,15 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
 </div>
 <datalist id="dlp"></datalist><datalist id="dla"></datalist><datalist id="dlc"></datalist><datalist id="dlprod"></datalist><datalist id="dlk"></datalist>
 <div id="toast" role="status"></div>
+<div class="sp-ov" id="spOv" role="dialog" aria-label="Foto sparepart">
+ <button type="button" class="sp-ovx" id="spOvX" aria-label="Tutup"><i class="fas fa-xmark"></i></button>
+ <img id="spOvImg" src="" alt="preview">
+ <div class="sp-ovc">
+  <button type="button" id="spFx" title="Cerminkan horizontal">↔</button><button type="button" id="spFy" title="Cerminkan vertikal">↕</button><i class="dv"></i>
+  <button type="button" id="spRl" title="Putar kiri">↺</button><button type="button" id="spRr" title="Putar kanan">↻</button><i class="dv"></i>
+  <button type="button" id="spZo" title="Perkecil">－</button><span class="zl" id="spZl">1x</span><button type="button" id="spZi" title="Perbesar">＋</button>
+ </div>
+</div>
 
 <script>
 var API_URL='https://script.google.com/macros/s/AKfycbzBBvobEPHRhkiDoeV92qh8x9YMTimjqya9dqXvZX-j1egIUT49PsAHq9L7HG8m6BO2/exec';
@@ -542,5 +585,6 @@ if(sessionStorage.getItem('mkcs_token'))masuk(false);
 <script src="js/bear.js"></script>
 <script src="js/dessert.js"></script>
 <script src="js/desserts.js"></script>
+<script src="js/sparepart.js"></script>
 </body>
 </html>
