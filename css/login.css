@@ -1,4 +1,4 @@
-/* ===== Login Meja Kerja CS (redesign, maskot setengah badan). Hanya menyentuh #login. ===== */
+/* ===== Login Aftersales service (redesign, maskot setengah badan). Hanya menyentuh #login. ===== */
 #login{--p:#415C7A;--pd:#30465F;--pl:#6F87A0;--sb:#EAF0F6;--sf:#F8FAFC;--t:#202A35;--t2:#788493;--bd:#E3E9EF;--er:#B3382C;--ok:#2E7D32;--e:cubic-bezier(.22,1,.36,1);--fh:46px;
  display:flex;align-items:flex-start;min-height:100vh;grid-template-columns:none;background:#fff;color:var(--t);font-family:'Plus Jakarta Sans',system-ui,sans-serif;position:relative;overflow:hidden;
  transition:opacity .4s var(--e),transform .4s var(--e)}
