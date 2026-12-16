@@ -48,4 +48,29 @@ $('dash').addEventListener('click',function(e){var g=e.target.closest('[data-go]
  if(b){var d=b.closest('[data-id]');S.ov=0;App.open(d.dataset.k,d.dataset.id)}});
 
 if(!$('app').hidden){if(/^#\/(komplain|perbaikan|memo)\//.test(location.hash)){S.ov=0;paint()}else{paint();if(S.v=='r')dash()}}
+
+/* ganti tema: warna menyebar melingkar dari ikon tema */
+var diam=matchMedia('(prefers-reduced-motion:reduce)'),EASE='cubic-bezier(.65,0,.35,1)';
+$('th').onclick=function(){
+ var h=document.documentElement,t=h.dataset.theme=='dark'?'light':'dark',btn=this,r=btn.getBoundingClientRect(),
+  x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)),
+  kf=['circle(0px at '+x+'px '+y+'px)','circle('+R+'px at '+x+'px '+y+'px)'];
+ function ganti(){tema(t,1);btn.classList.remove('spin');void btn.offsetWidth;btn.classList.add('spin')}
+ if(diam.matches){ganti();return}
+ if(document.startViewTransition){h.classList.add('vt');var v=document.startViewTransition(ganti);
+  v.ready.then(function(){h.animate({clipPath:kf},{duration:1200,easing:EASE,pseudoElement:'::view-transition-new(root)'})});
+  v.finished.finally(function(){h.classList.remove('vt')});return}
+ var s=document.createElement('div');s.style.cssText='position:fixed;inset:0;z-index:9999;pointer-events:none;background:'+(t=='dark'?'#0b1020':'#F7F8FC');
+ document.body.appendChild(s);
+ s.animate({clipPath:kf},{duration:1000,easing:EASE,fill:'forwards'}).onfinish=function(){ganti();s.animate({opacity:[1,0]},{duration:600,fill:'forwards'}).onfinish=function(){s.remove()}}};
+
+/* dropdown buka dan tutup 1 detik */
+document.addEventListener('click',function(e){
+ var sm=e.target.closest('summary');if(!sm||!sm.closest('#app')||diam.matches)return;
+ var d=sm.parentNode;e.preventDefault();if(d.dataset.gerak)return;d.dataset.gerak=1;
+ var buka=!d.open,awal=d.offsetHeight;
+ if(buka)d.open=true;
+ var akhir=buka?d.offsetHeight:sm.offsetHeight+(awal-sm.offsetHeight>0?d.offsetHeight-d.clientHeight+parseFloat(getComputedStyle(d).paddingTop)+parseFloat(getComputedStyle(d).paddingBottom):0);
+ d.style.overflow='hidden';
+ d.animate({height:[awal+'px',akhir+'px']},{duration:1000,easing:EASE}).onfinish=function(){if(!buka)d.open=false;d.style.overflow='';delete d.dataset.gerak}});
 })();
