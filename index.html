@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Meja Kerja CS</title>
+<title>Aftersales service</title>
 <link rel="icon" href="assets/ico/favicon.ico">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('mkcs_tema')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch(e){document.documentElement.dataset.theme='light'}</script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -154,7 +154,6 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
 <link rel="stylesheet" href="css/dessert.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/dashboard.css">
-<link rel="stylesheet" href="css/sparepart.css">
 </head>
 <body>
 <div id="login" class="splash">
@@ -169,7 +168,7 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
 
  <section class="lg-panel">
   <form id="lg" class="lg-card">
-   <div class="lg-brand"><img src="https://i.ibb.co.com/7dw6NGZM/elitech-id-plain.png" alt="Elitech"><span>Meja Kerja CS</span></div>
+   <div class="lg-brand"><img class="alg dy" src="assets/ico/aftersales%20service%20day.webp" alt="Aftersales service"></div>
    <h2 id="lh">Welcome Back!</h2>
    <p class="lg-sub" id="lsub">Silakan masuk untuk melanjutkan pekerjaan Anda.</p>
 
@@ -184,24 +183,24 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
    <div id="le" role="alert"></div>
    <button class="lg-btn" id="lbtn">Masuk</button>
    <p class="lnk"><button type="button" data-m="reg">Buat akun</button> <span data-m="sp">·</span> <button type="button" data-m="rst">Lupa password?</button><button type="button" data-m="in" hidden>← Kembali ke halaman masuk</button></p>
-   <p class="lg-foot">Meja Kerja CS · Versi 1.0 · Elitech</p>
+   <p class="lg-foot">Aftersales service · Versi 1.0 · Elitech</p>
   </form>
  </section>
 </div>
 
 <div id="app" hidden>
  <header class="bar">
-  <div class="brand"><img src="https://i.ibb.co.com/7dw6NGZM/elitech-id-plain.png" alt="elitech.id"><span>Meja Kerja CS</span></div>
+  <div class="brand"><img class="alg dy" src="assets/ico/aftersales%20service%20day.webp" alt="Aftersales service"><img class="alg dk" src="assets/ico/aftersales%20service%20dark.webp" alt="" aria-hidden="true"></div>
   <div class="gs" id="gs"><i class="fas fa-magnifying-glass"></i><input id="gq" type="search" placeholder="Cari komplain, perbaikan, atau memo…" autocomplete="off" aria-label="Pencarian global" role="combobox" aria-expanded="false" aria-controls="gp"><kbd>Ctrl K</kbd><div class="gp" id="gp" role="listbox"></div></div>
   <span id="hi" class="soft"></span>
   <div class="nw" id="nw"><button class="ib" id="bell" title="Notifikasi" aria-label="Notifikasi" aria-expanded="false"><i class="fas fa-bell"></i><em id="nb" hidden></em></button><div class="np" id="np"></div></div>
   <button class="ib" id="th" title="Ganti tema" aria-label="Ganti tema"><i class="fas fa-moon"></i></button>
+  <button class="ib av" id="av" title="Profil" aria-label="Profil"></button>
   <button class="ib" id="out" title="Keluar" aria-label="Keluar"><i class="fas fa-right-from-bracket"></i></button>
  </header>
  <nav class="tabs" id="tabs">
   <button class="tab" data-k="komplain"><i class="fas fa-clipboard-list"></i>Komplain</button>
   <button class="tab" data-k="perbaikan"><i class="fas fa-screwdriver-wrench"></i>Perbaikan</button>
-  <button class="tab" data-k="sparepart"><i class="fas fa-gears"></i>Sparepart</button>
   <button class="tab" data-k="memo"><i class="fas fa-file-lines"></i>Memo</button>
   <div class="seg" id="seg"><button data-v="r">Ringkasan</button><button data-v="d">Data</button></div>
   <i id="ind"></i>
@@ -211,58 +210,16 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
   <section class="pane"><div class="lt"><input id="lq" type="search" placeholder="Filter di daftar ini" aria-label="Filter daftar"><select id="lf" aria-label="Filter"></select><span id="cnt"></span></div><div id="list"></div></section>
   <section class="pane dp" id="det"></section>
  </main>
- <section id="sp" hidden aria-label="Sparepart">
-  <div class="sp-in">
-   <header class="sp-hero" id="spHero">
-    <h2>Cari<span>•</span>Cocok<span>•</span>Cuan</h2>
-    <p>Cari aja dulu, siapa tau jodoh</p>
-    <div class="sp-search" id="spSearch">
-     <i class="fas fa-magnifying-glass sp-mg"></i>
-     <input id="spQ" type="text" placeholder="Ketik nama produk, part, atau kode..." autocomplete="off" aria-label="Cari sparepart">
-     <button type="button" class="sp-x" id="spX" aria-label="Hapus"><i class="fas fa-xmark"></i></button>
-     <div class="sp-sg" id="spSg"></div>
-    </div>
-   </header>
-   <div class="card sp-tips" id="spTips">
-    <h3><i class="fas fa-lightbulb"></i>Tips</h3>
-    <ul><li>Ketik nama produk, part, atau kode lalu mulai mencari</li><li>Klik foto untuk melihat lebih jelas</li><li>Selalu lakukan double check!</li></ul>
-   </div>
-   <div class="sp-stats" id="spStats" hidden><span>Ditemukan <b id="spCount">0</b> hasil</span></div>
-   <div class="card sp-card" id="spCard" hidden>
-    <table class="sp-t"><thead><tr><th>Foto</th><th>Produk</th><th>Kode</th><th>Part</th><th>Stok</th><th>Harga</th><th>Aksi</th></tr></thead><tbody id="spBody"></tbody></table>
-   </div>
-   <div class="card sp-card" id="spGbmp" hidden>
-    <div class="sp-gh"><h3>Stock GBMP</h3><span id="spGCount"></span></div>
-    <table class="sp-t"><thead><tr><th>Kode</th><th>Nama Barang</th><th>Produk</th><th>Stok Fisik</th><th>Aksi</th></tr></thead><tbody id="spGBody"></tbody></table>
-   </div>
-   <p class="sp-foot soft">StockxHarga Sparepart — Layanan Purna Jual</p>
-  </div>
-  <div class="sp-fl" id="spFloat">
-   <div class="sp-fh" id="spFH"></div>
-   <div class="sp-sg" id="spFSg"></div>
-   <div class="sp-search"><i class="fas fa-magnifying-glass sp-mg"></i><input id="spFQ" type="text" placeholder="Cari lagi..." autocomplete="off" aria-label="Cari sparepart lagi"></div>
-  </div>
- </section>
  <div id="bd"></div>
  <div id="fab">
   <button class="fa" data-n="komplain" style="bottom:72px;--d:0s" tabindex="-1" inert><i class="fas fa-clipboard-list"></i>Buat Komplain</button>
   <button class="fa" data-n="perbaikan" style="bottom:128px;--d:.06s" tabindex="-1" inert><i class="fas fa-screwdriver-wrench"></i>Buat Perbaikan</button>
   <button class="fa" data-n="memo" style="bottom:184px;--d:.12s" tabindex="-1" inert><i class="fas fa-file-lines"></i>Buat Memo</button>
-  <button class="fa" data-n="laporan" style="bottom:240px;--d:.18s" tabindex="-1" inert><i class="fas fa-chart-column"></i>Laporan</button>
   <button class="b" aria-label="Buat baru" aria-expanded="false"><i class="fas fa-plus"></i></button>
  </div>
 </div>
 <datalist id="dlp"></datalist><datalist id="dla"></datalist><datalist id="dlc"></datalist><datalist id="dlprod"></datalist><datalist id="dlk"></datalist>
 <div id="toast" role="status"></div>
-<div class="sp-ov" id="spOv" role="dialog" aria-label="Foto sparepart">
- <button type="button" class="sp-ovx" id="spOvX" aria-label="Tutup"><i class="fas fa-xmark"></i></button>
- <img id="spOvImg" src="" alt="preview">
- <div class="sp-ovc">
-  <button type="button" id="spFx" title="Cerminkan horizontal">↔</button><button type="button" id="spFy" title="Cerminkan vertikal">↕</button><i class="dv"></i>
-  <button type="button" id="spRl" title="Putar kiri">↺</button><button type="button" id="spRr" title="Putar kanan">↻</button><i class="dv"></i>
-  <button type="button" id="spZo" title="Perkecil">－</button><span class="zl" id="spZl">1x</span><button type="button" id="spZi" title="Perbesar">＋</button>
- </div>
-</div>
 
 <script>
 var API_URL='https://script.google.com/macros/s/AKfycbzBBvobEPHRhkiDoeV92qh8x9YMTimjqya9dqXvZX-j1egIUT49PsAHq9L7HG8m6BO2/exec';
@@ -468,7 +425,7 @@ function fo(o){fab.classList.toggle('o',o);$('bd').classList.toggle('o',o);fab.q
 fab.querySelector('.b').onclick=function(){fo(!fab.classList.contains('o'))};
 $('bd').onclick=function(){fo(false)};
 fab.addEventListener('click',function(e){var a=e.target.closest('.fa');if(!a)return;fo(false);var n=a.dataset.n;
- if(n=='laporan')bukaLaporan(S.k);else if(n=='perbaikan')toast('Unit perbaikan dicatat lewat sheet. Form buat perbaikan belum tersedia.');else if(n=='memo')fMemo();else fKomplain()});
+ if(n=='perbaikan')toast('Unit perbaikan dicatat lewat sheet. Form buat perbaikan belum tersedia.');else if(n=='memo')fMemo();else fKomplain()});
 
 /* ---------- form generik ---------- */
 function nowLocal(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
@@ -544,7 +501,7 @@ function keluar(msg){if(!msg&&sessionStorage.getItem('mkcs_token'))api('logout')
  $('app').hidden=true;$('login').hidden=false;$('login').classList.remove('out');$('lbtn').disabled=false;lmode('in');
  if(msg){$('le').className='bad';$('le').textContent=msg}}
 function masuk(anim){var go=function(){$('login').hidden=true;$('app').hidden=false;if(!anim)$('app').style.animation='up .6s var(--e)';
-  var h=new Date().getHours(),n=sessionStorage.getItem('mkcs_nama')||'';$('hi').textContent=(h<11?'Selamat pagi':h<15?'Selamat siang':h<18?'Selamat sore':'Selamat malam')+', '+n;
+  $('hi').innerHTML='<i class="far fa-calendar"></i> '+new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'});$('av').textContent=(sessionStorage.getItem('mkcs_nama')||'?').trim().split(/\s+/).slice(0,2).map(function(w){return w.charAt(0)}).join('').toUpperCase();
   var k=location.hash.match(/^#\/(komplain|perbaikan|memo|token)\/(.+)$/),t=k&&k[1]!='token'?k[1]:(ls('mkcs_tab')||'komplain');if(!K[t])t='komplain';
   setTab(t,k&&k[1]!='token'?'d':'r');
   if(k){try{var id=decodeURIComponent(k[2]);k[1]=='token'?openToken(id):App.open(k[1],id)}catch(e){}}
@@ -585,6 +542,5 @@ if(sessionStorage.getItem('mkcs_token'))masuk(false);
 <script src="js/bear.js"></script>
 <script src="js/dessert.js"></script>
 <script src="js/desserts.js"></script>
-<script src="js/sparepart.js"></script>
 </body>
 </html>
