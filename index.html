@@ -229,11 +229,17 @@ function bukaDetail(k,id){S.id=id;document.body.classList.add('det');mark();$('d
 function muatBiaya(id){
  api('biayaPerbaikan',[id]).then(function(b){
   var el=$('biaya');
-  if(S.id!=id||!el||!b||!b.items||!b.items.length)return;
+  if(S.id!=id||!el||!b)return;
   var rp=function(n){return 'Rp '+Number(n||0).toLocaleString('id-ID')};
-  el.outerHTML='<div class="card"><h3>Biaya perbaikan</h3><table><tr><th>Item</th><th>Qty</th><th>Harga</th><th>Subtotal</th></tr>'+
-   b.items.map(function(i){return '<tr><td>'+esc(i.nama)+'</td><td>'+esc(i.qty)+'</td><td>'+rp(i.harga)+'</td><td>'+rp(i.subtotal)+'</td></tr>'}).join('')+
-   '<tr><th colspan="3">Total</th><th>'+rp(b.total)+'</th></tr></table></div>'
+  var tbl=function(judul,a,kode){
+   if(!a||!a.length)return '';
+   return '<h3 style="margin:12px 0 6px;font-size:.85rem" class="soft">'+judul+'</h3><div style="overflow-x:auto"><table><tr>'+(kode?'<th>Kode</th>':'')+'<th>Uraian</th><th>Harga</th><th>Qty</th><th>Disc</th><th>Jumlah</th></tr>'+
+    a.map(function(i){return '<tr>'+(kode?'<td>'+esc(i.kode)+'</td>':'')+'<td>'+esc(i.nama)+'</td><td>'+rp(i.harga)+'</td><td>'+esc(i.qty)+'</td><td>'+(i.disc?i.disc+'%':'-')+'</td><td>'+rp(i.jumlah)+'</td></tr>'}).join('')+'</table></div>'};
+  var tot=function(l,n,k){return n==null?'':'<tr><'+(k?'th':'td')+' colspan="2" style="text-align:right">'+l+'</'+(k?'th':'td')+'><'+(k?'th':'td')+'>'+rp(n)+'</'+(k?'th':'td')+'></tr>'};
+  el.outerHTML='<div class="card"><h3>Biaya perbaikan</h3>'+tbl('Jasa',b.jasa,false)+tbl('Sparepart',b.sparepart,true)+
+   '<table style="margin-top:10px;max-width:420px;margin-left:auto">'+tot('Total',b.total)+tot('PPN',b.ppn)+tot('Grand total',b.grand,1)+'</table>'+
+   (b.terbilang?'<div class="soft" style="margin-top:8px;font-size:.8rem"><i>'+esc(b.terbilang)+'</i></div>':'')+
+   (b.url?'<div class="acts"><a class="btn" target="_blank" rel="noopener" href="'+esc(url(b.url))+'"><i class="fas fa-file-invoice"></i> Buka rincian biaya</a></div>':'')+'</div>'
  }).catch(function(){})}
 function flash(id){var r=[].filter.call(document.querySelectorAll('#list .row'),function(x){return x.dataset.id==id})[0];if(r){r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.add('flash');setTimeout(function(){r.classList.remove('flash')},2400)}}
 var EMPTY='<div class="card"><div class="state">Pilih satu data untuk melihat rinciannya.</div></div>';
