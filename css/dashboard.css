@@ -67,3 +67,9 @@ html.vt *,html.vt *::before,html.vt *::after{transition:none!important}
  #lap{position:static;overflow:visible;padding:0;background:#fff;animation:none}#lap nav{display:none}
  #lap *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#lap .lb,#lap tr{break-inside:avoid}
 }
+/* format tabel seperti laporan PDF lama */
+#lap table{width:100%}#lap th{background:#204794;color:#fff}#lap td,#lap th{font-size:.75rem;border:1px solid var(--line);padding:5px 7px}
+#lap .det{min-width:1500px}#lap .det td{vertical-align:top;white-space:pre-line}
+#lap .s-SELESAI td{background:#e6f4e6}#lap .s-PROSES td{background:#fff4e5}#lap .s-CANCEL td,#lap .s-BARU td{background:#fde0e0}
+#lap .lk>div:nth-child(2) strong{color:#2e7d32}#lap .lk>div:nth-child(3) strong{color:#b85c00}#lap .lk>div:nth-child(4) strong{color:#b71c1c}
+@media print{#lap .det{min-width:0}#lap .det td,#lap .det th{font-size:6.5px;padding:2px;word-break:break-word}#lap .lt2{overflow:visible}}
