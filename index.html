@@ -204,7 +204,7 @@ var K={
   row:function(x){return{id:x.token,a:x.produk,b:x.customer,m:'Masuk '+x.tglMasuk+' · '+(x.batal?'Batal servis':x.progress),k:x.keluhan,s:x.noSeri}},
   det:function(d){return headRO(d.produk,d.noSeri+' · '+d.token,d.token)+sec('Status',[['Posisi',d.batal?'Servis dibatalkan':d.progress],['QC',d.qc.teks],['Pengiriman',d.kirim.teks],['Estimasi',d.estimasi.teks],['Customer',d.customer],['Garansi',d.garansi],['Masuk',d.tglMasuk]])+
    sec('Catatan teknisi',[['Keluhan',d.keluhan],['Analisa',d.analisa],['Keputusan',d.keputusan],['Tindakan',d.tindakan],['Sparepart',d.sparepart]])+
-   '<div class="card"><h3>Pesan untuk customer</h3><textarea class="wa" id="wa">'+esc(d.waText)+'</textarea><div class="acts"><button class="btn" data-copy>Salin pesan</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(d.waText)+'">WhatsApp</a>'+(d.serviceResult?'<a class="btn" target="_blank" rel="noopener" href="'+esc(url(d.serviceResult))+'">Service Result</a>':'')+'</div></div>'}},
+   '<div class="card"><h3>Pesan untuk customer</h3><textarea class="wa" id="wa">'+esc(d.waText)+'</textarea><div class="acts"><button class="btn" data-copy>Salin pesan</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(d.waText)+'">WhatsApp</a>'+(d.serviceResult?'<a class="btn" target="_blank" rel="noopener" href="'+esc(url(d.serviceResult))+'">Service Result</a>':'')+'</div></div>'+'<div id="biaya"></div>'}},
  memo:{c:'#8e44ad',fl:['Pinjam','Penggantian','Kirim Kekurangan','Pameran','Lain-lain'],d:'memoDetail',dash:'dashMemo',
   list:function(q,f){return api('memoCari',[q,f])},
   row:function(x){return{id:x.nomor,a:x.nomor,b:x.untuk,m:x.tgl+' · '+x.tujuan+(x.diminta?' · '+x.diminta:''),k:x.barang}},
@@ -224,8 +224,17 @@ function muat(){var my=++S.n,k=S.k;S.ld=1;$('list').innerHTML='<div class="sk"><
  .catch(function(e){if(my==S.n)$('list').innerHTML='<div class="state">'+esc(e.message)+'</div>'})}
 function mark(){[].forEach.call(document.querySelectorAll('#list .row'),function(r){r.classList.toggle('on',r.dataset.id==S.id)})}
 function bukaDetail(k,id){S.id=id;document.body.classList.add('det');mark();$('det').innerHTML='<div class="sk"></div><div class="sk"></div>';
- return api(K[k].d,[id]).then(function(d){if(S.id==id&&S.k==k){S.d=d;$('det').innerHTML='<button class="back" data-back>← Kembali ke daftar</button>'+K[k].det(d);$('det').scrollTop=0}})
+ return api(K[k].d,[id]).then(function(d){if(S.id==id&&S.k==k){S.d=d;$('det').innerHTML='<button class="back" data-back>← Kembali ke daftar</button>'+K[k].det(d);$('det').scrollTop=0;if(k=='perbaikan')muatBiaya(id)}})
  .catch(function(e){$('det').innerHTML='<div class="card">'+esc(e.message)+'</div>'})}
+function muatBiaya(id){
+ api('biayaPerbaikan',[id]).then(function(b){
+  var el=$('biaya');
+  if(S.id!=id||!el||!b||!b.items||!b.items.length)return;
+  var rp=function(n){return 'Rp '+Number(n||0).toLocaleString('id-ID')};
+  el.outerHTML='<div class="card"><h3>Biaya perbaikan</h3><table><tr><th>Item</th><th>Qty</th><th>Harga</th><th>Subtotal</th></tr>'+
+   b.items.map(function(i){return '<tr><td>'+esc(i.nama)+'</td><td>'+esc(i.qty)+'</td><td>'+rp(i.harga)+'</td><td>'+rp(i.subtotal)+'</td></tr>'}).join('')+
+   '<tr><th colspan="3">Total</th><th>'+rp(b.total)+'</th></tr></table></div>'
+ }).catch(function(){})}
 function flash(id){var r=[].filter.call(document.querySelectorAll('#list .row'),function(x){return x.dataset.id==id})[0];if(r){r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.add('flash');setTimeout(function(){r.classList.remove('flash')},2400)}}
 var EMPTY='<div class="card"><div class="state">Pilih satu data untuk melihat rinciannya.</div></div>';
 function ind(){var t=document.querySelector('.tab.on'),i=$('ind');if(t){i.style.width=t.offsetWidth+'px';i.style.transform='translateX('+t.offsetLeft+'px)'}}
