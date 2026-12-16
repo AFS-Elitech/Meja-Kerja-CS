@@ -2,7 +2,7 @@
    Memakai variabel tema yang sama (--bg --card --text --soft --line --panel --ac --acf --acs --ok --bad),
    jadi otomatis ikut mode terang/gelap. */
 #sp{flex:1;min-height:0;overflow-y:auto;width:100%;padding:0 var(--pad) 28px;position:relative}
-#sp.anim{animation:up .4s var(--e)}
+#sp.anim{animation:up 1s var(--e)}
 @media(min-width:901px){#app>#sp{grid-area:2/2}}
 @media(max-width:900px){#sp{overflow:visible}}
 .sp-in{max-width:1180px;margin:0 auto}
@@ -74,7 +74,7 @@
 .sp-foot{text-align:center;margin-top:18px;font-size:.78rem}
 
 /* pencarian melayang */
-.sp-fl{position:sticky;bottom:18px;z-index:35;width:min(520px,calc(100% - 96px));margin:0 auto;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .3s,transform .3s}
+.sp-fl{position:sticky;bottom:18px;z-index:35;width:min(520px,calc(100% - 96px));margin:0 auto;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity 1s var(--e),transform 1s var(--e)}
 .sp-fl.on{opacity:1;transform:none;pointer-events:auto}
 .sp-fl .sp-search{margin:0;max-width:none}.sp-fl input{height:46px;box-shadow:0 8px 24px rgba(10,20,50,.22)}
 .sp-fl .sp-sg{top:auto;bottom:calc(100% + 8px)}
@@ -108,3 +108,16 @@
  .sp-rm{max-width:none;text-align:left}.sp-ak{justify-content:flex-end}
 }
 @media(prefers-reduced-motion:reduce){.sp-fl,.sp-sg,.sp-th{transition:none}}
+
+/* ===== animasi (masing-masing 1 detik) ===== */
+@keyframes spIn{from{opacity:0;transform:translateY(18px)}}
+@keyframes spDrop{from{opacity:0;transform:translateY(-20px)}}
+@keyframes spPop{0%{opacity:0;transform:scale(.82)}60%{transform:scale(1.05)}}
+.sp-hero h2{animation:spDrop 1s var(--e) backwards}
+.sp-hero p{animation:spIn 1s var(--e) .15s backwards}
+#spSearch{animation:spPop 1s var(--e) .25s backwards}
+.sp-tips{animation:spIn 1s var(--e) .4s backwards}
+.sp-card{animation:spIn 1s var(--e) backwards}
+.sp-t tr.sp-r{animation:spIn 1s var(--e) calc(var(--d,0)*70ms) backwards}
+.sp-stats span.pop{animation:spPop 1s var(--e)}
+.sp-ov.show img{animation:spPop 1s var(--e)}
