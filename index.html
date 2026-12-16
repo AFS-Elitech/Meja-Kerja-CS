@@ -205,7 +205,7 @@ var K={
   row:function(x){return{id:x.token,a:x.produk,b:x.customer,m:'Masuk '+x.tglMasuk+' · '+(x.batal?'Batal servis':x.progress),k:x.keluhan,s:x.noSeri}},
   det:function(d){return headRO(d.produk,d.noSeri+' · '+d.token,d.token)+sec('Status',[['Posisi',d.batal?'Servis dibatalkan':d.progress],['QC',d.qc.teks],['Pengiriman',d.kirim.teks],['Estimasi',d.estimasi.teks],['Customer',d.customer],['Garansi',d.garansi],['Masuk',d.tglMasuk]])+
    sec('Catatan teknisi',[['Keluhan',d.keluhan],['Analisa',d.analisa],['Keputusan',d.keputusan],['Tindakan',d.tindakan],['Sparepart',d.sparepart]])+
-   '<div class="card"><h3>Pesan untuk customer</h3><textarea class="wa" id="wa">'+esc(d.waText)+'</textarea><div class="acts"><button class="btn" data-copy>Salin pesan</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(d.waText)+'">WhatsApp</a>'+(d.serviceResult?'<a class="btn" target="_blank" rel="noopener" href="'+esc(url(d.serviceResult))+'">Service Result</a>':'')+'</div></div>'+'<div id="biaya"></div>'}},
+   '<div id="biaya"></div><div class="card"><h3>Pesan untuk customer</h3><textarea class="wa" id="wa">'+esc(d.waText)+'</textarea><div class="acts"><button class="btn" data-copy>Salin pesan</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(d.waText)+'">WhatsApp</a>'+(d.serviceResult?'<a class="btn" target="_blank" rel="noopener" href="'+esc(url(d.serviceResult))+'">Service Result</a>':'')+'<span id="biayaBtn" hidden></span></div></div>'}},
  memo:{c:'#8e44ad',fl:['Pinjam','Penggantian','Kirim Kekurangan','Pameran','Lain-lain'],d:'memoDetail',dash:'dashMemo',
   list:function(q,f){return api('memoCari',[q,f])},
   row:function(x){return{id:x.nomor,a:x.nomor,b:x.untuk,m:x.tgl+' · '+x.tujuan+(x.diminta?' · '+x.diminta:''),k:x.barang}},
@@ -229,9 +229,9 @@ function bukaDetail(k,id){S.id=id;document.body.classList.add('det');mark();$('d
  .catch(function(e){$('det').innerHTML='<div class="card">'+esc(e.message)+'</div>'})}
 function muatBiaya(id){
  api('biayaPerbaikan',[id]).then(function(b){
-  var el=$('biaya');
+  var el=$('biaya'),bt=$('biayaBtn');
   if(S.id!=id||!el||!b)return;
-  var rp=function(n){return 'Rp '+Number(n||0).toLocaleString('id-ID')};
+  var rp=function(n){return 'Rp '+Math.round(Number(n)||0).toLocaleString('id-ID')};
   var tbl=function(judul,a,kode){
    if(!a||!a.length)return '';
    return '<h3 style="margin:12px 0 6px;font-size:.85rem" class="soft">'+judul+'</h3><div style="overflow-x:auto"><table><tr>'+(kode?'<th>Kode</th>':'')+'<th>Uraian</th><th>Harga</th><th>Qty</th><th>Disc</th><th>Jumlah</th></tr>'+
@@ -239,8 +239,8 @@ function muatBiaya(id){
   var tot=function(l,n,k){return n==null?'':'<tr><'+(k?'th':'td')+' colspan="2" style="text-align:right">'+l+'</'+(k?'th':'td')+'><'+(k?'th':'td')+'>'+rp(n)+'</'+(k?'th':'td')+'></tr>'};
   el.outerHTML='<div class="card"><h3>Biaya perbaikan</h3>'+tbl('Jasa',b.jasa,false)+tbl('Sparepart',b.sparepart,true)+
    '<table style="margin-top:10px;max-width:420px;margin-left:auto">'+tot('Total',b.total)+tot('PPN',b.ppn)+tot('Grand total',b.grand,1)+'</table>'+
-   (b.terbilang?'<div class="soft" style="margin-top:8px;font-size:.8rem"><i>'+esc(b.terbilang)+'</i></div>':'')+
-   (b.url?'<div class="acts"><a class="btn" target="_blank" rel="noopener" href="'+esc(url(b.url))+'"><i class="fas fa-file-invoice"></i> Buka rincian biaya</a></div>':'')+'</div>'
+   (b.terbilang?'<div class="soft" style="margin-top:8px;font-size:.8rem"><i>'+esc(b.terbilang)+'</i></div>':'')+'</div>';
+  if(b.url&&bt)bt.outerHTML='<a class="btn" target="_blank" rel="noopener" href="'+esc(url(b.url))+'"><i class="fas fa-file-invoice"></i> Rincian biaya</a>'
  }).catch(function(){})}
 function flash(id){var r=[].filter.call(document.querySelectorAll('#list .row'),function(x){return x.dataset.id==id})[0];if(r){r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.add('flash');setTimeout(function(){r.classList.remove('flash')},2400)}}
 var EMPTY='<div class="card"><div class="state">Pilih satu data untuk melihat rinciannya.</div></div>';
