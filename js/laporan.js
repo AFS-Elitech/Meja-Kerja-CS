@@ -50,8 +50,6 @@ window.bukaLaporan=function(k,bulan){tutup();var now=new Date(),y=now.getFullYea
  el.addEventListener('change',muat);
  el.addEventListener('click',function(e){var a=e.target.dataset.a;if(a=='x')tutup();if(a=='xls')excel();if(a=='pdf'){if(D)window.print();else toast('Tunggu laporan selesai dimuat')}});
  muat()};
-var b=document.createElement('button');b.type='button';b.className='lapb';b.innerHTML='<i class="fas fa-file-export"></i> Laporan';
-b.onclick=function(){bukaLaporan(S.k)};$('tabs').insertBefore(b,$('seg'));
 $('out').addEventListener('click',tutup);
 $('dash').addEventListener('click',function(e){var x=e.target.closest('[data-lap]');if(x){var p=x.dataset.lap.split('|');bukaLaporan(p[0],+p[1])}});
 })();
