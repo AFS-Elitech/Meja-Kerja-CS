@@ -121,3 +121,22 @@
 .sp-t tr.sp-r{animation:spIn 1s var(--e) calc(var(--d,0)*70ms) backwards}
 .sp-stats span.pop{animation:spPop 1s var(--e)}
 .sp-ov.show img{animation:spPop 1s var(--e)}
+
+/* ===== quick scroll antar kategori hasil ===== */
+#spQs{position:fixed;z-index:40;width:30px;display:none;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none}
+#spQs.on{display:block;animation:spIn .6s var(--e) backwards}
+#spQs.drag{cursor:grabbing}
+#spQs .qs-tr{position:absolute;left:11px;top:10px;bottom:10px;width:8px;border-radius:8px;background:var(--panel);border:1px solid var(--soft);box-shadow:0 2px 10px rgba(10,20,50,.12);opacity:.7;transition:opacity .25s}
+#spQs:hover .qs-tr,#spQs.show .qs-tr,#spQs:focus-visible .qs-tr{opacity:1}
+#spQs:focus-visible .qs-tr{border-color:var(--ac)}
+#spQs .qs-tr i{position:absolute;left:0;right:0;height:2px;margin-top:-1px;border-radius:2px;background:var(--soft);opacity:.9}
+#spQs .qs-tr i.on{background:var(--ac);opacity:1}
+#spQs .qs-th{position:absolute;left:8px;top:0;width:14px;height:24px;border-radius:8px;background:var(--ac);border:2px solid var(--card);box-shadow:0 3px 10px rgba(10,20,50,.3);transition:transform .12s linear}
+#spQs.drag .qs-th{transition:none}
+#spQs .qs-bb{position:absolute;top:0;right:36px;display:flex;flex-direction:column;gap:1px;max-width:min(260px,60vw);padding:7px 13px;border-radius:12px;background:var(--ac);color:var(--acf);box-shadow:0 8px 24px rgba(10,20,50,.28);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .08s linear}
+#spQs .qs-bb::after{content:"";position:absolute;left:100%;top:50%;margin-top:-6px;border:6px solid transparent;border-left-color:var(--ac)}
+#spQs .qs-bb b{font-size:.9rem;overflow:hidden;text-overflow:ellipsis}
+#spQs .qs-bb small{font-size:.7rem;opacity:.85}
+#spQs.show .qs-bb{opacity:1}
+#sp.qs-on .sp-foot{margin-bottom:40vh}   /* ruang gulir ekstra supaya kategori terakhir yang pendek tetap bisa rata di atas */
+@media(prefers-reduced-motion:reduce){#spQs,#spQs *{transition:none!important;animation:none!important}}
