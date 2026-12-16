@@ -1,4 +1,4 @@
-/* Splash + dessert harian untuk login Meja Kerja CS. Dimuat SETELAH login.js, bear.js, desserts.js.
+/* Splash + dessert harian untuk login Aftersales service. Dimuat SETELAH login.js, bear.js, desserts.js.
    Frame 1 : beruang thumbs up (bear.js), sapaan di tengah panel kanan, kartu login belum tampil.
    Frame 2 : sapaan naik, kartu tampil, dessert masuk (searah jarum jam) lalu berputar pelan di porosnya.
    Frame 3 : login berhasil -> beruang cheers (login.js) + dessert keluar (searah jarum jam). window.masuk dibungkus di sini.

@@ -1,4 +1,4 @@
-/* ===== Login Meja Kerja CS: mikro-interaksi, jembatan ke maskot (bear.js) =====
+/* ===== Login Aftersales service: mikro-interaksi, jembatan ke maskot (bear.js) =====
    Tidak menyentuh autentikasi. Hanya MENGAMATI pesan hasil di #le (diisi kode lama dari respons server)
    dan fungsi masuk().
    Dessert harian sekarang ada di dessert.js (+ desserts.js, dessert.css). */
