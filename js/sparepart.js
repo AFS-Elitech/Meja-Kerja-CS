@@ -8,7 +8,7 @@
 
   var API = 'https://script.google.com/macros/s/AKfycbxKnu5rQldB9OjgmS39LfoS9lvitv_xNaEUiD1BhLBCn6eJH3y1IHpsdUWey0RaIbS_yQ/exec';
   var CK = 'sparepart_data_v1', CKG = 'sparepart_gbmp_v1';
-  var IDLE_MS = 60 * 60 * 1000, GMAX = 300, TANPA = 'Tanpa Converter', STICKER = 'assets/sparepart/sticker-stok-habis.png';
+  var IDLE_MS = 60 * 60 * 1000, GMAX = 300, TANPA = 'Tanpa Converter', STICKER = 'assets/sparepart/sticker-stok-habis.webp';
   var PALETTE = ['#5170ff', '#ec465f', '#4d4d4d', '#8a8fb3', '#e07a3f'];
 
   var all = [], loaded = false, dErr = null, raw = '';
