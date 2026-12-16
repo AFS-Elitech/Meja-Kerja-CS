@@ -385,4 +385,136 @@
   /* muat data di latar belakang begitu sudah login */
   new MutationObserver(function () { if (!$('app').hidden) setTimeout(ensureLoad, 800); }).observe($('app'), { attributes: true, attributeFilter: ['hidden'] });
   if (!$('app').hidden) setTimeout(ensureLoad, 800);
+
+  /* ---------- quick scroll: lompat antar kategori hasil (tiap produk + Stock GBMP) ----------
+     Rel tipis di kanan layar. Tarik/klik untuk lompat; saat digeser muncul balon nama kategori + jumlahnya.
+     Rel dibagi rata per kategori (bukan sebanding tinggi), jadi kategori kecil tetap mudah dituju. */
+  var qs = document.createElement('div');
+  qs.id = 'spQs'; qs.tabIndex = 0; qs.setAttribute('role', 'group');
+  qs.setAttribute('aria-label', 'Lompat ke kategori hasil. Gunakan panah atas dan bawah.');
+  qs.innerHTML = '<div class="qs-tr"></div><div class="qs-th"></div><div class="qs-bb"><b></b><small></small></div>';
+  document.body.appendChild(qs);
+  var qsTr = qs.children[0], qsTh = qs.children[1], qsBb = qs.children[2];
+  var qsSegs = [], qsSig = '', qsH = 24, qsDrag = false, qsHover = false, qsFree = false, qsDown = 0, qsFlashT = 0, qsRaf = 0, qsT = 0;
+
+  function qsSc() { return getComputedStyle(sp).overflowY === 'visible' ? null : sp; }   // sempit: halaman yang tergulir
+  function qsTop(sc) { return sc ? sc.scrollTop : window.pageYOffset; }
+  function qsMax(sc) { return Math.max(0, sc ? sc.scrollHeight - sc.clientHeight : document.documentElement.scrollHeight - window.innerHeight); }
+  function qsY(el, sc) { var r = el.getBoundingClientRect(); return sc ? r.top - sp.getBoundingClientRect().top + sc.scrollTop : r.top + window.pageYOffset; }
+  function qsBar() { var b = document.querySelector('.bar'); return (b ? b.offsetHeight : 60) + 10; }
+
+  function qsCollect() {
+    var s = [], sc = qsSc();
+    if (sp.hidden) return s;
+    var th = sp.querySelector('#spCard:not([hidden]) thead th'), po = sc ? (th ? th.offsetHeight : 0) + 8 : qsBar();
+    if (!$('spCard').hidden) [].forEach.call($('spBody').querySelectorAll('tr.sp-g'), function (tr) {
+      var td = tr.firstElementChild, c = td.querySelector('.cnt');
+      s.push({ label: (td.firstChild ? td.firstChild.textContent : '').trim() || '-', count: c ? c.textContent + ' item' : '', el: tr, off: po });
+    });
+    if (!$('spGbmp').hidden && $('spGBody').querySelector('.sp-r'))
+      s.push({ label: 'Stock GBMP', count: ($('spGCount').textContent || '').trim(), el: $('spGbmp'), off: sc ? 12 : qsBar() });
+    return s;
+  }
+  // posisi gulir tempat tiap kategori rata di atas layar
+  function qsGeo(sc) {
+    var mx = qsMax(sc), t = qsSegs.map(function (s) { return Math.max(0, Math.min(mx, qsY(s.el, sc) - s.off)); });
+    for (var i = 1; i < t.length; i++) if (t[i] < t[i - 1]) t[i] = t[i - 1];
+    return { t: t, mx: mx };
+  }
+  function qsCur(sc) {
+    var g = qsGeo(sc), y = qsTop(sc), i = 0;
+    for (var k = 0; k < g.t.length; k++) if (y >= g.t[k] - 2) i = k;
+    var a = g.t[i], b = i + 1 < g.t.length ? g.t[i + 1] : g.mx;
+    return { i: i, f: Math.max(0, Math.min(1, b > a ? (y - a) / (b - a) : 0)) };
+  }
+  function qsName(i, y) {
+    var s = qsSegs[i]; if (!s) return;
+    qsBb.children[0].textContent = s.label; qsBb.children[1].textContent = s.count;
+    qsBb.style.transform = 'translateY(' + y + 'px) translateY(-50%)';
+  }
+  function qsPlace(i, f) {
+    var y = 10 + (i + f) * qsH;
+    qsTh.style.transform = 'translateY(' + (y - 12) + 'px)';
+    [].forEach.call(qsTr.children, function (t, k) { t.classList.toggle('on', k === i); });
+    qsName(i, y);
+  }
+  function qsSync() { if (qs.classList.contains('on') && !qsDrag) { var c = qsCur(qsSc()); qsPlace(c.i, c.f); } }
+  function qsFlash() {
+    qs.classList.add('show'); clearTimeout(qsFlashT);
+    qsFlashT = setTimeout(function () { if (!qsDrag && !qsHover) qs.classList.remove('show'); }, 900);
+  }
+  function qsLayout() {
+    var n = qsSegs.length, sc = qsSc(), r = sp.getBoundingClientRect();
+    qsH = Math.max(16, Math.min(44, Math.floor(Math.min(window.innerHeight * 0.5, 440) / n)));
+    var h = n * qsH + 20, t0 = Math.max(r.top, 60), t1 = Math.min(r.bottom, window.innerHeight);
+    qs.style.height = h + 'px';
+    qs.style.top = Math.max(t0, (t0 + t1) / 2 - h / 2) + 'px';
+    qs.style.right = (window.innerWidth - r.right + (sc ? sp.offsetWidth - sp.clientWidth : 0) + 2) + 'px';
+  }
+  function qsBuild() {
+    qsSegs = qsCollect();
+    var on = qsSegs.length > 1;
+    qs.classList.toggle('on', on); sp.classList.toggle('qs-on', on);
+    if (!on) { qs.classList.remove('show'); return; }
+    qsLayout();
+    var sig = qsSegs.map(function (s) { return s.label; }).join('|');
+    if (sig !== qsSig || qsTr.children.length !== qsSegs.length) {
+      qsSig = sig; qsTr.innerHTML = '';
+      qsSegs.forEach(function () { qsTr.appendChild(document.createElement('i')); });
+    }
+    [].forEach.call(qsTr.children, function (t, k) { t.style.top = (k * qsH) + 'px'; });
+    qsSync();
+  }
+  function qsSoon() { clearTimeout(qsT); qsT = setTimeout(qsBuild, 80); }
+  function qsScroll() {
+    if (qsRaf || qsDrag || !qs.classList.contains('on')) return;
+    qsRaf = requestAnimationFrame(function () { qsRaf = 0; qsSync(); qsFlash(); });
+  }
+
+  function qsPos(e, snap) {
+    var r = qs.getBoundingClientRect(), n = qsSegs.length, p = (e.clientY - r.top - 10) / qsH;
+    p = Math.max(0, Math.min(n - 0.0001, p));
+    var i = Math.floor(p); return { i: i, f: snap ? 0 : p - i };
+  }
+  function qsGo(i, f, smooth) {
+    var sc = qsSc(), g = qsGeo(sc), a = g.t[i], b = i + 1 < g.t.length ? g.t[i + 1] : g.mx;
+    (sc || window).scrollTo({ top: a + f * Math.max(0, b - a), behavior: smooth ? 'smooth' : 'instant' });
+  }
+  function qsMove(e) {
+    if (Math.abs(e.clientY - qsDown) > 4) qsFree = true;      // klik = loncat ke awal kategori; geser = bebas
+    var p = qsPos(e, !qsFree); qsPlace(p.i, p.f); qsGo(p.i, p.f, false);
+  }
+  qs.addEventListener('pointerdown', function (e) {
+    if (e.button) return;
+    e.preventDefault(); qsDrag = true; qsFree = false; qsDown = e.clientY;
+    try { qs.setPointerCapture(e.pointerId); } catch (x) { }
+    qs.classList.add('show', 'drag'); qsMove(e);
+  });
+  qs.addEventListener('pointermove', function (e) {
+    if (qsDrag) { qsMove(e); return; }
+    qsHover = true; qs.classList.add('show');
+    var p = qsPos(e, true); qsName(p.i, 10 + (p.i + 0.5) * qsH);   // arahkan kursor saja: pratinjau nama kategori
+  });
+  function qsEnd(e) {
+    if (!qsDrag) return;
+    qsDrag = false; qs.classList.remove('drag');
+    try { qs.releasePointerCapture(e.pointerId); } catch (x) { }
+    qsSync(); qsFlash();
+  }
+  qs.addEventListener('pointerup', qsEnd);
+  qs.addEventListener('pointercancel', qsEnd);
+  qs.addEventListener('pointerleave', function () { qsHover = false; if (!qsDrag) { qsSync(); qsFlash(); } });
+  qs.addEventListener('keydown', function (e) {
+    var k = e.key, d = k === 'ArrowDown' || k === 'PageDown' ? 1 : k === 'ArrowUp' || k === 'PageUp' ? -1 : k === 'Home' ? -9 : k === 'End' ? 9 : 0;
+    if (!d) return;
+    e.preventDefault(); e.stopPropagation();
+    var c = qsCur(qsSc()), n = qsSegs.length, i = d === -9 ? 0 : d === 9 ? n - 1 : d > 0 ? c.i + 1 : (c.f > 0.02 ? c.i : c.i - 1);
+    qsGo(Math.max(0, Math.min(n - 1, i)), 0, true); qsFlash();
+  });
+
+  ['spBody', 'spGBody'].forEach(function (id) { new MutationObserver(qsSoon).observe($(id), { childList: true }); });
+  [sp, $('spCard'), $('spGbmp')].forEach(function (el) { new MutationObserver(qsSoon).observe(el, { attributes: true, attributeFilter: ['hidden'] }); });
+  sp.addEventListener('scroll', qsScroll, { passive: true });
+  window.addEventListener('scroll', qsScroll, { passive: true });
+  window.addEventListener('resize', qsSoon);
 })();
