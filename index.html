@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--text:#2b3140;--soft:#6b7380;--line:#e3e7ee;--panel:#f6f8fb;--ac:#0028B3;--acf:#fff;--acs:#e8edff;--ok:#2e7d32;--bad:#c62828;--lf:brightness(0) invert(25%);--e:cubic-bezier(.22,1,.36,1);color-scheme:light}
+:root{--pad:20px;--bg:#f4f6fa;--card:#fff;--text:#2b3140;--soft:#6b7380;--line:#e3e7ee;--panel:#f6f8fb;--ac:#0028B3;--acf:#fff;--acs:#e8edff;--ok:#2e7d32;--bad:#c62828;--lf:brightness(0) invert(25%);--e:cubic-bezier(.22,1,.36,1);color-scheme:light}
 [data-theme=dark]{--bg:#0b1020;--card:#121a30;--text:#e4e9f5;--soft:#97a3bd;--line:#232d4a;--panel:#18223d;--ac:#3cc2e8;--acf:#04122b;--acs:#14304f;--ok:#7fd48a;--bad:#ff8a80;--lf:brightness(0) invert(88%);color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
 body{background:var(--bg);color:var(--text);font-size:14px;transition:background .35s,color .35s}
@@ -28,19 +28,19 @@ input,select,textarea{font:inherit;color:var(--text)}
 .btn:hover{background:var(--panel)}.btn.p{background:var(--ac);border-color:var(--ac);color:var(--acf)}.btn:disabled{opacity:.55;cursor:wait}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
 #app{display:flex;flex-direction:column;height:100vh}
-.bar{position:sticky;top:0;z-index:50;flex:none;height:60px;display:flex;align-items:center;gap:14px;padding:0 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{position:sticky;top:0;z-index:50;flex:none;height:60px;display:flex;align-items:center;gap:14px;padding:0 var(--pad);background:var(--card);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;flex-shrink:0}.brand img{height:18px;filter:var(--lf)}
 .ib{position:relative;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);color:var(--soft);flex-shrink:0}.ib:hover{color:var(--ac);border-color:var(--ac)}
 #nb{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:.65rem;font-weight:700;line-height:18px;text-align:center;padding:0 4px;font-style:normal}
 #hi{margin-left:auto;white-space:nowrap}
-.tabs{position:relative;flex:none;display:flex;gap:4px;width:100%;max-width:1500px;margin:0 auto;padding:10px 16px 0;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--bg)}
+.tabs{position:relative;flex:none;display:flex;gap:4px;width:100%;padding:10px var(--pad) 0;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--bg)}
 .tab{padding:11px 20px;font-weight:600;color:var(--soft);white-space:nowrap}.tab.on{color:var(--ac)}.tab i{margin-right:7px}
 .seg{margin:0 0 6px auto;align-self:center;display:flex;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:2px}
 .seg button{padding:5px 14px;border-radius:16px;font-weight:600;font-size:.8rem;color:var(--soft)}.seg .on{background:var(--ac);color:var(--acf)}
 #ind{position:absolute;left:0;bottom:0;height:3px;background:var(--ac);border-radius:3px;transition:transform .45s var(--e),width .45s var(--e)}
-.main{flex:1;min-height:0;width:100%;max-width:1500px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(320px,430px) minmax(0,1fr);gap:16px}
+.main{flex:1;min-height:0;width:100%;padding:16px var(--pad);display:grid;grid-template-columns:minmax(340px,460px) minmax(0,1fr);gap:16px}
 .main.anim,#dash.anim{animation:up .4s var(--e)}
-#dash{flex:1;min-height:0;overflow-y:auto;width:100%;max-width:1500px;margin:0 auto;padding:16px}
+#dash{flex:1;min-height:0;overflow-y:auto;width:100%;padding:16px var(--pad)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;animation:up .5s var(--e) calc(var(--i)*100ms) backwards}
 .kpi span{display:block;font-size:.78rem;color:var(--soft)}.kpi b{font-size:1.8rem;font-weight:700}.kpi.warn b{color:#f08c00}.kpi.bad b{color:var(--bad)}
@@ -95,6 +95,14 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
 .mb{width:min(760px,94vw);max-height:90vh;overflow:auto;background:var(--card);border-radius:16px;padding:20px;animation:pop .4s var(--e)}
 .mb h2{margin-bottom:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b3140;color:#fff;padding:9px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:100;max-width:90vw}#toast.show{opacity:1}
+#biaya:empty{display:none}
+@media(min-width:1100px){
+ #det{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+ #det>.card{margin-bottom:0}
+ #det>.hd,#det>.bw,#det>.acts,#det>.sk,#det>.back,#det>.card:only-child{grid-column:1/-1}
+ #det>.acts{margin-top:0}
+ textarea.wa{min-height:150px}
+}
 @media(max-width:900px){
  #app{display:block;height:auto}.main{display:block}.pane{overflow:visible}#list{overflow:visible}#dash{overflow:visible}
  .dp{position:fixed;inset:0;top:60px;z-index:40;background:var(--bg);padding:14px;display:none}body.det .dp{display:block}body.det .pane:first-child{display:none}
@@ -189,8 +197,8 @@ function api(fn,a){return fetch(API_URL,{method:'POST',headers:{'Content-Type':'
 function kv(a){return a.filter(function(x){return x[1]}).map(function(x){return '<div class="kv"><span>'+esc(x[0])+'</span><b>'+linkTok(esc(x[1]))+'</b></div>'}).join('')}
 function sec(t,a){var h=kv(a);return h?'<div class="card"><h3>'+esc(t)+'</h3><div class="g">'+h+'</div></div>':''}
 function tb(tok){return tok?'<button class="btn" data-tok="'+esc(tok)+'"><i class="fas fa-link"></i> Jejak token</button>':''}
-function head(t,s,tok){return '<div class="card"><div class="ht">'+esc(t)+'</div><div class="soft">'+linkTok(esc(s))+'</div><div class="acts"><button class="btn p" data-edit><i class="fas fa-pen"></i> Edit</button>'+tb(tok)+'</div></div>'}
-function headRO(t,s,tok){return '<div class="card"><div class="ht">'+esc(t)+'</div><div class="soft">'+linkTok(esc(s))+'</div>'+(tok?'<div class="acts">'+tb(tok)+'</div>':'')+'</div>'}
+function head(t,s,tok){return '<div class="card hd"><div class="ht">'+esc(t)+'</div><div class="soft">'+linkTok(esc(s))+'</div><div class="acts"><button class="btn p" data-edit><i class="fas fa-pen"></i> Edit</button>'+tb(tok)+'</div></div>'}
+function headRO(t,s,tok){return '<div class="card hd"><div class="ht">'+esc(t)+'</div><div class="soft">'+linkTok(esc(s))+'</div>'+(tok?'<div class="acts">'+tb(tok)+'</div>':'')+'</div>'}
 var MAIL=['logistik@elitech.co.id','gbj.sinkoprima@gmail.com','gbmp.sinkoprima@gmail.com'];
 var K={
  komplain:{c:'#2f6bff',fl:['Perbaikan','Penggantian','Jasa/Teknis','Pertanyaan umum'],d:'komplainDetail',dash:'dashKomplain',
@@ -205,14 +213,14 @@ var K={
   row:function(x){return{id:x.token,a:x.produk,b:x.customer,m:'Masuk '+x.tglMasuk+' · '+(x.batal?'Batal servis':x.progress),k:x.keluhan,s:x.noSeri}},
   det:function(d){return headRO(d.produk,d.noSeri+' · '+d.token,d.token)+sec('Status',[['Posisi',d.batal?'Servis dibatalkan':d.progress],['QC',d.qc.teks],['Pengiriman',d.kirim.teks],['Estimasi',d.estimasi.teks],['Customer',d.customer],['Garansi',d.garansi],['Masuk',d.tglMasuk]])+
    sec('Catatan teknisi',[['Keluhan',d.keluhan],['Analisa',d.analisa],['Keputusan',d.keputusan],['Tindakan',d.tindakan],['Sparepart',d.sparepart]])+
-   '<div id="biaya"></div><div class="card"><h3>Pesan untuk customer</h3><textarea class="wa" id="wa">'+esc(d.waText)+'</textarea><div class="acts"><button class="btn" data-copy>Salin pesan</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(d.waText)+'">WhatsApp</a>'+(d.serviceResult?'<a class="btn" target="_blank" rel="noopener" href="'+esc(url(d.serviceResult))+'">Service Result</a>':'')+'<span id="biayaBtn" hidden></span></div></div>'}},
+   '<div id="biaya"></div><div class="card bw"><h3>Pesan untuk customer</h3><textarea class="wa" id="wa">'+esc(d.waText)+'</textarea><div class="acts"><button class="btn" data-copy>Salin pesan</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(d.waText)+'">WhatsApp</a>'+(d.serviceResult?'<a class="btn" target="_blank" rel="noopener" href="'+esc(url(d.serviceResult))+'">Service Result</a>':'')+'<span id="biayaBtn" hidden></span></div></div>'}},
  memo:{c:'#8e44ad',fl:['Pinjam','Penggantian','Kirim Kekurangan','Pameran','Lain-lain'],d:'memoDetail',dash:'dashMemo',
   list:function(q,f){return api('memoCari',[q,f])},
   row:function(x){return{id:x.nomor,a:x.nomor,b:x.untuk,m:x.tgl+' · '+x.tujuan+(x.diminta?' · '+x.diminta:''),k:x.barang}},
   det:function(d){var v=d.values;return head(d.nomor,(d.kategoriKode||v.kategori)+' · '+d.status)+
    sec('Informasi memo',[['Kepada',v.untuk],['Tanggal',v.tanggal],['Tujuan',v.tujuan],['Prioritas',v.prioritas],['Alamat pengiriman',v.alamat],['Tanggal pengiriman',v.pengiriman],['Diminta oleh',v.diminta+(v.jabatan?' ('+v.jabatan+')':'')],['Catatan',v.keterangan]])+
-   '<div class="card"><h3>Daftar barang</h3><table><tr><th>Kode</th><th>Nama</th><th>No. seri</th><th>Qty</th><th>Ket.</th></tr>'+d.items.map(function(i){return '<tr><td>'+esc(i.kode)+'</td><td>'+esc(i.nama)+'</td><td>'+esc(i.seri)+'</td><td>'+i.qty+'</td><td>'+linkTok(esc(i.keterangan))+'</td></tr>'}).join('')+'</table></div>'+
-   '<details class="card"><summary><b>PDF dan kirim email</b></summary><div class="acts" style="margin:0 0 8px"><button class="btn" data-pdf><i class="fas fa-file-pdf"></i> '+(d.urlPdf?'Lihat':'Buat')+' PDF</button></div>'+
+   '<div class="card bw"><h3>Daftar barang</h3><table><tr><th>Kode</th><th>Nama</th><th>No. seri</th><th>Qty</th><th>Ket.</th></tr>'+d.items.map(function(i){return '<tr><td>'+esc(i.kode)+'</td><td>'+esc(i.nama)+'</td><td>'+esc(i.seri)+'</td><td>'+i.qty+'</td><td>'+linkTok(esc(i.keterangan))+'</td></tr>'}).join('')+'</table></div>'+
+   '<details class="card bw"><summary><b>PDF dan kirim email</b></summary><div class="acts" style="margin:0 0 8px"><button class="btn" data-pdf><i class="fas fa-file-pdf"></i> '+(d.urlPdf?'Lihat':'Buat')+' PDF</button></div>'+
    MAIL.map(function(m){return '<label class="chk"><input type="checkbox" value="'+m+'"> '+m+'</label>'}).join('')+
    '<label class="f" style="margin-top:8px">Email lain (pisahkan koma)<input id="ml"></label><label class="f" style="margin-top:8px">Pesan tambahan (opsional)<input id="mp" maxlength="300"></label>'+
    '<div class="acts"><button class="btn p" data-send><i class="fas fa-paper-plane"></i> Kirim email dengan PDF</button><span id="ms" class="soft"></span></div></details>'}}
@@ -237,7 +245,7 @@ function muatBiaya(id){
    return '<h3 style="margin:12px 0 6px;font-size:.85rem" class="soft">'+judul+'</h3><div style="overflow-x:auto"><table><tr>'+(kode?'<th>Kode</th>':'')+'<th>Uraian</th><th>Harga</th><th>Qty</th><th>Disc</th><th>Jumlah</th></tr>'+
     a.map(function(i){return '<tr>'+(kode?'<td>'+esc(i.kode)+'</td>':'')+'<td>'+esc(i.nama)+'</td><td>'+rp(i.harga)+'</td><td>'+esc(i.qty)+'</td><td>'+(i.disc?i.disc+'%':'-')+'</td><td>'+rp(i.jumlah)+'</td></tr>'}).join('')+'</table></div>'};
   var tot=function(l,n,k){return n==null?'':'<tr><'+(k?'th':'td')+' colspan="2" style="text-align:right">'+l+'</'+(k?'th':'td')+'><'+(k?'th':'td')+'>'+rp(n)+'</'+(k?'th':'td')+'></tr>'};
-  el.outerHTML='<div class="card"><h3>Biaya perbaikan</h3>'+tbl('Jasa',b.jasa,false)+tbl('Sparepart',b.sparepart,true)+
+  el.outerHTML='<div class="card bw"><h3>Biaya perbaikan</h3>'+tbl('Jasa',b.jasa,false)+tbl('Sparepart',b.sparepart,true)+
    '<table style="margin-top:10px;max-width:420px;margin-left:auto">'+tot('Total',b.total)+tot('PPN',b.ppn)+tot('Grand total',b.grand,1)+'</table>'+
    (b.terbilang?'<div class="soft" style="margin-top:8px;font-size:.8rem"><i>'+esc(b.terbilang)+'</i></div>':'')+'</div>';
   if(b.url&&bt)bt.outerHTML='<a class="btn" target="_blank" rel="noopener" href="'+esc(url(b.url))+'"><i class="fas fa-file-invoice"></i> Rincian biaya</a>'
