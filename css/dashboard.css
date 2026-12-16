@@ -46,16 +46,14 @@ html.vt *,html.vt *::before,html.vt *::after{transition:none!important}
 .bd{overscroll-behavior:contain}
 
 /* laporan */
-.lapb{border-radius:10px;font-weight:600;color:var(--soft);text-align:left;padding:11px 14px;white-space:nowrap}
-.mini .lapb{font-size:0;text-align:center}.mini .lapb i{font-size:15px}
-#lap{position:fixed;inset:0;z-index:80;overflow:auto;background:#F7F8FC;color:#172B4D;padding:20px;font-family:Inter,system-ui,sans-serif;color-scheme:light;animation:masuk 1s}
-#lap *{--card:#fff;--text:#172B4D;--line:#E8EBF1;--panel:#F1F3F7;--soft:#6b7380;--ac:#204794;--acf:#fff}
-#lap nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}#lap select{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
-#lap header{display:flex;justify-content:space-between;gap:16px;background:#204794;color:#fff;padding:18px 22px;border-radius:14px}
+#lap{position:fixed;inset:0;z-index:80;overflow:auto;background:var(--bg);color:var(--text);padding:20px;font-family:Inter,system-ui,sans-serif;animation:masuk 1s;--hd:#204794}
+[data-theme=dark] #lap{--hd:#1a3f7a}
+#lap nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}#lap select{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
+#lap header{display:flex;justify-content:space-between;gap:16px;background:var(--hd);color:#fff;padding:18px 22px;border-radius:14px}
 #lap header>div:last-child{text-align:right}
 #lap .lk{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0}
-#lap .lk>div,#lap section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-#lap strong{font-size:1.7rem;color:#204794}#lap section{margin-bottom:12px}#lap h3{margin-bottom:8px;font-size:.95rem}
+#lap .lk>div,#lap section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+#lap strong{font-size:1.7rem;color:var(--ac)}#lap section{margin-bottom:12px}#lap h3{margin-bottom:8px;font-size:.95rem}
 #lap .l2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .lb{display:grid;grid-template-columns:38% 1fr 40px;gap:8px;align-items:center;margin:5px 0;font-size:.8rem}
 .lb i{height:9px;background:#F1F3F7;border-radius:5px;overflow:hidden}.lb u{display:block;height:100%;background:#204794}.lb b{text-align:right}
@@ -64,14 +62,14 @@ html.vt *,html.vt *::before,html.vt *::after{transition:none!important}
 @media print{
  @page{size:A4 landscape;margin:8mm}
  body>*:not(#lap){display:none!important}
- #lap{position:static;overflow:visible;padding:0;background:#fff;animation:none}#lap nav{display:none}
+ [data-theme] #lap{position:static;overflow:visible;padding:0;background:#fff;color:#172B4D;animation:none;--bg:#fff;--card:#fff;--text:#172B4D;--line:#E8EBF1;--panel:#F1F3F7;--soft:#6b7380;--ac:#204794;--hd:#204794;--ok:#2e7d32;--bad:#E55353}#lap nav{display:none}
  #lap *{-webkit-print-color-adjust:exact;print-color-adjust:exact}#lap .lb,#lap tr{break-inside:avoid}
 }
 /* format tabel seperti laporan PDF lama */
-#lap table{width:100%}#lap th{background:#204794;color:#fff}#lap td,#lap th{font-size:.75rem;border:1px solid var(--line);padding:5px 7px}
+#lap table{width:100%}#lap th{background:var(--hd);color:#fff}#lap td,#lap th{font-size:.75rem;border:1px solid var(--line);padding:5px 7px}
 #lap .det{min-width:1500px}#lap .det td{vertical-align:top;white-space:pre-line}
-#lap .s-SELESAI td{background:#e6f4e6}#lap .s-PROSES td{background:#fff4e5}#lap .s-CANCEL td,#lap .s-BARU td{background:#fde0e0}
-#lap .lk>div:nth-child(2) strong{color:#2e7d32}#lap .lk>div:nth-child(3) strong{color:#b85c00}#lap .lk>div:nth-child(4) strong{color:#b71c1c}
+#lap .s-SELESAI td{background:color-mix(in srgb,#2e7d32 16%,transparent)}#lap .s-PROSES td{background:color-mix(in srgb,#f08c00 16%,transparent)}#lap .s-CANCEL td,#lap .s-BARU td{background:color-mix(in srgb,#e55353 16%,transparent)}
+#lap .lk>div:nth-child(2) strong{color:var(--ok)}#lap .lk>div:nth-child(3) strong{color:#f08c00}#lap .lk>div:nth-child(4) strong{color:var(--bad)}
 @media print{#lap .det{min-width:0}#lap .det td,#lap .det th{font-size:6.5px;padding:2px;word-break:break-word}#lap .lt2{overflow:visible}}
 
 /* ===================== Redesign Aftersales service ===================== */
