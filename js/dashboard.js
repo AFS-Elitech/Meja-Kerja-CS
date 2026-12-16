@@ -18,7 +18,7 @@ function item(k,x){return '<details class="dd di" data-k="'+k+'" data-id="'+esc(
 function isi(el){var c=REG[+el.dataset.r],b=el.querySelector('.bd'),k=c.k;
  b.innerHTML='<div class="sk"></div>';
  api('dashRincian',[k,c.bagian,c.label]).then(function(r){
-  b.innerHTML='<small class="soft">'+r.total+' data'+(r.total>r.items.length?' (tampil '+r.items.length+')':'')+'</small>'+(r.items.map(function(x){return item(k,x)}).join('')||'<div class="state">Tidak ada data.</div>')+'<div class="acts"><button type="button" class="btn" data-go="'+k+'">Buka tab Data</button></div>'})
+  b.innerHTML='<small class="soft">'+r.total+' data'+(r.total>r.items.length?' (tampil '+r.items.length+')':'')+'</small>'+(r.items.map(function(x){return item(k,x)}).join('')||'<div class="state">Tidak ada data.</div>')+'<div class="acts"><button type="button" class="btn" data-go="'+k+'">Buka tab Data</button>'+(k!='memo'&&/^Trend/.test(c.bagian)?'<button type="button" class="btn p" data-lap="'+k+'|'+BLM.indexOf(c.label)+'">Laporan dan export</button>':'')+'</div>'})
  .catch(function(e){b.innerHTML='<div class="state">'+esc(e.message)+'</div>';delete el.dataset.ok})}
 function reg(k,bagian,label){return REG.push({k:k,bagian:bagian,label:label})-1}
 function kartu(k,x,judul){return '<details class="dd sc" data-r="'+reg(k,'kpi',x[0])+'"><summary><span><small>'+esc(judul||x[0])+'</small><b>'+esc(x[1])+'</b></span></summary><div class="bd"></div></details>'}
@@ -64,13 +64,4 @@ $('th').onclick=function(){
  document.body.appendChild(s);
  s.animate({clipPath:kf},{duration:1000,easing:EASE,fill:'forwards'}).onfinish=function(){ganti();s.animate({opacity:[1,0]},{duration:600,fill:'forwards'}).onfinish=function(){s.remove()}}};
 
-/* dropdown buka dan tutup 1 detik */
-document.addEventListener('click',function(e){
- var sm=e.target.closest('summary');if(!sm||!sm.closest('#app')||diam.matches)return;
- var d=sm.parentNode;e.preventDefault();if(d.dataset.gerak)return;d.dataset.gerak=1;
- var buka=!d.open,awal=d.offsetHeight;
- if(buka)d.open=true;
- var akhir=buka?d.offsetHeight:sm.offsetHeight+(awal-sm.offsetHeight>0?d.offsetHeight-d.clientHeight+parseFloat(getComputedStyle(d).paddingTop)+parseFloat(getComputedStyle(d).paddingBottom):0);
- d.style.overflow='hidden';
- d.animate({height:[awal+'px',akhir+'px']},{duration:1000,easing:EASE}).onfinish=function(){if(!buka)d.open=false;d.style.overflow='';delete d.dataset.gerak}});
 })();
