@@ -217,8 +217,8 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
   <span id="hi" class="soft"></span>
   <div class="nw" id="nw"><button class="ib" id="bell" title="Notifikasi" aria-label="Notifikasi" aria-expanded="false"><i class="fas fa-bell"></i><em id="nb" hidden></em></button><div class="np" id="np"></div></div>
   <div class="nw" id="stw"><button class="ib" id="stb" title="Pengaturan" aria-label="Pengaturan" aria-expanded="false"><i class="fas fa-gear"></i></button><div class="np" id="stp"></div></div>
-  <button class="ib" id="th" title="Ganti tema" aria-label="Ganti tema"><i class="fas fa-moon"></i></button>
-  <button class="ib av" id="av" title="Profil" aria-label="Profil"></button>
+  <button class="ib" id="th" title="Ganti tema" aria-label="Ganti tema" hidden><i class="fas fa-moon"></i></button>
+  <button class="ib av" id="av" title="Profil" aria-label="Profil" hidden></button>
   <button class="ib" id="out" title="Keluar" aria-label="Keluar"><i class="fas fa-right-from-bracket"></i></button>
  </header>
  <nav class="tabs" id="tabs">
@@ -517,13 +517,15 @@ $('np').addEventListener('click',function(e){if(e.target.closest('[data-read]'))
 function stOpen(o){$('stp').classList.toggle('open',o);$('stb').setAttribute('aria-expanded',o);if(o)nOpen(false)}
 function stRender(){var gelap=document.documentElement.dataset.theme=='dark';
  $('stp').innerHTML='<div class="nh">Pengaturan</div>'+
+  '<button type="button" class="ni" data-st="profil"><b><i class="fas fa-user"></i> Profil</b><small>Akun yang sedang masuk</small></button>'+
   '<button type="button" class="ni" data-st="log"><b><i class="fas fa-clock-rotate-left"></i> Log aktivitas</b><small>Riwayat perubahan komplain, perbaikan, dan memo</small></button>'+
   '<button type="button" class="ni" data-st="tema"><b><i class="fas fa-'+(gelap?'sun':'moon')+'"></i> Mode '+(gelap?'terang':'gelap')+'</b><small>Ganti tampilan aplikasi</small></button>'+
-  '<button type="button" class="ni" data-st="pertanyaan"><b><i class="fas fa-circle-question"></i> Pertanyaan keamanan</b><small>Dipakai untuk reset password</small></button>'+
-  '<button type="button" class="ni" data-st="keluar"><b><i class="fas fa-right-from-bracket"></i> Keluar</b><small>Akhiri sesi ini</small></button>'}
+  '<button type="button" class="ni" data-st="sandi"><b><i class="fas fa-key"></i> Ganti password</b><small>Ubah password akun ini</small></button>'}
+function fSandi(){form('Ganti password',[['lama','Password lama','password',1],['baru','Password baru (min. 8 karakter)','password',1],['ulang','Ulangi password baru','password',1]],{},
+ function(o){if(o.baru!==o.ulang)return Promise.reject(new Error('Ulangi password tidak sama dengan password baru.'));return api('gantiPassword',[o.lama,o.baru])},function(){toast('Password diganti')})}
 $('stb').onclick=function(){var o=!$('stp').classList.contains('open');if(o)stRender();stOpen(o)};
 $('stp').addEventListener('click',function(e){var b=e.target.closest('[data-st]');if(!b)return;stOpen(false);var a=b.dataset.st;
- if(a=='log')Log.buka();else if(a=='tema')$('th').click();else if(a=='pertanyaan')fSetQ();else if(a=='keluar')keluar()});
+ if(a=='profil')profil();else if(a=='log')Log.buka();else if(a=='tema')$('th').click();else if(a=='sandi')fSandi()});
 
 /* ---------- jejak token ---------- */
 function openToken(t){var prev=document.activeElement,m=document.createElement('div');m.className='mo';
