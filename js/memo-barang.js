@@ -106,7 +106,7 @@
         var it = cariSeri(r.seri);
         if (it && !ready(it[2])) h += '<div class="mbwarn"><i class="fas fa-triangle-exclamation"></i> Baris ' + (i + 1) + ': seri <b>' + esc(r.seri) + '</b> berstatus <b>' + esc(it[2] || 'tidak diketahui') + '</b> di stok, bukan Ready.</div>';
       });
-      if (trackOn) h += '<div class="mbtrk"><i class="fas fa-rotate-left"></i> Barang pada memo ini <b>diharapkan kembali</b>. Memo akan masuk daftar tab <b>Pengembalian</b>.</div>';
+      if (trackOn) h += '<div class="mbtrk"><i class="fas fa-rotate-left"></i> Barang pada memo ini <b>diharapkan kembali</b>. Memo akan masuk daftar <b>Perlu kembali</b> di menu Memo.</div>';
       nt.innerHTML = h;
     }
     function render() {
