@@ -400,7 +400,8 @@ function memoDariToken(tok,sol,seri){toast('Menyiapkan form memo…');
   var pre={token:tok,solusi:SOLT[sol],tujuan:SOLTUJ[sol]},lama=seri||(h&&h.seri)||'';
   if(h&&h.pelanggan)pre.untuk=h.pelanggan;
   if((sol=='PENGGANTI_SEMENTARA'||sol=='PENGGANTI_TOTAL')&&(h||lama))pre.barang=[(h&&h.nama)||'','',1,'','',lama].join(' | ');
-  fMemo(pre)})}
+  /* pindah ke menu Memo dulu, lalu buka form dengan token terkunci */
+  setTab('memo','d').then(function(){fMemo(pre,true)})})}
 
 function bukaDetail(k,id){S.id=id;document.body.classList.add('det');mark();$('det').innerHTML='<div class="sk"></div><div class="sk"></div>';
  return api(K[k].d,[id]).then(function(d){if(S.id==id&&S.k==k){S.d=d;$('det').innerHTML='<button class="back" data-back>← Kembali ke daftar</button>'+K[k].det(d)+tautanHtml(k,d);$('det').scrollTop=0;if(k=='perbaikan')muatBiaya(id);if(k=='komplain'||k=='perbaikan')muatMemoTerkait(id,d)}})
@@ -587,7 +588,7 @@ function fKomplain(){form('Buat komplain',[['timestamp','Tanggal dan jam kejadia
 /* ---------- memo: buat dan edit ---------- */
 var MT=['Pinjam','Penggantian','Kirim Kekurangan','Pameran','Lain-lain'],MK=['SPA','NBL','NBC','NBT','TANPA SJ'];
 function memoOp(){return S.opsi?Promise.resolve(S.opsi):api('memoOpsi').then(function(o){S.opsi=o;opts('dlp',o.penerima.map(function(p){return p.nama}));return o}).catch(function(){return null})}
-function memoForm(title,vals,run,after){memoOp().then(function(){
+function memoForm(title,vals,run,after,kunci){memoOp().then(function(){
  var SL=['','Pengganti sementara','Pengganti total','Kirim kekurangan','Lainnya'],
   SK={'Pengganti sementara':['PENGGANTI_SEMENTARA','Pinjam'],'Pengganti total':['PENGGANTI_TOTAL','Penggantian'],'Kirim kekurangan':['KIRIM_KEKURANGAN','Kirim Kekurangan'],'Lainnya':['LAINNYA','Lain-lain']};
  var f=form(title,[['untuk','Kepada (penerima)','text',1,'','dlp'],['tanggal','Tanggal memo','date'],['tujuan','Tujuan',MT],['kategori','Kategori',MK],['prioritas','Prioritas',['Normal','Sedang','Prioritas']],['diminta','Diminta oleh','text',1],['jabatan','Jabatan','text',0,'Spv'],['pengiriman','Tanggal pengiriman','date'],['alamat','Alamat pengiriman','text',0,'','dla'],
@@ -600,6 +601,9 @@ function memoForm(title,vals,run,after){memoOp().then(function(){
  f.elements.untuk.addEventListener('change',function(){var o=S.opsi;if(!o)return;var k=f.elements.untuk.value.toUpperCase().replace(/\bPT\b/g,' ').replace(/[^A-Z0-9]/g,''),p=o.penerima.filter(function(x){return x.k==k})[0];
   opts('dla',p?p.alamat:[]);if(p&&p.alamat[0]&&!f.elements.alamat.value)f.elements.alamat.value=p.alamat[0]});
  f.elements.solusi.addEventListener('change',function(){var s=SK[f.elements.solusi.value];if(s)f.elements.tujuan.value=s[1]});
+ /* token terkunci bila memo dibuat dari komplain/perbaikan; bebas diketik bila dari menu Memo */
+ if(kunci){var tk0=f.elements.token;tk0.readOnly=true;tk0.title='Token dikunci karena memo dibuat dari komplain/perbaikan';tk0.style.opacity='.7';tk0.style.cursor='not-allowed';
+  var lb0=tk0.parentNode.firstChild;if(lb0&&lb0.nodeType==3)lb0.nodeValue='Token komplain/perbaikan (terkunci)';return}
  /* dropdown token: token, nama barang, no. seri, pelanggan */
  var tl=f.elements.token,lb=tl.parentNode,dd=document.createElement('div'),hasil=[],tt=null,ix=-1,seq=0;
  dd.className='tkd';dd.hidden=true;lb.style.position='relative';lb.appendChild(dd);
@@ -621,7 +625,7 @@ function memoForm(title,vals,run,after){memoOp().then(function(){
   else if(e.key=='Escape'){e.stopPropagation();tutupDd()}});
  dd.addEventListener('mousedown',function(e){var b=e.target.closest('button');if(b){e.preventDefault();pilih(hasil[+b.dataset.i])}});
  tl.addEventListener('blur',function(){setTimeout(tutupDd,150)})})}
-function fMemo(pre){memoForm('Buat memo',pre||{},function(o){return api('memoSimpan',[o])},function(r){setTab('memo','d').then(function(){App.open('memo',r.nomor)})})}
+function fMemo(pre,kunci){memoForm('Buat memo',pre||{},function(o){return api('memoSimpan',[o])},function(r){setTab('memo','d').then(function(){App.open('memo',r.nomor)})},kunci)}
 function editMemo(){var d=S.d,v=d.values,t=d.tautan||{},JL={PENGGANTI_SEMENTARA:'Pengganti sementara',PENGGANTI_TOTAL:'Pengganti total',KIRIM_KEKURANGAN:'Kirim kekurangan',LAINNYA:'Lainnya'};
  memoForm('Edit memo '+d.nomor,{untuk:v.untuk,tanggal:v.tanggal,tujuan:v.tujuan,kategori:v.kategori,prioritas:v.prioritas,diminta:v.diminta,jabatan:v.jabatan,pengiriman:v.pengiriman,alamat:v.alamat,keterangan:v.keterangan,token:t.token||'',solusi:JL[t.jenisSolusi]||'',
   barang:d.items.map(function(i){return [i.nama,i.seri,i.qty,i.kode,i.keterangan,i.seriLama||''].join(' | ')}).join('\n')},
