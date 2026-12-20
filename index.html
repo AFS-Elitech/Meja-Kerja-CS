@@ -145,6 +145,8 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
  .dp{position:fixed;inset:0;top:60px;z-index:40;background:var(--bg);padding:14px;display:none}body.det .dp{display:block}body.det .pane:first-child{display:none}
  .back{display:block}.brand span,#hi,.gs kbd{display:none}.gs{margin-left:0}
 }
+@media(min-width:1100px){.g3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mcat{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 @media(max-width:640px){.g{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
  #zoomfx{position:fixed;inset:0;z-index:9999;background:var(--ac);pointer-events:none}
@@ -349,7 +351,7 @@ var K={
   list:function(q,f){return api('memoCari',[q,f])},
   row:function(x){return{id:x.nomor,a:x.nomor,b:x.untuk,m:x.tgl+' · '+x.tujuan+(x.diminta?' · '+x.diminta:''),k:x.barang}},
   det:function(d){var v=d.values;return head(d.nomor,(d.kategoriKode||v.kategori)+' · '+d.status)+
-   sec('Informasi memo',[['Kepada',v.untuk],['Tanggal',v.tanggal],['Tujuan',v.tujuan],['Prioritas',v.prioritas],['Alamat pengiriman',v.alamat],['Tanggal pengiriman',v.pengiriman],['Diminta oleh',v.diminta+(v.jabatan?' ('+v.jabatan+')':'')],['Catatan',v.keterangan]])+
+   '<div class="card bw"><h3>Informasi memo</h3><div class="g g3">'+kv([['Kepada',v.untuk],['Tanggal',v.tanggal],['Tujuan',v.tujuan],['Prioritas',v.prioritas],['Alamat pengiriman',v.alamat],['Tanggal pengiriman',v.pengiriman],['Diminta oleh',v.diminta+(v.jabatan?' ('+v.jabatan+')':'')]])+'</div>'+(v.keterangan?'<div class="mcat">'+kv([['Catatan',v.keterangan]])+'</div>':'')+'</div>'+
    '<div class="card bw"><h3>Daftar barang</h3><table><tr><th>Kode</th><th>Nama</th><th>No. seri</th><th>Qty</th><th>Ket.</th></tr>'+d.items.map(function(i){return '<tr><td>'+esc(i.kode)+'</td><td>'+esc(i.nama)+'</td><td>'+esc(i.seri)+'</td><td>'+esc(i.qty)+'</td><td>'+linkTok(esc(i.keterangan))+'</td></tr>'}).join('')+'</table></div>'+
    '<details class="card bw"><summary><b>PDF dan kirim email</b></summary><div class="acts" style="margin:0 0 8px"><button class="btn" data-pdf><i class="fas fa-file-pdf"></i> '+(d.urlPdf?'Lihat':'Buat')+' PDF</button></div>'+
    MAIL.map(function(m){return '<label class="chk"><input type="checkbox" value="'+m+'"> '+m+'</label>'}).join('')+
@@ -400,8 +402,8 @@ function memoDariToken(tok,sol,seri){toast('Menyiapkan form memo…');
   var pre={token:tok,solusi:SOLT[sol],tujuan:SOLTUJ[sol]},lama=seri||(h&&h.seri)||'';
   if(h&&h.pelanggan)pre.untuk=h.pelanggan;
   if((sol=='PENGGANTI_SEMENTARA'||sol=='PENGGANTI_TOTAL')&&(h||lama))pre.barang=[(h&&h.nama)||'','',1,'','',lama].join(' | ');
-  /* pindah ke menu Memo dulu, lalu buka form dengan token terkunci */
-  setTab('memo','d').then(function(){fMemo(pre,true)})})}
+  /* form tampil sebagai overlay di halaman yang sedang dibuka; token terkunci */
+  fMemo(pre,true)})}
 
 function bukaDetail(k,id){S.id=id;document.body.classList.add('det');mark();$('det').innerHTML='<div class="sk"></div><div class="sk"></div>';
  return api(K[k].d,[id]).then(function(d){if(S.id==id&&S.k==k){S.d=d;$('det').innerHTML='<button class="back" data-back>← Kembali ke daftar</button>'+K[k].det(d)+tautanHtml(k,d);$('det').scrollTop=0;if(k=='perbaikan')muatBiaya(id);if(k=='komplain'||k=='perbaikan')muatMemoTerkait(id,d)}})
