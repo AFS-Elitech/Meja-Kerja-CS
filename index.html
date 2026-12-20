@@ -456,7 +456,7 @@ function dash(){var my=++S.dn,k=S.k;$('dash').innerHTML='<div class="kpis">'+'<d
   '<div class="card"><h3>'+esc(d.recent.t)+'</h3>'+(d.recent.items.map(function(x){return row(x,k)}).join('')||'<div class="soft">Belum ada data.</div>')+'<div class="acts"><button class="btn p" data-all>Lihat semua</button></div></div></div>'})
  .catch(function(e){if(my==S.dn)$('dash').innerHTML='<div class="card"><div class="state">'+esc(e.message)+'<br><button class="btn" data-retry style="margin-top:10px">Coba lagi</button></div></div>'})}
 $('dash').addEventListener('click',function(e){if(e.target.closest('[data-retry]')){dash();return}if(e.target.closest('[data-all]')){setView('d');return}var r=e.target.closest('.row');if(r)App.open(S.k,r.dataset.id)});
-function setView(v){if(v=='r'&&!S.ov&&K[S.k]&&!K[S.k].dash)v='d';S.v=v;[].forEach.call(document.querySelectorAll('#seg button'),function(b){b.classList.toggle('on',b.dataset.v==v)});
+function setView(v){S.v=v;[].forEach.call(document.querySelectorAll('#seg button'),function(b){b.classList.toggle('on',b.dataset.v==v)});
  $('dash').hidden=v!='r';$('mn').hidden=v=='r';if(v=='r'){dash();return Promise.resolve()}if(!S.ld)S.lp=muat();return S.lp||Promise.resolve()}
 function setTab(k,v){var ch=S.k!=k||!$('lf').dataset.k;S.k=k;S.id='';S.ld=0;ls('mkcs_tab',k);
  [].forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('on',t.dataset.k==k)});
@@ -594,11 +594,12 @@ function fKomplain(){form('Buat komplain',[['timestamp','Tanggal dan jam kejadia
 var MT=['Pinjam','Penggantian','Kirim Kekurangan','Pameran','Lain-lain'],MK=['SPA','NBL','NBC','NBT','TANPA SJ'];
 function memoOp(){return S.opsi?Promise.resolve(S.opsi):api('memoOpsi').then(function(o){S.opsi=o;opts('dlp',o.penerima.map(function(p){return p.nama}));return o}).catch(function(){return null})}
 function memoForm(title,vals,run,after,kunci){memoOp().then(function(){
+ var TG=title=='Buat memo'?[['tenggat','Tenggat kembali (opsional; kosong = otomatis 30 hari setelah tanggal pengiriman)','date']]:[];
  var SL=['','Pengganti sementara','Pengganti total','Kirim kekurangan','Lainnya'],
   SK={'Pengganti sementara':['PENGGANTI_SEMENTARA','Pinjam'],'Pengganti total':['PENGGANTI_TOTAL','Penggantian'],'Kirim kekurangan':['KIRIM_KEKURANGAN','Kirim Kekurangan'],'Lainnya':['LAINNYA','Lain-lain']};
  var f=form(title,[['untuk','Kepada (penerima)','text',1,'','dlp'],['tanggal','Tanggal memo','date'],['tujuan','Tujuan',MT],['kategori','Kategori',MK],['prioritas','Prioritas',['Normal','Sedang','Prioritas']],['diminta','Diminta oleh','text',1],['jabatan','Jabatan','text',0,'Spv'],['pengiriman','Tanggal pengiriman','date'],['alamat','Alamat pengiriman','text',0,'','dla'],
   ['token','Token komplain/perbaikan (opsional) — ketik token, nama barang, atau no. seri','text'],['solusi','Jenis solusi memo',SL],['keterangan','Catatan','ta'],
-  ['barang','Barang','ta',1,'',null,5]],vals,
+  ['barang','Barang','ta',1,'',null,5]].concat(TG),vals,
   function(o){var s=SK[o.solusi];o.jenisSolusi=s?s[0]:'';o.token=(o.token||'').toUpperCase();
    o.products=o.barang.split('\n').map(function(l){var p=l.split('|').map(function(x){return x.trim()});return{nama:p[0],seri:p[1]||'',qty:parseInt(p[2],10)||1,kode:p[3]||'',keterangan:p[4]||'',seriLama:p[5]||''}}).filter(function(p){return p.nama});
    if((o.jenisSolusi=='PENGGANTI_SEMENTARA'||o.jenisSolusi=='PENGGANTI_TOTAL')&&!o.products.some(function(p){return p.seriLama}))return Promise.reject(new Error('Untuk barang pengganti, isi seri lama (kolom ke-6 pada baris barang).'));
@@ -606,7 +607,7 @@ function memoForm(title,vals,run,after,kunci){memoOp().then(function(){
  /* tabel barang (tambah/hapus baris, hitung barang, dropdown stok) */
  var W=MemoBarang.pasang(f);
  function pengganti(){var x=SK[f.elements.solusi.value];return !!x&&(x[0]=='PENGGANTI_SEMENTARA'||x[0]=='PENGGANTI_TOTAL')}
- function lacak(){var x=SK[f.elements.solusi.value];W.lama(pengganti());W.lacak(f.elements.tujuan.value=='Pinjam'||f.elements.kategori.value=='NBC'||(x&&x[0]=='PENGGANTI_SEMENTARA'))}
+ function lacak(){var x=SK[f.elements.solusi.value],on=f.elements.tujuan.value=='Pinjam'||f.elements.kategori.value=='NBC'||(x&&x[0]=='PENGGANTI_SEMENTARA');W.lama(pengganti());W.lacak(on);if(f.elements.tenggat)f.elements.tenggat.parentNode.style.display=on?'':'none'}
  ['solusi','tujuan','kategori'].forEach(function(n){f.elements[n].addEventListener('change',function(){setTimeout(lacak,0)})});lacak();
  f.elements.untuk.addEventListener('change',function(){var o=S.opsi;if(!o)return;var k=f.elements.untuk.value.toUpperCase().replace(/\bPT\b/g,' ').replace(/[^A-Z0-9]/g,''),p=o.penerima.filter(function(x){return x.k==k})[0];
   opts('dla',p?p.alamat:[]);if(p&&p.alamat[0]&&!f.elements.alamat.value)f.elements.alamat.value=p.alamat[0]});
@@ -634,7 +635,7 @@ function memoForm(title,vals,run,after,kunci){memoOp().then(function(){
   else if(e.key=='Escape'){e.stopPropagation();tutupDd()}});
  dd.addEventListener('mousedown',function(e){var b=e.target.closest('button');if(b){e.preventDefault();pilih(hasil[+b.dataset.i])}});
  tl.addEventListener('blur',function(){setTimeout(tutupDd,150)})})}
-function fMemo(pre,kunci){memoForm('Buat memo',pre||{},function(o){return api('memoSimpan',[o])},function(r){setTab('memo','d').then(function(){App.open('memo',r.nomor)})},kunci)}
+function fMemo(pre,kunci){memoForm('Buat memo',pre||{},function(o){var tg=o.tenggat;delete o.tenggat;return api('memoSimpan',[o]).then(function(r){return tg&&r&&r.nomor?api('kembaliTenggat',[r.nomor,tg]).then(function(){return r},function(){toast('Memo tersimpan, tenggat gagal disimpan');return r}):r})},function(r){setTab('memo','d').then(function(){App.open('memo',r.nomor)})},kunci)}
 function editMemo(){var d=S.d,v=d.values,t=d.tautan||{},JL={PENGGANTI_SEMENTARA:'Pengganti sementara',PENGGANTI_TOTAL:'Pengganti total',KIRIM_KEKURANGAN:'Kirim kekurangan',LAINNYA:'Lainnya'};
  memoForm('Edit memo '+d.nomor,{untuk:v.untuk,tanggal:v.tanggal,tujuan:v.tujuan,kategori:v.kategori,prioritas:v.prioritas,diminta:v.diminta,jabatan:v.jabatan,pengiriman:v.pengiriman,alamat:v.alamat,keterangan:v.keterangan,token:t.token||'',solusi:JL[t.jenisSolusi]||'',
   barang:d.items.map(function(i){return [i.nama,i.seri,i.qty,i.kode,i.keterangan,i.seriLama||''].join(' | ')}).join('\n')},
@@ -662,7 +663,7 @@ function keluar(msg){if(!msg&&sessionStorage.getItem('mkcs_token'))api('logout')
  if(msg){$('le').className='bad';$('le').textContent=msg}}
 function masuk(anim){var go=function(){$('login').hidden=true;$('app').hidden=false;if(!anim)$('app').style.animation='up .6s var(--e)';
   $('hi').innerHTML='<i class="far fa-calendar"></i> '+new Date().toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'});$('av').textContent=(sessionStorage.getItem('mkcs_nama')||'?').trim().split(/\s+/).slice(0,2).map(function(w){return w.charAt(0)}).join('').toUpperCase();
-  var k=location.hash.match(/^#\/(komplain|perbaikan|memo|kembali|token)\/(.+)$/),t=k&&k[1]!='token'?k[1]:(ls('mkcs_tab')||'komplain');if(!K[t])t='komplain';
+  var k=location.hash.match(/^#\/(komplain|perbaikan|memo|token)\/(.+)$/),t=k&&k[1]!='token'?k[1]:(ls('mkcs_tab')||'komplain');if(!K[t])t='komplain';
   setTab(t,k&&k[1]!='token'?'d':'r');
   if(k){try{var id=decodeURIComponent(k[2]);k[1]=='token'?openToken(id):App.open(k[1],id)}catch(e){}}
   notif();clearInterval(S.pi);S.pi=setInterval(notif,60000);if(sessionStorage.getItem('mkcs_perlu'))setTimeout(fSetQ,700)};
