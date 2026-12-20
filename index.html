@@ -168,6 +168,7 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/dashboard.css">
 <link rel="stylesheet" href="css/sparepart.css">
+<link rel="stylesheet" href="css/log.css">
 </head>
 <body>
 <div id="login" class="splash">
@@ -293,7 +294,7 @@ function api(fn,a){return fetch(API_URL,{method:'POST',headers:{'Content-Type':'
 /* ---------- modul ---------- */
 function kv(a){return a.filter(function(x){return x[1]}).map(function(x){return '<div class="kv"><span>'+esc(x[0])+'</span><b>'+linkTok(esc(x[1]))+'</b></div>'}).join('')}
 function sec(t,a){var h=kv(a);return h?'<div class="card"><h3>'+esc(t)+'</h3><div class="g">'+h+'</div></div>':''}
-function tb(tok){return tok?'<button class="btn" data-tok="'+esc(tok)+'"><i class="fas fa-link"></i> Jejak token</button>':''}
+function tb(tok){return tok?'<button class="btn" data-tok="'+esc(tok)+'"><i class="fas fa-link"></i> Jejak token</button><button class="btn" data-logtok="'+esc(tok)+'"><i class="fas fa-clock-rotate-left"></i> Log token</button>':''}
 function head(t,s,tok){return '<div class="card hd"><div class="ht">'+esc(t)+'</div><div class="soft">'+linkTok(esc(s))+'</div><div class="acts"><button class="btn p" data-edit><i class="fas fa-pen"></i> Edit</button>'+tb(tok)+'</div></div>'}
 function headRO(t,s,tok){return '<div class="card hd"><div class="ht">'+esc(t)+'</div><div class="soft">'+linkTok(esc(s))+'</div>'+(tok?'<div class="acts">'+tb(tok)+'</div>':'')+'</div>'}
 /* ---------- progress perbaikan ---------- */
@@ -364,13 +365,15 @@ function seriDari(k,d){if(k=='perbaikan')return d.noSeri||'';var f=(d.fields||[]
 function tautanHtml(k,d){
  if(k=='komplain'||k=='perbaikan'){var tok=d.token,seri=seriDari(k,d);if(!tok)return '';
   return '<div class="card bw" id="memoTerkait"><h3><i class="fas fa-file-lines"></i> Solusi memo</h3><div id="mtBody" class="soft">Memuat memo terkait…</div><div class="acts">'+
-   SOL.map(function(s){return '<a class="btn" target="_blank" rel="noopener" href="'+esc(memoUrl(tok,s[0],seri))+'"><i class="fas '+s[2]+'"></i> '+s[1]+'</a>'}).join('')+'</div></div>'}
+   SOL.map(function(s){return '<a class="btn" target="_blank" rel="noopener" href="'+esc(memoUrl(tok,s[0],seri))+'"><i class="fas '+s[2]+'"></i> '+s[1]+'</a>'}).join('')+
+   '<button class="btn" data-logtok="'+esc(tok)+'"><i class="fas fa-clock-rotate-left"></i> Log token</button></div></div>'}
  if(k=='memo'&&d.tautan&&d.tautan.token){
   var lama=(d.items||[]).filter(function(i){return i.seriLama});
   return '<div class="card bw"><h3><i class="fas fa-link"></i> Tautan token</h3><div class="g">'+
    '<div class="kv"><span>Token</span><b><a href="#/token/'+esc(d.tautan.token)+'" class="tk" data-tok="'+esc(d.tautan.token)+'">'+esc(d.tautan.token)+'</a></b></div>'+
    '<div class="kv"><span>Jenis solusi</span><b>'+esc(SOLT[d.tautan.jenisSolusi]||d.tautan.jenisSolusi||'-')+'</b></div></div>'+
-   (lama.length?'<table style="margin-top:10px"><tr><th>Barang</th><th>Seri baru</th><th>Menggantikan seri</th></tr>'+lama.map(function(i){return '<tr><td>'+esc(i.nama)+'</td><td>'+esc(i.seri)+'</td><td>'+esc(i.seriLama)+'</td></tr>'}).join('')+'</table>':'')+'</div>'}
+   (lama.length?'<table style="margin-top:10px"><tr><th>Barang</th><th>Seri baru</th><th>Menggantikan seri</th></tr>'+lama.map(function(i){return '<tr><td>'+esc(i.nama)+'</td><td>'+esc(i.seri)+'</td><td>'+esc(i.seriLama)+'</td></tr>'}).join('')+'</table>':'')+
+   '<div class="acts"><button class="btn" data-logtok="'+esc(d.tautan.token)+'"><i class="fas fa-clock-rotate-left"></i> Log token</button></div></div>'}
  return ''}
 function muatMemoTerkait(id,d){var k=S.k,tok=d.token,seri=seriDari(k,d);if(!tok)return;
  api('memoTerkait',[tok,seri]).then(function(r){var el=$('mtBody');if(S.id!=id||!el)return;var h='',t=r.trace,ms=r.memos||[];
@@ -668,5 +671,6 @@ if(sessionStorage.getItem('mkcs_token'))masuk(false);
 <script src="js/dessert.js"></script>
 <script src="js/desserts.js"></script>
 <script src="js/sparepart.js"></script>
+<script src="js/log.js"></script>
 </body>
 </html>
