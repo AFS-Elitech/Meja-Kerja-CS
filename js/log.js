@@ -160,15 +160,6 @@
 
   window.Log = { buka: buka, tutup: tutup };
 
-  /* tombol di header, sebelum tombol tema */
-  var hb = document.createElement('button');
-  hb.className = 'ib'; hb.id = 'lgb'; hb.title = 'Log aktivitas';
-  hb.setAttribute('aria-label', 'Log aktivitas');
-  hb.innerHTML = '<i class="fas fa-clock-rotate-left"></i>';
-  var th = $('th');
-  th.parentNode.insertBefore(hb, th);
-  hb.onclick = function () { buka(); };
-
   /* tombol "Log token" di mana pun */
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-logtok]');
