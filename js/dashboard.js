@@ -83,26 +83,25 @@ $('dash').addEventListener('click',function(e){if(e.target.closest('[data-notif]
 
 if(!$('app').hidden){if(/^#\/(komplain|perbaikan|memo)\//.test(location.hash)){S.ov=0;paint()}else{paint();if(S.v=='r')dash()}}
 
-/* menu bawah sidebar: Pengaturan dan Profil */
+/* bagian bawah sidebar: hanya info versi (Pengaturan dan Profil ada di ikon gear) */
 var bot=document.createElement('div');bot.className='sbot';
-bot.innerHTML='<hr><button type="button" class="sbtn" data-pop="set"><i class="fas fa-gear"></i>Pengaturan</button><button type="button" class="sbtn" data-pop="prof"><i class="fas fa-user"></i>Profil</button><div class="sver"><b>Elitech</b><small>Aftersales service</small><small>v1.0.0</small></div>';
+bot.innerHTML='<hr><div class="sver"><b>Elitech</b><small>Aftersales service</small><small>v1.0.0</small></div>';
 nav.appendChild(bot);
 function modal(t,body){var m=document.createElement('div'),prev=document.activeElement;m.className='mo';
  m.innerHTML='<div class="mb" role="dialog" aria-modal="true" aria-label="'+esc(t)+'" style="width:min(420px,94vw)"><h2>'+esc(t)+'</h2>'+body+'<div class="acts"><button type="button" class="btn" data-close>Tutup</button></div></div>';
  document.body.appendChild(m);m.cl=function(){m.remove();try{prev&&prev.focus()}catch(e){}};
  m.addEventListener('click',function(e){if(e.target==m||e.target.closest('[data-close]'))m.cl()});return m}
-function profil(){var n=(sessionStorage.getItem('mkcs_nama')||'-').trim(),m=modal('Profil','<div class="prf"><span class="ib av">'+esc($('av').textContent)+'</span><div><b>'+esc(n)+'</b><small class="soft">Aftersales service · Elitech</small></div></div><div class="acts"><button type="button" class="btn" data-keluar><i class="fas fa-right-from-bracket"></i> Keluar</button></div>');
- m.querySelector('[data-keluar]').onclick=function(){m.cl();$('out').click()}}
+function profil(){var n=(sessionStorage.getItem('mkcs_nama')||'-').trim(),m=modal('Profil','<div class="prf"><span class="ib av">'+esc($('av').textContent)+'</span><div><b>'+esc(n)+'</b><small class="soft">Aftersales service · Elitech</small></div></div><div class="acts"><button type="button" class="btn" data-q><i class="fas fa-circle-question"></i> Pertanyaan keamanan</button><button type="button" class="btn" data-keluar><i class="fas fa-right-from-bracket"></i> Keluar</button></div>');
+ m.querySelector('[data-keluar]').onclick=function(){m.cl();$('out').click()};m.querySelector('[data-q]').onclick=function(){m.cl();fSetQ()}}
 function pengaturan(){var gelap=document.documentElement.dataset.theme=='dark',m=modal('Pengaturan','<div class="soft" style="margin-bottom:6px">Tema tampilan</div><div class="seg" style="margin:0 0 14px"><button type="button" data-t="light"'+(gelap?'':' class="on"')+'>Terang</button><button type="button" data-t="dark"'+(gelap?' class="on"':'')+'>Gelap</button></div><label class="chk"><input type="checkbox" data-mini'+($('app').classList.contains('mini')?' checked':'')+'> Ciutkan menu samping</label>');
  m.addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(b){tema(b.dataset.t,1);[].forEach.call(m.querySelectorAll('[data-t]'),function(x){x.classList.toggle('on',x==b)})}});
  m.querySelector('[data-mini]').onchange=function(){br.querySelector('button').click()}}
-bot.addEventListener('click',function(e){var b=e.target.closest('[data-pop]');if(b)b.dataset.pop=='prof'?profil():pengaturan()});
-$('av').onclick=profil;
+window.profil=profil;
 
 /* ganti tema: warna menyebar melingkar dari ikon tema */
 var diam=matchMedia('(prefers-reduced-motion:reduce)'),EASE='cubic-bezier(.65,0,.35,1)';
 $('th').onclick=function(){
- var h=document.documentElement,t=h.dataset.theme=='dark'?'light':'dark',btn=this,r=btn.getBoundingClientRect(),
+ var h=document.documentElement,t=h.dataset.theme=='dark'?'light':'dark',btn=$('stb'),r=btn.getBoundingClientRect(),
   x=r.left+r.width/2,y=r.top+r.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y)),
   kf=['circle(0px at '+x+'px '+y+'px)','circle('+R+'px at '+x+'px '+y+'px)'];
  function ganti(){tema(t,1);btn.classList.remove('spin');void btn.offsetWidth;btn.classList.add('spin')}
