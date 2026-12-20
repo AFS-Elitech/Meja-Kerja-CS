@@ -38,3 +38,21 @@
 .kbh{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.82rem}
 .kbtelat{color:var(--bad);font-weight:700}
 .row .kbr{display:flex;justify-content:space-between;gap:8px}
+
+/* ---- pengembalian di menu Memo ---- */
+.kbm{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.kbm button{padding:5px 13px;border-radius:16px;font-weight:600;font-size:.8rem;color:var(--soft);border:1px solid var(--line)}
+.kbm .on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
+.kbtg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.kbte{display:flex;gap:6px;align-items:center;margin-left:auto}
+.kbte input{padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--card)}
+.kbn{margin-bottom:10px;font-size:.85rem}
+.kbk{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:6px 0 14px}
+.kbk .card{margin-bottom:0}
+.kbk small{display:block;color:var(--soft);font-size:.78rem}
+.kbk b{display:block;font-size:1.7rem;line-height:1.2}
+.kbk .kbbad b{color:var(--bad)}
+.kbjd{margin:18px 0 8px;font-size:1.05rem}
+#kbDash .card{margin-bottom:14px}
+.kbr2{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr auto auto;gap:10px;align-items:center;padding:5px 0}
+.kbr2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
