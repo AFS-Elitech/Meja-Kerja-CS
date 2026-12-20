@@ -1,0 +1,40 @@
+/* ---- tabel barang di form memo ---- */
+.mbw{display:block}
+.mbh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.mbh b{color:var(--ac)}
+.mbs{overflow-x:auto}
+.mbt{min-width:860px}
+.mbt th{background:var(--ac);color:var(--acf);padding:8px 6px;font-size:.78rem}
+.mbt td{padding:6px 4px;vertical-align:middle}
+.mbt td.no{width:34px;text-align:center;font-weight:700}
+.mbt input{width:100%;padding:8px 9px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);outline:none;font-size:.85rem}
+.mbt input:focus{border-color:var(--ac);background:var(--card)}
+.mbt input[data-c=qty]{width:66px;text-align:center}
+.mbt th:nth-child(2){width:130px}.mbt th:nth-child(4){width:150px}.mbt th:nth-child(5){width:70px}.mbt th:nth-child(6){width:150px}.mbt th:last-child{width:70px}
+.mbt .lm{display:none}.mbw.lama .lm{display:table-cell}
+.mbx{padding:6px 10px;border-color:var(--bad);color:var(--bad);font-size:.78rem}
+.mbf{text-align:center;padding:8px 0 2px;font-size:.8rem}
+.mbwarn,.mbtrk{margin-top:8px;padding:8px 12px;border-radius:10px;font-size:.82rem}
+.mbwarn{background:color-mix(in srgb,#f59e0b 16%,transparent);border:1px solid color-mix(in srgb,#f59e0b 55%,transparent)}
+.mbtrk{background:var(--acs);border:1px solid var(--ac)}
+.mbdd{position:fixed;z-index:120;max-height:260px;overflow-y:auto;background:var(--card);border:1px solid var(--ac);border-radius:10px;box-shadow:0 12px 30px rgba(10,20,50,.28)}
+.mbdd button{display:block;width:100%;text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);color:var(--text)}
+.mbdd button:last-child{border-bottom:0}
+.mbdd button:hover,.mbdd button.on{background:var(--acs)}
+.mbdd b{display:block;font-size:.85rem}.mbdd small{display:block;font-size:.75rem;color:var(--soft);font-weight:400}
+.mbst{font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--panel);margin-left:4px}
+
+/* ---- tab Pengembalian ---- */
+.kbp{display:inline-block;padding:2px 10px;border-radius:10px;font-size:.72rem;font-weight:700;white-space:nowrap}
+.kbp.BELUM{background:color-mix(in srgb,#f59e0b 22%,transparent);color:#a15c00}
+.kbp.SEBAGIAN{background:color-mix(in srgb,#2f6bff 20%,transparent);color:#1f4fd1}
+.kbp.KEMBALI{background:color-mix(in srgb,#2e7d32 20%,transparent);color:#2e7d32}
+.kbp.TIDAK{background:color-mix(in srgb,#6b7380 22%,transparent);color:var(--soft)}
+.kbp.BATAL{background:color-mix(in srgb,#c62828 18%,transparent);color:var(--bad)}
+[data-theme=dark] .kbp.BELUM{color:#ffc766}[data-theme=dark] .kbp.SEBAGIAN{color:#8fb0ff}
+.kbt input[type=number]{width:70px;padding:6px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel)}
+.kbt select{padding:6px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel)}
+.kbt small{display:block;color:var(--soft)}
+.kbh{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.82rem}
+.kbtelat{color:var(--bad);font-weight:700}
+.row .kbr{display:flex;justify-content:space-between;gap:8px}
