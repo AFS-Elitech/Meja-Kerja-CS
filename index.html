@@ -219,6 +219,8 @@ textarea.wa{width:100%;min-height:200px;padding:10px;border:1.5px solid var(--li
 .tkd button:last-child{border-bottom:0}
 .tkd button:hover,.tkd button.on{background:var(--acs)}
 .tkd b{display:block;font-size:.85rem}.tkd small{display:block;font-size:.75rem;color:var(--soft);font-weight:400}
+.btn.dg{background:#c62828;border-color:#c62828;color:#fff}.btn.dg:hover{background:#a81f1f}.btn.dg:disabled{opacity:.45;cursor:not-allowed}
+.hpl{margin:0 0 4px 18px;line-height:1.7}
 </style>
 <link rel="stylesheet" href="css/login.css">
 <link rel="stylesheet" href="css/bear.css">
@@ -356,6 +358,7 @@ function sec(t,a){var h=kv(a);return h?'<div class="card"><h3>'+esc(t)+'</h3><di
 function tb(tok){return tok?'<button class="btn" data-tok="'+esc(tok)+'"><i class="fas fa-link"></i> Jejak token</button><button class="btn" data-logtok="'+esc(tok)+'"><i class="fas fa-clock-rotate-left"></i> Log token</button>':''}
 function head(t,s,tok){return '<div class="card hd"><div class="ht">'+esc(t)+'</div><div class="soft">'+linkTok(esc(s))+'</div><div class="acts"><button class="btn p" data-edit><i class="fas fa-pen"></i> Edit</button>'+tb(tok)+'</div></div>'}
 function headRO(t,s,tok){return '<div class="card hd"><div class="ht">'+esc(t)+'</div><div class="soft">'+linkTok(esc(s))+'</div>'+(tok?'<div class="acts">'+tb(tok)+'</div>':'')+'</div>'}
+function headMemo(t,s){return '<div class="card hd"><div class="ht">'+esc(t)+'</div><div class="soft">'+linkTok(esc(s))+'</div><div class="acts"><button class="btn p" data-edit><i class="fas fa-pen"></i> Edit</button><button class="btn dg" data-del><i class="fas fa-trash"></i> Hapus</button></div></div>'}
 /* ---------- progress perbaikan ---------- */
 var PGO=false,BLN={jan:0,feb:1,mar:2,apr:3,mei:4,may:4,jun:5,jul:6,agu:7,agt:7,aug:7,sep:8,okt:9,oct:9,nov:10,des:11,dec:11},BLM=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 function tglCut(s){var m=String(s||'').match(/\d{1,2} [A-Za-z]{3,9}\.? \d{4}|\d{4}-\d{2}-\d{2}/);return m?m[0]:''}
@@ -399,7 +402,7 @@ var K={
  memo:{c:'#8e44ad',fl:['Pinjam','Penggantian','Kirim Kekurangan','Pameran','Lain-lain'],d:'memoDetail',dash:'dashMemo',
   list:function(q,f){return api('memoCari',[q,f])},
   row:function(x){return{id:x.nomor,a:x.nomor,b:x.untuk,m:x.tgl+' · '+x.tujuan+(x.diminta?' · '+x.diminta:''),k:x.barang}},
-  det:function(d){var v=d.values;return head(d.nomor,(d.kategoriKode||v.kategori)+' · '+d.status)+
+  det:function(d){var v=d.values;return headMemo(d.nomor,(d.kategoriKode||v.kategori)+' · '+d.status)+
    '<div class="card bw"><h3>Informasi memo</h3><div class="g g3">'+kv([['Kepada',v.untuk],['Tanggal',v.tanggal],['Tujuan',v.tujuan],['Prioritas',v.prioritas],['Alamat pengiriman',v.alamat],['Tanggal pengiriman',v.pengiriman],['Diminta oleh',v.diminta+(v.jabatan?' ('+v.jabatan+')':'')]])+'</div>'+(v.keterangan?'<div class="mcat">'+kv([['Catatan',v.keterangan]])+'</div>':'')+'</div>'+
    '<div class="card bw"><h3>Daftar barang</h3><table><tr><th>Kode</th><th>Nama</th><th>No. seri</th><th>Qty</th><th>Ket.</th></tr>'+d.items.map(function(i){return '<tr><td>'+esc(i.kode)+'</td><td>'+esc(i.nama)+'</td><td>'+esc(i.seri)+'</td><td>'+esc(i.qty)+'</td><td>'+linkTok(esc(i.keterangan))+'</td></tr>'}).join('')+'</table></div>'+
    '<details class="card bw"><summary><b>PDF dan kirim email</b></summary><div class="acts" style="margin:0 0 8px"><button class="btn" data-pdf><i class="fas fa-file-pdf"></i> '+(d.urlPdf?'Lihat':'Buat')+' PDF</button></div>'+
@@ -523,6 +526,7 @@ $('det').addEventListener('click',function(e){var b=e.target.closest('button');i
  if(b.dataset.pg!=null){var c=b.closest('.pgc');PGO=c.classList.toggle('open');b.setAttribute('aria-expanded',PGO)}
  else if(b.dataset.back!=null){document.body.classList.remove('det');S.id='';mark()}
  else if(b.dataset.edit!=null){S.k=='memo'?editMemo():editKomplain()}
+ else if(b.dataset.del!=null){if(S.k=='memo')hapusMemo(b)}
  else if(b.dataset.copy!=null){navigator.clipboard.writeText($('wa').value).then(function(){toast('Pesan tersalin')},function(){toast('Gagal menyalin')})}
  else if(b.dataset.pdf!=null){if(S.d.urlPdf)window.open(S.d.urlPdf,'_blank','noopener');else{b.disabled=true;api('memoBuatPdf',[S.id]).then(function(){toast('PDF siap');bukaDetail('memo',S.id)}).catch(function(er){b.disabled=false;toast(er.message)})}}
  else if(b.dataset.send!=null){var p=[].map.call(document.querySelectorAll('#det .chk input:checked'),function(x){return x.value});b.disabled=true;$('ms').textContent='Mengirim...';
@@ -688,6 +692,32 @@ function editMemo(){var d=S.d,v=d.values,t=d.tautan||{},JL={PENGGANTI_SEMENTARA:
  memoForm('Edit memo '+d.nomor,{untuk:v.untuk,tanggal:v.tanggal,tujuan:v.tujuan,kategori:v.kategori,prioritas:v.prioritas,diminta:v.diminta,jabatan:v.jabatan,pengiriman:v.pengiriman,alamat:v.alamat,keterangan:v.keterangan,token:t.token||'',solusi:JL[t.jenisSolusi]||'',
   barang:d.items.map(function(i){return [i.nama,i.seri,i.qty,i.kode,i.keterangan,i.seriLama||''].join(' | ')}).join('\n')},
   function(o){o.kategoriKode=d.kategoriKode;return api('memoUbah',[d.nomor,o,d.versi])},function(){bukaDetail('memo',d.nomor);if(S.k=='memo'&&S.v=='d')S.lp=muat()})}
+
+/* ---------- memo: hapus sampai tuntas (data semua sheet, jejak/log, dan PDF di Drive) ---------- */
+function hapusMemo(){
+ var d=S.d,no=d.nomor,prev=document.activeElement,m=document.createElement('div');m.className='mo';
+ m.innerHTML='<form class="mb" role="alertdialog" aria-modal="true" aria-label="Hapus memo '+esc(no)+'" style="width:min(520px,94vw)"><h2><i class="fas fa-trash"></i> Hapus memo '+esc(no)+'</h2>'+
+  '<div id="hpB" class="soft" role="status">Memeriksa data yang akan dihapus…</div>'+
+  '<div class="acts"><button type="button" class="btn" data-x>Batal</button><button type="submit" class="btn dg" id="hpOk" disabled><i class="fas fa-trash"></i> Hapus permanen</button></div></form>';
+ document.body.appendChild(m);
+ m.cl=function(){m.remove();try{prev&&prev.focus()}catch(e){}};
+ var B=$('hpB'),ok=$('hpOk'),f=m.querySelector('form');
+ m.addEventListener('click',function(e){if(e.target==m||e.target.closest('[data-x]'))m.cl()});
+ api('memoHapusPratinjau',[no]).then(function(r){
+  var h='<p style="margin-bottom:6px">Yang akan dihapus <b>permanen</b>:</p><ul class="hpl">'+r.ringkasan.map(function(x){return '<li><b>'+esc(x.sheet)+'</b>: '+x.baris+' baris</li>'}).join('')+
+   '<li><b>File PDF di Drive</b>: '+r.pdf.length+' file'+(r.pdf.length?' ('+r.pdf.map(function(p){return esc(p.nama)}).join(', ')+')':'')+'</li></ul>'+
+   (r.peringatan||[]).map(function(w){return '<p class="bad" style="margin:8px 0"><i class="fas fa-triangle-exclamation"></i> '+esc(w)+'</p>'}).join('')+
+   '<label class="f" style="margin-top:10px"><span>Ketik <b>'+esc(no)+'</b> untuk mengonfirmasi</span><input id="hpC" autocomplete="off" spellcheck="false"></label>';
+  B.className='';B.innerHTML=h;var c=$('hpC');c.focus();
+  c.addEventListener('input',function(){ok.disabled=c.value.trim().toUpperCase()!==String(no).toUpperCase()})
+ }).catch(function(er){B.className='bad';B.textContent=er.message});
+ f.addEventListener('submit',function(e){e.preventDefault();ok.disabled=true;B.className='soft';B.textContent='Menghapus…';
+  api('memoHapus',[no]).then(function(r){
+   m.cl();toast('Memo '+no+' dihapus'+(r.pdfGagal&&r.pdfGagal.length?' (PDF gagal dihapus: '+r.pdfGagal.length+')':''));
+   document.body.classList.remove('det');S.id='';S.d=null;$('det').innerHTML=EMPTY;
+   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+   S.lp=muat();if(S.v=='r'&&typeof dash=='function')dash()
+  }).catch(function(er){B.className='bad';B.textContent=er.message;ok.disabled=false})})}
 
 /* ---------- login, daftar, lupa password ---------- */
 var LM='in',RS=0,SQ=null,LH={in:'Welcome Back!',reg:'Buat akun baru',rst:'Lupa password'};
