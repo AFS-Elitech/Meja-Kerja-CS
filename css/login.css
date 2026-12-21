@@ -1,6 +1,6 @@
 /* ===== Login Aftersales service (redesign, maskot setengah badan). Hanya menyentuh #login. ===== */
 #login{--p:#415C7A;--pd:#30465F;--pl:#6F87A0;--sb:#EAF0F6;--sf:#F8FAFC;--t:#202A35;--t2:#788493;--bd:#E3E9EF;--er:#B3382C;--ok:#2E7D32;--e:cubic-bezier(.22,1,.36,1);--fh:46px;
- display:flex;align-items:flex-start;min-height:100vh;grid-template-columns:none;background:#fff;color:var(--t);font-family:'Plus Jakarta Sans',system-ui,sans-serif;position:relative;overflow:hidden;
+ display:flex;align-items:flex-start;min-height:100vh;min-height:100dvh;grid-template-columns:none;background:#fff;color:var(--t);font-family:'Plus Jakarta Sans',system-ui,sans-serif;position:relative;overflow:hidden;
  transition:opacity .4s var(--e),transform .4s var(--e)}
 #login.out{opacity:0;transform:scale(.97)}
 /* footer hitam: z-index 2, di atas dekorasi (1) dan di bawah maskot (3) */
@@ -15,7 +15,7 @@
  /* --bs = sisi kanvas maskot (persegi). --drop = seberapa jauh kanvas turun melewati tepi bawah (bagian bawah badan terpotong). Atur dua angka ini untuk fine-tuning. */
  --bs:clamp(520px,min(52vw,94vh),880px);
  --drop:17%;
- position:relative;flex:55 1 0;min-width:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+ position:relative;flex:55 1 0;min-width:0;height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
  padding:clamp(28px,6vh,64px) 32px 0;overflow:hidden}
 .lg-wall{position:absolute;inset:0;z-index:0;opacity:.3;pointer-events:none;
  -webkit-mask-image:radial-gradient(ellipse 85% 70% at 50% 88%,#000 0,transparent 74%);mask-image:radial-gradient(ellipse 85% 70% at 50% 88%,#000 0,transparent 74%)}
@@ -41,8 +41,8 @@
 .lg-cap i{color:var(--p)}.lg-cap b{color:var(--pd);font-weight:600}
 
 /* ---- sisi kanan: kartu login ---- */
-.lg-panel{flex:45 1 0;min-width:0;display:grid;place-items:center;height:calc(100vh - var(--fh));padding:28px;background:var(--sf);border-left:1px solid var(--bd);position:relative;z-index:1}
-.lg-card{width:min(410px,100%);display:grid;gap:14px;padding:34px 32px 24px;background:#fff;border:1px solid var(--bd);border-radius:20px;box-shadow:0 10px 40px rgba(48,70,95,.1);animation:lgUp .8s var(--e) .1s backwards}
+.lg-panel{flex:45 1 0;min-width:0;display:flex;overflow-y:auto;height:calc(100vh - var(--fh));height:calc(100dvh - var(--fh));padding:max(28px,var(--hroom,0px)) 28px var(--hbot,28px);background:var(--sf);border-left:1px solid var(--bd);position:relative;z-index:1}
+.lg-card{width:min(410px,100%);margin:auto;display:grid;gap:14px;padding:34px 32px 24px;background:#fff;border:1px solid var(--bd);border-radius:20px;box-shadow:0 10px 40px rgba(48,70,95,.1);animation:lgUp .8s var(--e) .1s backwards}
 .lg-card.shake{animation:lgShake .5s ease}
 .lg-brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--pd)}
 .lg-brand img{height:20px;filter:brightness(0) saturate(100%) invert(33%) sepia(18%) saturate(1028%) hue-rotate(176deg) brightness(92%)}
@@ -100,7 +100,7 @@
  #login::after{z-index:6}
  .lg-cap{display:none}
  .lg-deco .c1{bottom:-10%}
- .lg-panel{height:auto;position:relative;z-index:3;padding:0 16px calc(28px + var(--fh));background:#fff;border:0}
+ .lg-panel{height:auto;overflow:visible;position:relative;z-index:3;padding:0 16px calc(28px + var(--fh));background:#fff;border:0}
  .lg-card{padding:26px 22px 20px;box-shadow:0 10px 30px rgba(48,70,95,.12)}
  .lg-card h2{font-size:1.4rem}
 }

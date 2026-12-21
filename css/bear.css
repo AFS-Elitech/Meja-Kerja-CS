@@ -122,3 +122,10 @@
  .b-track,.b-lean,.b-head,.b-brow,.b-arm,.b-set,.b-ear{transition-duration:.01s}
  .b-fx{display:none}
 }
+
+/* ---- masuk: beruang disembunyikan di bawah sampai SEMUA potongan selesai dimuat, lalu naik utuh ---- */
+.lg-bear{animation:none}
+#bear:not(.rdy){opacity:0;translate:0 62%}
+#bear.rdy{translate:0 0;transition:translate 1.2s cubic-bezier(.22,1,.36,1),opacity .45s ease}
+@media(max-width:900px){#bear:not(.rdy){translate:0 30%}}
+@media(prefers-reduced-motion:reduce){#bear:not(.rdy){translate:none}#bear.rdy{transition:none}}
