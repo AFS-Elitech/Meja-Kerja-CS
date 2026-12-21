@@ -13,7 +13,8 @@
 
   /* ===== TIMING (ms) - atur di sini ===== */
   var T = {
-    start: 3200,      // frame 1 -> 2. Beruang thumbs up berjalan 600..3200 (bear.js: hold('greet', 2600) setelah 600)
+    start: 2600,      // frame 1 -> 2, dihitung sejak beruang SIAP dan mulai naik (bear.js: thumbs up 700..2600 setelah siap)
+    max: 7000,        // pengaman jaringan lambat: frame 2 tetap muncul walau beruang belum siap (CSS splashHold = 8 dtk)
     dessertDelay: 200,// dessert mulai masuk setelah sapaan mulai naik
     reenter: 500,     // setelah logout: dessert masuk lagi
     enter: 1700, label: 900,
@@ -57,7 +58,10 @@
   }
   function layout() {                      // sapaan: posisi akhir (di atas kartu) dan posisi frame 1 (tengah panel)
     if (!hello || !panel || !card || login.hidden || !DESK.matches) return;
-    var pr = panel.getBoundingClientRect();
+    var pr = panel.getBoundingClientRect(), hh0 = hello.offsetHeight;
+    /* layar pendek: beri ruang di atas kartu supaya sapaan tidak menimpa kartu (panel menjadi bisa digulir bila masih kurang) */
+    if ((pr.height - card.offsetHeight) / 2 < hh0 + 24) { panel.style.setProperty('--hroom', (hh0 + 24) + 'px'); panel.style.setProperty('--hbot', '12px'); }
+    else { panel.style.removeProperty('--hroom'); panel.style.removeProperty('--hbot'); }
     login.style.setProperty('--hx', pr.left + 'px'); login.style.setProperty('--hw', pr.width + 'px');
     var hh = hello.offsetHeight, fin = Math.max(12, pr.top + card.offsetTop - hh - 22), mid = pr.top + (pr.height - hh) / 2;
     login.style.setProperty('--hy', fin + 'px'); login.style.setProperty('--dy', Math.max(0, mid - fin) + 'px');
@@ -118,7 +122,9 @@
   if (!login.hidden) {
     if (hello && DESK.matches && !RM) {
       splashOn = true; ready();
-      spT = setTimeout(endSplash, T.start);
+      spT = setTimeout(endSplash, T.max);
+      var mulai = function () { clearTimeout(spT); spT = setTimeout(endSplash, T.start); };
+      if (bear && bear.classList.contains('rdy')) mulai(); else addEventListener('bear-ready', mulai, { once: true });
       addEventListener('pointerdown', skip); addEventListener('keydown', skip);
     } else { login.classList.remove('splash'); ready(); enter(RM ? 0 : T.start); }
   } else login.classList.remove('splash');

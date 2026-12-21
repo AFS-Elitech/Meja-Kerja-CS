@@ -108,6 +108,20 @@
   }
   if (document.readyState === 'complete') setTimeout(cekAset, 800); else addEventListener('load', function () { setTimeout(cekAset, 800); });
 
+  /* tampil hanya setelah SEMUA potongan selesai dimuat dan di-decode, lalu naik utuh dari bawah (css: #bear.rdy) */
+  var shown = 0;
+  function tampil() {
+    if (shown) return; shown = 1;
+    void bear.offsetWidth;                          // pastikan keadaan tersembunyi sudah diproses, supaya transisi jalan
+    bear.classList.add('rdy');
+    dispatchEvent(new Event('bear-ready'));
+  }
+  Promise.all(imgs.map(function (i) {
+    var p = i.decode ? i.decode() : new Promise(function (r) { if (i.complete) r(); else i.onload = i.onerror = r; });
+    return p.catch(function () {});                 // aset gagal dimuat: dilaporkan cekAset(), jangan menahan yang lain
+  })).then(function () { requestAnimationFrame(function () { requestAnimationFrame(tampil); }); });
+  setTimeout(tampil, 6000);                         // pengaman jaringan sangat lambat
+
   /* ============================== 2. STATE MACHINE ============================== */
   var F = { name: false, pw: false }, H = { laugh: 0, celebrate: 0, greet: 0 }, T = {}, cur = '', idleT = 0;
 
@@ -259,5 +273,6 @@
 
   focusState(); setArms('idle'); set(want()); aim();
   /* sapaan: thumbs up sekali saat halaman dibuka/di-refresh, lalu kembali idle (tangan turun) */
-  if (!RM) setTimeout(function () { if (login && !login.hidden && !F.name && !F.pw) hold('greet', 2600); }, 600);
+  function sapa() { if (!RM) setTimeout(function () { if (login && !login.hidden && !F.name && !F.pw) hold('greet', 1900); }, 700); }
+  if (shown) sapa(); else addEventListener('bear-ready', sapa, { once: true });
 })();
