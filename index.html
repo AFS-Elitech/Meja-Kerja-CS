@@ -464,7 +464,7 @@ function tautanHtml(k,d){
    '<div class="acts"><button type="button" class="btn" data-logtok="'+esc(d.tautan.token)+'"><i class="fas fa-clock-rotate-left"></i> Log</button></div></div>'}
  return ''}
 function bukaDetail(k,id){S.id=id;document.body.classList.add('det');mark();$('det').innerHTML='<div class="sk"></div><div class="sk"></div>';
- return api(K[k].d,[id]).then(function(d){if(k!='memo')return d;return api('memoTautan',[id]).then(function(t){return pasangTautan(d,t)},function(){return d})})
+ return api(K[k].d,[id]).then(function(d){if(k!='memo')return d;return api('memoTautan',[id]).then(function(t){return pasangTautan(d,t)},function(){d.tautanGagal=1;return d})})
   .then(function(d){if(S.id==id&&S.k==k){S.d=d;$('det').innerHTML='<button class="back" data-back>← Kembali ke daftar</button>'+K[k].det(d)+tautanHtml(k,d);$('det').scrollTop=0;if(k=='perbaikan')muatBiaya(id);if(k=='komplain'||k=='perbaikan'){muatRingkas(k,id)}if(k=='memo')muatPeringatan(d)}})
  .catch(function(e){$('det').innerHTML='<div class="card">'+esc(e.message)+'</div>'})}
 function muatBiaya(id){
@@ -816,7 +816,7 @@ function pasangTautan(d,t){if(!t||!t.token)return d;d.tautan=t;var sisa=(t.items
 function editMemo(){var d=S.d,v=d.values,t=d.tautan||{},JL={PENGGANTI_SEMENTARA:'Pengganti sementara',PENGGANTI_TOTAL:'Pengganti total',KIRIM_KEKURANGAN:'Kirim kekurangan',LAINNYA:'Lainnya'};
  memoForm('Edit memo '+d.nomor,{untuk:v.untuk,tanggal:v.tanggal,tujuan:v.tujuan,kategori:v.kategori,prioritas:v.prioritas,diminta:v.diminta,jabatan:v.jabatan,pengiriman:v.pengiriman,alamat:v.alamat,keterangan:v.keterangan,token:t.token||'',solusi:JL[t.jenisSolusi]||'',
   barang:d.items.map(function(i){return [i.nama,i.seri,i.qty,i.kode,i.keterangan,i.seriLama||''].join(' | ')}).join('\n')},
-  function(o){o.kategoriKode=d.kategoriKode;return api('memoUbah',[d.nomor,o,d.versi])},function(){bukaDetail('memo',d.nomor);if(S.k=='memo'&&S.v=='d')S.lp=muat()},!!t.kunci)}
+  function(o){o.kategoriKode=d.kategoriKode;if(d.tautanGagal&&!o.token)delete o.token;return api('memoUbah',[d.nomor,o,d.versi])},function(){bukaDetail('memo',d.nomor);if(S.k=='memo'&&S.v=='d')S.lp=muat()},!!t.kunci,d.tautanGagal?'<div class="wn"><i class="fas fa-triangle-exclamation"></i><div>Tautan token gagal dimuat. Biarkan kolom token kosong agar tautan lama tidak berubah.</div></div>':'')}
 
 /* ---------- login, daftar, lupa password ---------- */
 var LM='in',RS=0,SQ=null,LH={in:'Welcome Back!',reg:'Buat akun baru',rst:'Lupa password'};
