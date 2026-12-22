@@ -83,7 +83,7 @@
 
 /* preview foto */
 .sp-ov{position:fixed;inset:0;z-index:95;display:none;background:rgba(5,10,30,.86);align-items:center;justify-content:center;overflow:hidden}
-.sp-ov.show{display:flex;animation:fade .25s}
+.sp-ov.show{display:flex;animation:fade .12s}
 .sp-ov img{max-width:92vw;max-height:80vh;transition:transform .25s var(--e);user-select:none;-webkit-user-drag:none}
 .sp-ovx{position:absolute;top:16px;right:16px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:1.1rem}
 .sp-ovc{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:rgba(20,26,48,.92);border:1px solid rgba(255,255,255,.15)}
