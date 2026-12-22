@@ -2,8 +2,8 @@
 var BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],D=null,el=null,no=0;
 var KOL={komplain:[['No','no'],['Token','token'],['Tgl komplain','tgl'],['Customer','customer'],['Produk','produk'],['No seri','noSeri'],['PIC','pic'],['Status unit','statusUnit'],['Kategori','kategori'],['Keluhan','keluhan'],['Penanganan','penanganan'],['Barang pengganti','pengganti'],['Tgl kirim','tglKirim'],['Ditujukan','ditujukan'],['Distributor','distributor'],['Kecepatan','kecepatan'],['Status','status']],
  perbaikan:[['No','no'],['Token','token'],['Produk','produk'],['No seri','noSeri'],['PIC','pic'],['Customer','customer'],['Status unit','jenis'],['Tgl masuk','tglMasuk','d'],['Tgl ACC','tglAcc','d'],['Keluhan','keluhan'],['Analisa','analisa'],['Keputusan','keputusan'],['Tindakan','tindakan'],['Sparepart','sparepart'],['Pengujian','pengujian'],['Tgl mulai','tglMulai','d'],['Tgl selesai','tglSelesai','d'],['Tgl kirim','tglKirim','d'],['Total pengerjaan','total','t'],['Case','case'],['Status','status']]};
-var B3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-/* tanggal laporan perbaikan: 05 Dec 2026 (komplain tidak diubah) */
+var B3=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+/* tanggal laporan perbaikan: 05 Des 2026 (komplain tidak diubah) */
 function fmtTgl(s){var m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(String(s==null?'':s));return m?('0'+m[1]).slice(-2)+' '+B3[+m[2]-1]+' '+m[3]:(s==null||s===''?'-':s)}
 function nilai(r,x){var v=r[x[1]];if(x[2]=='d')return fmtTgl(v);if(x[2]=='t')return r.total==null?'-':r.total+' hari';return v==null?'':v}
 function dicetak(k){if(k!='perbaikan')return new Date().toLocaleString('id-ID');var d=new Date();return ('0'+d.getDate()).slice(-2)+' '+B3[d.getMonth()]+' '+d.getFullYear()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}

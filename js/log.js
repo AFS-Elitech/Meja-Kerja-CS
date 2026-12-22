@@ -53,13 +53,13 @@
 
     el.addEventListener('click', function (e) {
       var t = e.target;
-      if (t.closest('[data-lx]')) { tutup(); return; }
+      if (t.closest('[data-lx]') || (t === el && el.classList.contains('ov'))) { tutup(); return; }
       if (t.closest('[data-lr]')) { reset(); tulis(); muat(false); return; }
       if (t.closest('#lgm')) { muat(true); return; }
       var c = t.closest('[data-clrtok]');
       if (c) { F.token = ''; tulis(); muat(false); return; }
       var f = t.closest('[data-ft]');
-      if (f) { F.token = f.dataset.ft; F.urut = 'lama'; tulis(); muat(false); el.scrollTop = 0; return; }
+      if (f) { F.token = f.dataset.ft; F.urut = 'lama'; tulis(); muat(false); el.scrollTop = 0; el.firstChild.scrollTop = 0; return; }
       var o = t.closest('[data-open]');
       if (o) { var p = o.dataset.open.split('|'); tutup(); gGo(p[0], p[1]); }
     });
@@ -145,7 +145,9 @@
     if (o) { for (var k in o) if (k in DEF && o[k]) F[k] = String(o[k]); }
     if (F.token && !(o && o.urut)) F.urut = 'lama';
     prev = document.activeElement;
+    el.classList.toggle('ov', !!(o && o.token));   // dari tombol Log: overlay; dari pengaturan: layar penuh
     el.hidden = false; st.open = true;
+    el.scrollTop = 0; el.firstChild.scrollTop = 0;
     document.body.style.overflow = 'hidden';
     tulis(); muatOpsi(); muat(false);
     $('lgq').focus();
