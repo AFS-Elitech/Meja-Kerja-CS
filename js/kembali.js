@@ -54,7 +54,7 @@
 
   /* ---------- 2. kartu Pengembalian di detail memo ---------- */
   function kartuHtml(d) {
-    var t = d.tenggat, h = '<div class="card bw" id="kbMemo"><h3><i class="fas fa-rotate-left"></i> Pengembalian barang ' + (d.ada || d.diharap ? pill(d.status) : '') + '</h3>';
+    var t = d.tenggat, h = '<div class="card bw" id="kbMemo"><h3><i class="fas fa-rotate-left"></i> Pengembalian barang ' + (d.status == 'KEMBALI' && d.items.some(function (i) { return i.tidak; }) ? '<span class="kbp TIDAK">Selesai, ada yang tidak kembali</span>' : (d.ada || d.diharap ? pill(d.status) : '')) + '</h3>';
     if (!d.items.length) return h + '<div class="soft">Memo ini tidak punya barang.</div></div>';
     if (!d.diharap && !d.ada && !BUKA[d.nomor]) {
       return h + '<div class="soft">Memo ini tidak termasuk barang yang diharapkan kembali (bukan Pinjam, NBC, atau pengganti sementara).</div>' +
@@ -66,21 +66,29 @@
     if (d.perluRincian) h += '<div class="kbn"><span class="bad"><i class="fas fa-triangle-exclamation"></i></span> Data lama hanya berisi catatan. Isi rincian per barang agar status akurat.</div>';
     if (d.status == 'BATAL') h += '<div class="kbn"><span class="bad"><i class="fas fa-ban"></i></span> Memo ini ditandai batal kirim. Hapus catatan batal di riwayat bila salah.</div>';
 
-    h += '<div style="overflow-x:auto"><table class="kbt"><tr><th>Barang</th><th>Keluar</th><th>Kembali</th><th>Kembali sekarang</th><th>Kondisi</th><th>Tidak kembali</th></tr>';
+    var terisi = false;
     d.items.forEach(function (i, n) {
-      h += '<tr data-n="' + n + '"><td><b>' + esc(i.nama) + '</b>' + (i.seri ? '<small>' + esc(i.seri) + '</small>' : '') + '</td><td>' + esc(i.keluar) + '</td>' +
-        '<td>' + pill(i.status) + (i.status == 'KEMBALI' ? '<small>' + esc(i.tglAkhir) + '</small>' : '<small>' + esc(i.kembali) + ' / ' + esc(i.keluar) + (i.sisa ? ' · sisa ' + esc(i.sisa) : '') + '</small>') + '</td>';
-      if (i.sisa > 0 && !i.tidak) {
-        h += '<td><input type="number" class="kq" min="0" max="' + i.sisa + '" value="0"> <button type="button" class="btn" data-kb-all="' + n + '">Semua</button></td>' +
-          '<td><select class="kk">' + KOND.map(function (k) { return '<option>' + k + '</option>'; }).join('') + '</select></td>' +
-          '<td><input type="checkbox" class="kt"></td>';
-      } else h += '<td colspan="3" class="soft">' + (i.tidak ? 'Ditandai tidak kembali' : 'Selesai') + '</td>';
-      h += '</tr>';
+      var bisa = i.sisa > 0 && !i.tidak;
+      if (bisa) terisi = true;
+      h += '<div class="kbi" data-n="' + n + '"><div class="kbi-h"><div><b>' + esc(i.nama) + '</b>' + (i.seri ? ' <small class="soft">' + esc(i.seri) + '</small>' : '') +
+        '<small class="soft">Keluar ' + esc(i.keluar) + ' · sudah kembali ' + esc(i.kembali) + (bisa ? ' · <b>sisa ' + esc(i.sisa) + '</b>' : '') + '</small></div>';
+      if (bisa) {
+        h += '<div class="kbs" role="group" aria-label="Hasil untuk ' + esc(i.nama) + '"><button type="button" data-h="" class="on" aria-pressed="true">Belum ada kabar</button>' +
+          '<button type="button" data-h="K" aria-pressed="false">Kembali</button><button type="button" data-h="T" aria-pressed="false">Tidak kembali</button></div></div>' +
+          '<div class="kbi-d" hidden><div class="kbi-k"><label class="f">Jumlah kembali<input type="number" class="kq" min="1" max="' + i.sisa + '" value="' + i.sisa + '"></label>' +
+          '<label class="f">Kondisi<select class="kk">' + KOND.map(function (x) { return '<option>' + x + '</option>'; }).join('') + '</select></label></div>' +
+          '<label class="chk kbi-s" hidden><input type="checkbox" class="kt"> <span></span></label>' +
+          '<label class="f">Catatan barang ini<input class="kc" maxlength="300"></label></div></div>';
+      } else {
+        h += pill(i.tidak ? (i.kembali ? 'SEBAGIAN' : 'TIDAK') : 'KEMBALI') + '</div>' +
+          (i.tidak ? '<small class="soft">Sisa ' + esc(i.sisa) + ' ditandai tidak kembali. Bila salah, hapus catatannya di riwayat.</small>' : '') + '</div>';
+      }
     });
-    h += '</table></div><div class="g" style="margin-top:12px"><label class="f">Tanggal kembali<input type="date" id="kbTgl" value="' + hariIni() + '" max="' + hariIni() + '"></label>' +
-      '<label class="f">Catatan<input id="kbCat" maxlength="300" placeholder="Contoh: kembali tanpa acrylic"></label></div>' +
-      '<div class="acts"><button type="button" class="btn p" data-kb-save><i class="fas fa-floppy-disk"></i> Simpan pengembalian</button>' +
-      '<button type="button" class="btn" data-kb-batal><i class="fas fa-ban"></i> Tandai batal kirim</button></div>';
+    if (terisi) h += '<div class="kbf"><label class="f"><span id="kbTglL">Tanggal</span><input type="date" id="kbTgl" value="' + hariIni() + '" max="' + hariIni() + '"></label>' +
+      '<div class="kbsum soft" id="kbSum" aria-live="polite"></div></div>';
+    h += '<div class="acts">' + (terisi ? '<button type="button" class="btn" data-kb-semua><i class="fas fa-check-double"></i> Semua kembali</button>' : '') +
+      (d.status == 'BATAL' ? '' : '<button type="button" class="btn" data-kb-batal><i class="fas fa-ban"></i> Tandai batal kirim</button>') +
+      (terisi ? '<button type="button" class="btn p" data-kb-save disabled style="margin-left:auto">Pilih hasil per barang</button>' : '') + '</div>';
 
     h += '<h3 style="margin-top:16px"><i class="fas fa-clock-rotate-left"></i> Riwayat pengembalian</h3>';
     if (!d.riwayat.length) h += '<div class="soft">Belum ada catatan.</div>';
@@ -92,6 +100,41 @@
     });
     return h + '</div>';
   }
+
+  function atur(box, h) {
+    [].forEach.call(box.querySelectorAll('.kbs button'), function (b) { var on = b.dataset.h == h; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    box.dataset.h = h;
+  }
+  function kumpul() {
+    var items = [], nK = 0, uK = 0, nT = 0, uT = 0, salah = '';
+    [].forEach.call(document.querySelectorAll('#kbMemo .kbi[data-n]'), function (box) {
+      var it = D.items[+box.dataset.n], h = box.dataset.h || '', det = box.querySelector('.kbi-d');
+      if (!det) return;
+      det.hidden = !h;
+      det.querySelector('.kbi-k').hidden = h != 'K';
+      var q = Math.floor(+det.querySelector('.kq').value || 0), sisa = it.sisa - q, s = det.querySelector('.kbi-s'), c = det.querySelector('.kc').value.trim();
+      s.hidden = !(h == 'K' && q > 0 && sisa > 0);
+      s.querySelector('span').textContent = 'Sisa ' + sisa + ' unit tidak akan kembali (kosongkan bila masih ditunggu)';
+      det.querySelector('.kc').placeholder = h == 'T' ? 'Alasan tidak kembali, mis. terpakai di lokasi' : 'Contoh: kembali tanpa acrylic';
+      if (h == 'K') {
+        if (q < 1 || q > it.sisa) { salah = it.nama + ': jumlah harus 1 sampai ' + it.sisa; return; }
+        items.push({ key: it.key, jenis: 'KEMBALI', qty: q, kondisi: det.querySelector('.kk').value, catatan: c }); nK++; uK += q;
+        if (!s.hidden && s.querySelector('input').checked) { items.push({ key: it.key, jenis: 'TIDAK_KEMBALI', catatan: c }); nT++; uT += sisa; }
+      } else if (h == 'T') { items.push({ key: it.key, jenis: 'TIDAK_KEMBALI', catatan: c }); nT++; uT += it.sisa; }
+    });
+    return { items: items, nK: nK, uK: uK, nT: nT, uT: uT, salah: salah };
+  }
+  function hitung() {
+    var b = document.querySelector('#kbMemo [data-kb-save]'); if (!b) return;
+    var r = kumpul(), teks = [];
+    if (r.nK) teks.push(r.uK + ' unit kembali');
+    if (r.nT) teks.push(r.uT + ' unit tidak kembali');
+    $('kbSum').innerHTML = r.salah ? '<span class="bad">' + esc(r.salah) + '</span>' : esc(teks.join(', '));
+    $('kbTglL').textContent = r.nT && !r.nK ? 'Tanggal keputusan' : (r.nK && !r.nT ? 'Tanggal kembali' : 'Tanggal');
+    b.disabled = !r.items.length || !!r.salah;
+    b.textContent = !r.items.length ? 'Pilih hasil per barang' : (r.nK && r.nT ? 'Simpan kembali & tidak kembali' : (r.nT ? 'Simpan sebagai tidak kembali' : 'Simpan pengembalian'));
+  }
+  $('det').addEventListener('input', function (e) { if (D && e.target.closest('#kbMemo .kbi, #kbTgl')) hitung(); });
 
   function kartuMemo(id) {
     if (S.k != 'memo' || S.id != id) return;
@@ -114,7 +157,13 @@
   $('det').addEventListener('click', function (e) {
     var b = e.target.closest('#kbMemo button'); if (!b || S.k != 'memo' || !D) return;
     if (b.dataset.kbBuka != null) { BUKA[D.nomor] = 1; document.getElementById('kbMemo').outerHTML = kartuHtml(D); return; }
-    if (b.dataset.kbAll != null) { b.closest('tr').querySelector('.kq').value = D.items[+b.dataset.kbAll].sisa; return; }
+    if (b.dataset.h != null) { atur(b.closest('.kbi'), b.dataset.h); hitung(); return; }
+    if (b.dataset.kbSemua != null) {
+      [].forEach.call(document.querySelectorAll('#kbMemo .kbi[data-n]'), function (box) {
+        var q = box.querySelector('.kq'); if (!q) return; atur(box, 'K'); q.value = D.items[+box.dataset.n].sisa;
+      });
+      hitung(); return;
+    }
     if (b.dataset.kbTeng != null || b.dataset.kbTeng0 != null) {
       var tgl = b.dataset.kbTeng0 != null ? '' : $('kbTeng').value;
       b.disabled = true;
@@ -122,23 +171,17 @@
       return;
     }
     if (b.dataset.kbSave != null) {
-      var items = [];
-      [].forEach.call($('det').querySelectorAll('#kbMemo .kbt tr[data-n]'), function (tr) {
-        var it = D.items[+tr.dataset.n], q = tr.querySelector('.kq'), t = tr.querySelector('.kt');
-        if (!q) return;
-        if (t && t.checked) items.push({ key: it.key, jenis: 'TIDAK_KEMBALI' });
-        else if (+q.value > 0) items.push({ key: it.key, jenis: 'KEMBALI', qty: +q.value, kondisi: tr.querySelector('.kk').value });
-      });
-      if (!items.length) { toast('Isi qty kembali atau centang tidak kembali'); return; }
+      var r = kumpul(); if (!r.items.length || r.salah) return;
       b.disabled = true;
-      api('kembaliSimpan', [{ nomor: D.nomor, tanggal: $('kbTgl').value, catatan: $('kbCat').value, items: items }])
-        .then(function () { selesai('Pengembalian tersimpan'); }).catch(function (er) { b.disabled = false; toast(er.message); });
+      api('kembaliSimpan', [{ nomor: D.nomor, tanggal: $('kbTgl').value, items: r.items }])
+        .then(function () { selesai('Tersimpan'); }).catch(function (er) { b.disabled = false; toast(er.message); });
       return;
     }
     if (b.dataset.kbBatal != null) {
-      if (!confirm('Tandai memo ' + D.nomor + ' sebagai batal kirim?')) return;
+      var alasan = prompt('Tandai memo ' + D.nomor + ' sebagai batal kirim?\nAlasan (opsional):', '');
+      if (alasan === null) return;
       b.disabled = true;
-      api('kembaliBatal', [D.nomor, $('kbCat').value]).then(function () { selesai('Ditandai batal kirim'); }).catch(function (er) { b.disabled = false; toast(er.message); });
+      api('kembaliBatal', [D.nomor, alasan]).then(function () { selesai('Ditandai batal kirim'); }).catch(function (er) { b.disabled = false; toast(er.message); });
       return;
     }
     if (b.dataset.kbDel) {
