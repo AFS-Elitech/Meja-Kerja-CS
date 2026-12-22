@@ -42,7 +42,7 @@ function excel(){if(!D)return toast('Tunggu laporan selesai dimuat');var k=el.qu
   ring=[['PT Sinko Prima Alloy'],['Laporan '+k,D.label],[]].concat(kpi(),[[],['Produk','Jumlah']],D.produk.map(function(x){return[x.nama,x.jumlah]}),[[],['Keluhan / kategori','Jumlah']],D.keluhan.map(function(x){return[x.nama,x.jumlah]}),[[],['Tren','Jumlah']],D.trend.map(function(x){return[x.nama,x.jumlah]})),
   pk=k=='perbaikan',HS={fill:{patternType:'solid',fgColor:{rgb:'204794'}},font:{bold:true,color:{rgb:'FFFFFF'}},alignment:{horizontal:'center',vertical:'center',wrapText:true}},
   RS={fill:{patternType:'solid',fgColor:{rgb:'D32F2F'}},font:{bold:true,color:{rgb:'FFFFFF'}},alignment:{horizontal:'center',vertical:'top'}},
-  sel=function(r,x){if(!pk)return r[x[1]]==null?'':r[x[1]];if(x[2]=='t'){if(r.total==null)return'-';var o={v:r.total,t:'n',z:'0 "hari"'};if(r.merah)o.s=RS;return o}return nilai(r,x)},
+  sel=function(r,x){var rapi=function(v){return typeof v=='string'&&window.fmtTgl?window.fmtTgl(v):v};if(!pk)return r[x[1]]==null?'':rapi(r[x[1]]);if(x[2]=='t'){if(r.total==null)return'-';var o={v:r.total,t:'n',z:'0 "hari"'};if(r.merah)o.s=RS;return o}return rapi(nilai(r,x))},
   det=[c.map(function(x){return pk?{v:x[0],t:'s',s:HS}:x[0]})].concat(D.detail.map(function(r){return c.map(function(x){return sel(r,x)})}));
   [['Ringkasan',ring,[34,22,14]],['Detail',det,pk?[5,22,18,16,12,26,12,13,13,30,30,18,30,30,12,13,13,13,16,10,11]:[5,22,20,20,14,30,14,30,30,18,30,30,14,14,14,12,12]]].forEach(function(s){var ws=X.utils.aoa_to_sheet(s[1]);ws['!cols']=s[2].map(function(n){return{wch:n}});X.utils.book_append_sheet(w,ws,s[0])});
   X.writeFile(w,'Laporan '+k+' '+D.label+'.xlsx')}

@@ -8,10 +8,13 @@
   var bar = document.createElement('div'); bar.className = 'wn mebar'; bar.hidden = true;
   $('tabs').after(bar);
 
+  /* hanya saat menu Memo aktif (bukan Sparepart atau Overview) */
+  function tampil() { bar.hidden = !tab.classList.contains('on') || !data.length; }
+  new MutationObserver(tampil).observe(tab, { attributes: true, attributeFilter: ['class'] });
   function gambar() {
     badge.textContent = data.length; badge.hidden = !data.length;
     badge.title = data.length + ' memo belum diemail';
-    bar.hidden = S.k != 'memo' || !data.length;
+    tampil();
     bar.innerHTML = '<i class="fas fa-envelope"></i><div><b>' + data.length + ' memo belum diemail.</b> <button type="button" class="lk" data-me>Lihat daftar</button></div>';
     detail();
   }
