@@ -235,8 +235,8 @@ details.bw[open]>summary{margin-bottom:8px}
 .mr ul{margin:8px 0 0 18px}.mr li{font-size:.82rem}
 
 /* ---- sampah memo ---- */
-.sm{margin:0 0 6px 8px;align-self:center;width:34px;height:34px}
-#sb{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font-size:.65rem;font-weight:700;line-height:18px;text-align:center;padding:0 4px;font-style:normal}
+#sb{display:inline-block;min-width:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:.65rem;line-height:18px;text-align:center;font-style:normal}
+#sb[hidden]{display:none}
 .ut{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;background:#2b3140;color:#fff;padding:10px 12px 10px 18px;border-radius:20px;z-index:101;max-width:92vw;animation:up .3s var(--e)}
 .ut button{color:#f5c518;font-weight:700;text-decoration:underline;padding:2px 6px}
 
@@ -310,7 +310,6 @@ details.bw[open]>summary{margin-bottom:8px}
   <button class="tab" data-k="sparepart"><i class="fas fa-gears"></i>Sparepart</button>
   <button class="tab" data-k="memo"><i class="fas fa-file-lines"></i>Memo</button>
   <div class="seg" id="seg"><button data-v="r">Ringkasan</button><button data-v="d">Data</button></div>
-  <button class="ib sm" id="sm" title="Sampah memo" aria-label="Sampah memo" hidden><i class="fas fa-trash-can"></i><em id="sb" hidden></em></button>
   <i id="ind"></i>
  </nav>
  <section id="dash" aria-live="polite"></section>
@@ -413,7 +412,7 @@ function progres(d){var tl=d.tl||{},qcT=String((d.qc&&d.qc.teks)||''),kT=String(
  return{st:st,cur:cur,pct:d.pct!=null?Math.max(0,Math.min(100,+d.pct)):cur*20}}
 function pgBar(p){return '<button type="button" class="pg" data-pg aria-expanded="'+PGO+'" aria-label="Progress '+p.pct+' persen. Klik untuk melihat rincian"><b>Progress</b><span class="pt"><i class="pf" style="width:'+p.pct+'%"></i><i class="pk" style="left:'+p.pct+'%"><u>'+p.pct+'</u></i></span><i class="fas fa-chevron-down"></i></button>'}
 function pgSteps(p){return '<ol class="ps" style="--p:'+(p.cur/5)+'">'+p.st.map(function(x,i){return '<li class="st'+(x[3]?' on':'')+(i==p.cur?' cur':'')+'"><img src="assets/progress/'+encodeURI(x[0])+'" alt="" loading="lazy" draggable="false">'+(i==p.cur?'<em>'+p.pct+'</em>':'')+'<b>'+esc(x[1])+'</b><small>'+esc(x[3]?tglFmt(x[2]):'')+'</small></li>'}).join('')+'</ol>'}
-function headPg(d){var p=progres(d);return '<div class="card hd pgc'+(PGO?' open':'')+(d.batal?' cx':'')+'"><div class="pgh"><div class="pgt"><div class="ht">'+esc(d.produk)+'</div><div class="soft">'+linkTok(esc(d.noSeri+' · '+d.token))+'</div></div>'+pgBar(p)+'</div><div class="px"><div>'+pgSteps(p)+'</div></div><div class="acts">'+MB+'</div></div>'}
+function headPg(d){var p=progres(d);return '<div class="card hd pgc'+(PGO?' open':'')+(d.batal?' cx':'')+'"><div class="pgh"><div class="pgt"><div class="ht">'+esc(d.produk)+'</div><div class="soft">'+linkTok(esc(d.noSeri+' · '+d.token))+'</div></div>'+pgBar(p)+'</div><div class="px"><div>'+pgSteps(p)+'</div></div><div class="acts">'+MB+(d.token?'<button class="btn" data-logtok="'+esc(d.token)+'"><i class="fas fa-clock-rotate-left"></i> Log token</button>':'')+'</div></div>'}
 var MAIL=['logistik@elitech.co.id','gbj.sinkoprima@gmail.com','gbmp.sinkoprima@gmail.com'];
 var MB='<button class="btn" data-memo><i class="fas fa-file-lines"></i> Buat memo</button>',
  MD='<button class="btn dng" data-hapus><i class="fas fa-trash"></i> Hapus</button>',
@@ -454,12 +453,7 @@ function mark(){[].forEach.call(document.querySelectorAll('#list .row'),function
 /* ---------- tautan memo <-> token ---------- */
 var SOL=[['PENGGANTI_SEMENTARA','Pengganti sementara','fa-right-left'],['PENGGANTI_TOTAL','Pengganti total','fa-box-open'],['KIRIM_KEKURANGAN','Kirim kekurangan','fa-truck'],['LAINNYA','Lainnya','fa-file-lines']];
 var SOLT={},SOLTUJ={PENGGANTI_SEMENTARA:'Pinjam',PENGGANTI_TOTAL:'Penggantian',KIRIM_KEKURANGAN:'Kirim Kekurangan',LAINNYA:'Lain-lain'};SOL.forEach(function(s){SOLT[s[0]]=s[1]});
-function seriDari(k,d){if(k=='perbaikan')return d.noSeri||'';var f=(d.fields||[]).filter(function(x){return x.k=='seri'})[0];return f?(f.v||''):''}
 function tautanHtml(k,d){
- if(k=='komplain'||k=='perbaikan'){var tok=d.token,seri=seriDari(k,d);if(!tok)return '';
-  return '<div class="card bw" id="memoTerkait"><h3><i class="fas fa-file-lines"></i> Solusi memo</h3><div id="mtBody" class="soft">Memuat memo terkait…</div><div class="acts">'+
-   SOL.map(function(s){return '<button type="button" class="btn" data-msol="'+s[0]+'" data-mtok="'+esc(tok)+'" data-mseri="'+esc(seri)+'"><i class="fas '+s[2]+'"></i> '+s[1]+'</button>'}).join('')+
-   '<button type="button" class="btn" data-logtok="'+esc(tok)+'"><i class="fas fa-clock-rotate-left"></i> Log token</button></div></div>'}
  if(k=='memo'&&d.tautan&&d.tautan.token){
   var lama=(d.items||[]).filter(function(i){return i.seriLama});
   return '<div class="card bw"><h3><i class="fas fa-link"></i> Tautan token</h3><div class="g">'+
@@ -468,31 +462,9 @@ function tautanHtml(k,d){
    (lama.length?'<table style="margin-top:10px"><tr><th>Barang</th><th>Seri baru</th><th>Menggantikan seri</th></tr>'+lama.map(function(i){return '<tr><td>'+esc(i.nama)+'</td><td>'+esc(i.seri)+'</td><td>'+esc(i.seriLama)+'</td></tr>'}).join('')+'</table>':'')+
    '<div class="acts"><button type="button" class="btn" data-logtok="'+esc(d.tautan.token)+'"><i class="fas fa-clock-rotate-left"></i> Log token</button></div></div>'}
  return ''}
-function muatMemoTerkait(id,d){var k=S.k,tok=d.token,seri=seriDari(k,d);if(!tok)return;
- api('memoTerkait',[tok,seri]).then(function(r){var el=$('mtBody');if(S.id!=id||!el)return;var h='',t=r.trace,ms=r.memos||[];
-  if(ms.length)h+=ms.map(function(m){return '<div style="margin-bottom:6px"><button class="btn" data-mm="'+esc(m.memo)+'"><i class="fas fa-file-lines"></i> '+esc(m.memo)+'</button> <b>'+esc(SOLT[m.jenis]||m.jenis||'-')+'</b> <span class="soft">· '+esc(m.tanggal)+(m.items&&m.items.length?' · '+esc(m.items.map(function(i){return i.nama+(i.seriBaru?' ('+i.seriBaru+')':'')}).join(', ')):'')+'</span></div>'}).join('');
-  else h+='Belum ada memo yang ditautkan ke token ini.';
-  if(t&&t.success){
-   if(t.pinjaman)h+='<div class="bad" style="margin-top:8px"><i class="fas fa-triangle-exclamation"></i> Unit ini <b>pinjaman sementara</b> (menggantikan seri '+esc(t.mundur[0].seriLama)+', memo '+esc(t.mundur[0].memo)+'). Garansi tetap milik seri '+esc(t.mundur[0].seriLama)+'.</div>';
-   else if(t.mewarisiGaransi)h+='<div class="ok" style="margin-top:8px"><i class="fas fa-shield-halved"></i> Unit ini <b>pengganti total</b>. Garansi mengikuti seri asal <b>'+esc(t.akarGaransi)+'</b> ('+t.mundur.map(function(x){return x.seriLama+' → '+x.seriBaru+' [memo '+x.memo+']'}).reverse().join(', ')+').</div>';
-   else if(t.mundur.length)h+='<div class="soft" style="margin-top:8px">Seri ini tertaut ke seri lama '+esc(t.mundur[0].seriLama)+' (memo '+esc(t.mundur[0].memo)+', '+esc(SOLT[t.mundur[0].jenis]||t.mundur[0].jenis)+').</div>';
-   if(t.maju.length)h+='<div class="soft" style="margin-top:8px">Seri ini sudah digantikan oleh <b>'+esc(t.maju[0].seriBaru)+'</b> (memo '+esc(t.maju[0].memo)+', '+esc(SOLT[t.maju[0].jenis]||t.maju[0].jenis)+').</div>'}
-  el.innerHTML=h}).catch(function(e){var el=$('mtBody');if(S.id==id&&el)el.textContent=e.message})}
-$('det').addEventListener('click',function(e){
- var m=e.target.closest('[data-mm]');if(m){gGo('memo',m.dataset.mm);return}
- var b=e.target.closest('[data-msol]');if(b)memoDariToken(b.dataset.mtok,b.dataset.msol,b.dataset.mseri)});
-/* tombol Solusi memo: buka form Buat memo di aplikasi, token dan jenis solusi sudah terisi */
-function memoDariToken(tok,sol,seri){toast('Menyiapkan form memo…');
- api('cariToken',[tok]).then(function(r){return(r.hasil||[]).filter(function(x){return String(x.token).toUpperCase()==String(tok).toUpperCase()})[0]||null}).catch(function(){return null}).then(function(h){
-  var pre={token:tok,solusi:SOLT[sol],tujuan:SOLTUJ[sol]},lama=seri||(h&&h.seri)||'';
-  if(h&&h.pelanggan)pre.untuk=h.pelanggan;
-  if((sol=='PENGGANTI_SEMENTARA'||sol=='PENGGANTI_TOTAL')&&(h||lama))pre.barang=[(h&&h.nama)||'','',1,'','',lama].join(' | ');
-  /* form tampil sebagai overlay di halaman yang sedang dibuka; token terkunci */
-  fMemo(pre,true)})}
-
 function bukaDetail(k,id){S.id=id;document.body.classList.add('det');mark();$('det').innerHTML='<div class="sk"></div><div class="sk"></div>';
  return api(K[k].d,[id]).then(function(d){if(k!='memo')return d;return api('memoTautan',[id]).then(function(t){return pasangTautan(d,t)},function(){return d})})
-  .then(function(d){if(S.id==id&&S.k==k){S.d=d;$('det').innerHTML='<button class="back" data-back>← Kembali ke daftar</button>'+K[k].det(d)+tautanHtml(k,d);$('det').scrollTop=0;if(k=='perbaikan')muatBiaya(id);if(k=='komplain'||k=='perbaikan'){muatMemoTerkait(id,d);muatRingkas(k,id)}if(k=='memo')muatPeringatan(d)}})
+  .then(function(d){if(S.id==id&&S.k==k){S.d=d;$('det').innerHTML='<button class="back" data-back>← Kembali ke daftar</button>'+K[k].det(d)+tautanHtml(k,d);$('det').scrollTop=0;if(k=='perbaikan')muatBiaya(id);if(k=='komplain'||k=='perbaikan'){muatRingkas(k,id)}if(k=='memo')muatPeringatan(d)}})
  .catch(function(e){$('det').innerHTML='<div class="card">'+esc(e.message)+'</div>'})}
 function muatBiaya(id){
  api('biayaPerbaikan',[id]).then(function(b){
@@ -545,7 +517,7 @@ function setView(v){S.v=v;[].forEach.call(document.querySelectorAll('#seg button
  $('dash').hidden=v!='r';$('mn').hidden=v=='r';if(v=='r'){dash();return Promise.resolve()}if(!S.ld)S.lp=muat();return S.lp||Promise.resolve()}
 function setTab(k,v){var ch=S.k!=k||!$('lf').dataset.k;S.k=k;S.id='';S.ld=0;ls('mkcs_tab',k);
  [].forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('on',t.dataset.k==k)});
- var m=K[k];$('lf').dataset.k=k;$('lf').innerHTML='<option value="">Semua</option>'+(m.fl||[]).map(function(o){return '<option>'+o+'</option>'}).join('');$('lf').hidden=!m.fl;$('sm').hidden=k!='memo';if(k=='memo')sampahHitung();
+ var m=K[k];$('lf').dataset.k=k;$('lf').innerHTML='<option value="">Semua</option>'+(m.fl||[]).map(function(o){return '<option>'+o+'</option>'}).join('');$('lf').hidden=!m.fl;
  $('lq').value='';document.body.classList.remove('det');$('det').innerHTML=EMPTY;
  if(ch)['mn','dash'].forEach(function(i){var n=$(i);n.classList.remove('anim');void n.offsetWidth;n.classList.add('anim')});
  var p=setView(v||'r');ind();return p}
@@ -610,13 +582,14 @@ function stRender(){var gelap=document.documentElement.dataset.theme=='dark';
  $('stp').innerHTML='<div class="nh">Pengaturan</div>'+
   '<button type="button" class="ni" data-st="profil"><b><i class="fas fa-user"></i> Profil</b><small>Akun yang sedang masuk</small></button>'+
   '<button type="button" class="ni" data-st="log"><b><i class="fas fa-clock-rotate-left"></i> Log aktivitas</b><small>Riwayat perubahan komplain, perbaikan, dan memo</small></button>'+
+  '<button type="button" class="ni" data-st="sampah"><b><i class="fas fa-trash-can"></i> Sampah memo<em id="sb" hidden></em></b><small>Pulihkan atau hapus permanen memo</small></button>'+
   '<button type="button" class="ni" data-st="tema"><b><i class="fas fa-'+(gelap?'sun':'moon')+'"></i> Mode '+(gelap?'terang':'gelap')+'</b><small>Ganti tampilan aplikasi</small></button>'+
   '<button type="button" class="ni" data-st="sandi"><b><i class="fas fa-key"></i> Ganti password</b><small>Ubah password akun ini</small></button>'}
 function fSandi(){form('Ganti password',[['lama','Password lama','password',1],['baru','Password baru (min. 8 karakter)','password',1],['ulang','Ulangi password baru','password',1]],{},
  function(o){if(o.baru!==o.ulang)return Promise.reject(new Error('Ulangi password tidak sama dengan password baru.'));return api('gantiPassword',[o.lama,o.baru])},function(){toast('Password diganti')})}
-$('stb').onclick=function(){var o=!$('stp').classList.contains('open');if(o)stRender();stOpen(o)};
+$('stb').onclick=function(){var o=!$('stp').classList.contains('open');if(o){stRender();sampahHitung()}stOpen(o)};
 $('stp').addEventListener('click',function(e){var b=e.target.closest('[data-st]');if(!b)return;stOpen(false);var a=b.dataset.st;
- if(a=='profil')profil();else if(a=='log')Log.buka();else if(a=='tema')$('th').click();else if(a=='sandi')fSandi()});
+ if(a=='profil')profil();else if(a=='sampah')bukaSampah();else if(a=='log')Log.buka();else if(a=='tema')$('th').click();else if(a=='sandi')fSandi()});
 
 /* ---------- jejak token ---------- */
 function openToken(t){var prev=document.activeElement,m=document.createElement('div');m.className='mo';
@@ -703,6 +676,7 @@ function memoForm(title,vals,run,after,kunci,wn){memoOp().then(function(){
  f.elements.untuk.addEventListener('change',function(){var o=S.opsi;if(!o)return;var k=f.elements.untuk.value.toUpperCase().replace(/\bPT\b/g,' ').replace(/[^A-Z0-9]/g,''),p=o.penerima.filter(function(x){return x.k==k})[0];
   opts('dla',p?p.alamat:[]);if(p&&p.alamat[0]&&!f.elements.alamat.value)f.elements.alamat.value=p.alamat[0]});
  f.elements.solusi.addEventListener('change',function(){var s=SK[f.elements.solusi.value];if(s)f.elements.tujuan.value=s[1]});
+ var cekToken=pasangCekToken(f,title);
  /* token terkunci bila memo dibuat dari komplain/perbaikan; bebas diketik bila dari menu Memo */
  if(kunci){var tk0=f.elements.token;tk0.readOnly=true;tk0.title='Token dikunci karena memo dibuat dari komplain/perbaikan';tk0.style.opacity='.7';tk0.style.cursor='not-allowed';
   var lb0=tk0.parentNode.firstChild;if(lb0&&lb0.nodeType==3)lb0.nodeValue='Token komplain/perbaikan (terkunci)';return}
@@ -710,7 +684,7 @@ function memoForm(title,vals,run,after,kunci,wn){memoOp().then(function(){
  var tl=f.elements.token,lb=tl.parentNode,dd=document.createElement('div'),hasil=[],tt=null,ix=-1,seq=0;
  dd.className='tkd';dd.hidden=true;lb.style.position='relative';lb.appendChild(dd);
  function tutupDd(){dd.hidden=true;ix=-1}
- function pilih(h){tl.value=h.token;tutupDd();
+ function pilih(h){tl.value=h.token;tutupDd();cekToken();
   if(!f.elements.untuk.value.trim()&&h.pelanggan)f.elements.untuk.value=h.pelanggan;
   var s=SK[f.elements.solusi.value];
   if(s&&(s[0]=='PENGGANTI_SEMENTARA'||s[0]=='PENGGANTI_TOTAL')&&h.seri)W.isiSeriLama(h.nama||'',h.seri)}
@@ -726,16 +700,24 @@ function memoForm(title,vals,run,after,kunci,wn){memoOp().then(function(){
   else if(e.key=='Escape'){e.stopPropagation();tutupDd()}});
  dd.addEventListener('mousedown',function(e){var b=e.target.closest('button');if(b){e.preventDefault();pilih(hasil[+b.dataset.i])}});
  tl.addEventListener('blur',function(){setTimeout(tutupDd,150)})})}
+/* peringatan saja: memo tetap bisa disimpan */
+function pasangCekToken(f,title){
+ var tl=f.elements.token,box=document.createElement('div'),btn=f.querySelector('.p'),sendiri=(title.match(/^Edit memo (.+)$/)||[])[1],seq=0;
+ box.className='wn';box.hidden=true;box.style.gridColumn='1/-1';f.elements.solusi.parentNode.after(box);
+ function cek(){var t=tl.value.trim().toUpperCase(),my=++seq;box.hidden=true;btn.textContent='Simpan';
+  if(t.length<6)return;
+  api('tokenLacak',[t]).then(function(r){var l=(r.memo||[]).filter(function(x){return x.nomor!=sendiri});if(my!=seq||!l.length)return;
+   box.innerHTML='<i class="fas fa-triangle-exclamation"></i><div>Token <b>'+esc(t)+'</b> sudah punya '+l.length+' memo: <b>'+l.slice(0,5).map(function(x){return esc(x.nomor)}).join(', ')+'</b>. Lanjutkan hanya bila ini memang memo tambahan.</div>';
+   box.hidden=false;btn.textContent='Tetap simpan'}).catch(function(){})}
+ tl.addEventListener('change',cek);cek();return cek}
 function fMemo(pre,kunci,wn){memoForm('Buat memo',pre||{},function(o){var tg=o.tenggat;delete o.tenggat;return api('memoSimpan',[o]).then(function(r){return tg&&r&&r.nomor?api('kembaliTenggat',[r.nomor,tg]).then(function(){return r},function(){toast('Memo tersimpan, tenggat gagal disimpan');return r}):r})},function(r){setTab('memo','d').then(function(){App.open('memo',r.nomor);if(r.peringatan)setTimeout(function(){toast(r.peringatan)},3000)})},kunci,wn)}
 /* memo dari detail komplain / perbaikan: customer, PIC, No. HP, alamat, barang terisi otomatis (semua bisa diedit); peringatan bila token sudah punya memo */
 function memoDari(){var k=S.k,tk=S.id,d=S.d||{};toast('Menyiapkan memo…');
- Promise.all([api('kpAmbil',[tk]).then(function(r){return r.v||{}},function(){return {}}),
-  api('tokenLacak',[tk]).then(function(r){return r.memo||[]},function(){return []})]).then(function(z){var v=z[0],ada=z[1],
-  pic=v.pic||d.pic||'',hp=v.hp||'',cat=[pic&&'PIC: '+pic,hp&&'No. HP: '+hp].filter(Boolean).join('\n'),
+ api('kpAmbil',[tk]).then(function(r){return r.v||{}},function(){return {}}).then(function(v){
+  var pic=v.pic||d.pic||'',hp=v.hp||'',cat=[pic&&'PIC: '+pic,hp&&'No. HP: '+hp].filter(Boolean).join('\n'),
   prod=v.produk||(k=='perbaikan'?d.produk:'')||'',seri=v.seri||(k=='perbaikan'?d.noSeri:'')||'',
-  brg=prod?[prod,seri,parseInt(v.qty,10)||1,'',tk,''].join(' | '):'',
-  wn=ada.length?'<div class="wn"><i class="fas fa-triangle-exclamation"></i><div>Token <b>'+esc(tk)+'</b> sudah punya '+ada.length+' memo: '+ada.slice(0,5).map(function(x){return esc(x.nomor)}).join(', ')+'. Satu token biasanya satu memo, lanjutkan bila ini memo tambahan.</div></div>':'';
-  fMemo({untuk:v.customer||(k=='perbaikan'?d.customer:'')||'',alamat:v.alamat||'',keterangan:cat,token:tk,barang:brg},true,wn)})}
+  brg=prod?[prod,seri,parseInt(v.qty,10)||1,'',tk,''].join(' | '):'';
+  fMemo({untuk:v.customer||(k=='perbaikan'?d.customer:'')||'',alamat:v.alamat||'',keterangan:cat,token:tk,barang:brg},true)})}
 
 /* token yang disebut di sebuah memo (catatan dan keterangan barang) */
 function memoToken(d){var v=d.values||{},t=[(d.tautan||{}).token,v.keterangan].concat((d.items||[]).map(function(i){return i.keterangan})).join(' ').match(TOK)||[];return t.filter(function(x,i){return t.indexOf(x)==i})}
@@ -767,7 +749,8 @@ function muatRingkas(k,id){
 /* snackbar dengan tombol Urungkan */
 function toastUndo(msg,fn){var o=$('ut');if(o)o.remove();var t=document.createElement('div');t.id='ut';t.className='ut';t.innerHTML='<span></span><button type="button">Urungkan</button>';t.firstChild.textContent=msg;document.body.appendChild(t);
  var k=setTimeout(function(){t.remove()},10000);t.lastChild.onclick=function(){clearTimeout(k);t.remove();fn()}}
-function sampahHitung(){api('memoSampahDaftar').then(function(d){var n=(d.items||[]).length,b=$('sb');b.textContent=n;b.hidden=!n}).catch(function(){})}
+function sampahAngka(n){var b=$('sb');if(b){b.textContent=n;b.hidden=!n}}
+function sampahHitung(){api('memoSampahDaftar').then(function(d){sampahAngka((d.items||[]).length)}).catch(function(){})}
 function sesudahPulih(no){sampahHitung();if(S.k=='memo'){if(S.v=='d')S.lp=muat();else dash()}return App.open('memo',no)}
 
 /* hapus memo = pindah ke Sampah (bisa dipulihkan beberapa hari), lewat pratinjau */
@@ -795,7 +778,7 @@ function hapusMemo(){var nm=S.id,b=document.querySelector('#det [data-hapus]');i
 function bukaSampah(){var prev=document.activeElement,m=document.createElement('div');m.className='mo';
  m.innerHTML='<div class="mb" role="dialog" aria-modal="true" aria-label="Sampah memo"><h2><i class="fas fa-trash-can"></i> Sampah memo</h2><p class="soft" id="sph" style="margin-bottom:10px"></p><div id="sbd"><div class="sk"></div><div class="sk"></div></div><div class="acts"><button class="btn" data-x>Tutup</button></div></div>';
  document.body.appendChild(m);m.cl=function(){m.remove();try{prev&&prev.focus()}catch(e){}};
- var render=function(){api('memoSampahDaftar').then(function(d){var l=d.items||[],b=$('sb');if(!$('sbd'))return;b.textContent=l.length;b.hidden=!l.length;
+ var render=function(){api('memoSampahDaftar').then(function(d){var l=d.items||[];sampahAngka(l.length);if(!$('sbd'))return;
   $('sph').textContent='Memo yang dihapus disimpan di sini selama '+(d.hari||3)+' hari, setelah itu dihapus permanen beserta PDF-nya.';
   $('sbd').innerHTML=l.length?l.map(function(x){return '<div class="mr"><h4><span><b>'+esc(x.nomor)+'</b></span><span class="tgs"><span class="tg no">Sisa '+esc(x.sisa)+'</span></span></h4><div class="g">'+
    kv([['Kepada',x.untuk],['Tujuan',x.tujuan],['Tanggal memo',x.tanggal],['Dihapus',x.w+(x.oleh?' oleh '+x.oleh:'')],['Isi',x.barang+' barang · '+x.pdf+' file PDF']])+'</div>'+
@@ -809,7 +792,6 @@ function bukaSampah(){var prev=document.activeElement,m=document.createElement('
    b.disabled=true;b.textContent='Menghapus...';
    api('memoSampahHapusSekarang',[nb]).then(function(r){toast('Memo '+nb+' dihapus permanen'+(r.pdfDiTrash?'. '+r.pdfDiTrash+' PDF masih di Trash Drive (aktifkan Drive API di GAS agar permanen).':''));render()}).catch(function(er){b.disabled=false;delete b.dataset.ok;b.innerHTML='<i class="fas fa-trash"></i> Hapus permanen';toast(er.message)})}});
  render()}
-$('sm').onclick=bukaSampah;
 /* gabungkan tautan token (sheet MEMO_TOKEN) ke data memo */
 function pasangTautan(d,t){if(!t||!t.token)return d;d.tautan=t;var sisa=(t.items||[]).slice();
  (d.items||[]).forEach(function(i){for(var n=0;n<sisa.length;n++){var x=sisa[n];if(String(x.nama).toUpperCase()==String(i.nama).toUpperCase()&&String(x.seri).toUpperCase()==String(i.seri||'').toUpperCase()){i.seriLama=x.seriLama;sisa.splice(n,1);break}}});return d}
@@ -905,5 +887,6 @@ if(sessionStorage.getItem('mkcs_token'))masuk(false);
 <script src="js/log.js"></script>
 <script src="js/memo-barang.js"></script>
 <script src="js/kembali.js"></script>
+<script src="js/memo-email.js"></script>
 </body>
 </html>
