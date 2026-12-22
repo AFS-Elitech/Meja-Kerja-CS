@@ -11,7 +11,7 @@ if(ls('mkcs_mini'))$('app').classList.add('mini');
 function paint(){ov.classList.toggle('on',!!S.ov);[].forEach.call(nav.querySelectorAll('.tab'),function(t){t.classList.toggle('on',!S.ov&&t.dataset.k==S.k)});$('seg').hidden=!!S.ov}
 setView=function(v){if(v=='d')S.ov=0;var p=oView(v);paint();return p};
 setTab=function(k,v){if(v=='d')S.ov=0;var p=oTab(k,v);paint();return p};
-nav.addEventListener('click',function(e){var t=e.target.closest('.tab'),o=e.target.closest('.ovb');if(!t&&!o)return;e.stopPropagation();S.ov=o?1:0;setTab(o?S.k:t.dataset.k,'r')},true);
+nav.addEventListener('click',function(e){var t=e.target.closest('.tab'),o=e.target.closest('.ovb');if(!t&&!o)return;e.stopPropagation();S.ov=o?1:0;setTab(o?S.k:t.dataset.k,o?'r':'d')},true);
 
 /* isi dropdown */
 function item(k,x){return '<details class="dd di" data-k="'+k+'" data-id="'+esc(x.id)+'"><summary><span><b>'+esc(x.a||'-')+'</b><small>'+esc(x.b)+' · '+esc(x.m)+'</small></span></summary><div><p>'+esc(x.k||'Tidak ada keterangan.')+'</p><small>'+esc([x.s,x.id].filter(Boolean).join(' · '))+'</small><div class="tl"></div><div class="acts"><button type="button" class="btn p" data-open>Buka rincian lengkap</button></div></div></details>'}
