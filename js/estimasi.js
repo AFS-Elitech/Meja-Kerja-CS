@@ -155,7 +155,7 @@
     var cocok = function (p) { if (!p._k) p._k = nk(p.produk + ' ' + (p.part || p.nama) + ' ' + p.kode); return tk.every(function (t) { return p._k.indexOf(t) > -1; }); };
     var baris = function (o) {
       var i = hits.push(o) - 1;
-      return '<button type="button" class="rw hit" data-h="' + i + '">' + (o.gambar ? '<img loading="lazy" src="' + esc(o.gambar) + '" alt="">' : '<span class="noimg"><i class="fas fa-box"></i></span>') +
+      return '<button type="button" class="rw hit" data-h="' + i + '">' + (o.gambar ? '<img class="zm" loading="lazy" src="' + esc(o.gambar) + '" alt="">' : '<span class="noimg"><i class="fas fa-box"></i></span>') +
         '<span class="nm"><b>' + esc(o.part || '-') + '</b><br><small class="soft">' + esc(o.kode || '-') + ' · ' + esc(o.produk || '-') + '</small></span>' +
         '<span class="' + (+o.stok > 0 ? 'ok' : 'bad') + '">Stok ' + esc(o.stok || 0) + '</span><b>' + (o.harga ? rp(o.harga) : 'Harga –') + '</b></button>';
     };
@@ -181,7 +181,14 @@
     return '*Estimasi biaya perbaikan*\nToken: ' + F.token + '\nCustomer: ' + F.customer + '\nProduk: ' + F.produk + '\n\n' +
       F.items.map(function (x) { return '- ' + x.nama + ' x' + x.qty; }).join('\n') +
       '\n\n*Total (termasuk PPN): ' + (F.garansi ? 'Rp0 (garansi)' : rp(h.grand)) + '*' +
-      (F.hari ? '\nEstimasi pengerjaan: ' + F.hari + (/^\d+$/.test(F.hari) ? ' hari kerja' : '') : '') + (h.sph ? '\nSPH: ' + h.sph : '') + '\nRevisi ' + h.rev + ', ' + h.waktu;
+      (F.hari ? '\nEstimasi pengerjaan: ' + F.hari + (/^\d+$/.test(F.hari) ? ' hari kerja' : '') : '') + (D.sph && !F.garansi ? '\nSPH ' + D.sph.nomor + ': ' + D.sph.url : '') + '\nRevisi ' + h.rev + ', ' + h.waktu;
+  }
+
+  function buatSph(no) {
+    sibuk('Membuat SPH…');
+    api('estimasiSph', [F.token, D.riwayat[0].rev, no || 0]).then(function (r) {
+      sibuk(); D.sph = r; gambar(); toast(r.nomor + ' siap, klik SPH untuk melihat');
+    }).catch(function (x) { sibuk(); toast(x.message); });
   }
 
   var ribu = function (n) { return (+n || 0).toLocaleString('id-ID'); };
@@ -198,17 +205,19 @@
           (x.inc ? '' : num(i, 'harga', 110) + num(i, 'disc', 60)) + (j ? '' : '<button type="button" data-x="' + i + '">✕</button>') + '</div>';
       }).join('');
     };
+    var teksJ = function (j) { return (j.jenis || '') + ' ' + j.produk + ' · ' + rp(j.harga); };
     var jasaKini = (F.items.filter(function (x) { return x.tipe === 'jasa'; })[0] || {}).nama;
     var tbl = function (id, ico, teks) { var m = 'url(assets/ico/' + ico + '.webp)'; return '<button type="button" class="estb" id="' + id + '"><span class="ic" style="-webkit-mask-image:' + m + ';mask-image:' + m + '"></span>' + teks + '</button>'; };
     box.innerHTML = '<div class="kol"><div><label><input type="checkbox" id="estG"' + (F.garansi ? ' checked' : '') + '> Garansi (semua biaya Rp0)</label>' +
       '<h4>Jasa</h4>' + daftar('jasa') +
-      '<select id="estJ"><option value="">Ganti jasa dari daftar harga…</option>' + D.jasa.map(function (j, i) { return '<option value="' + i + '"' + (jasaKini === 'Jasa servis ' + j.produk ? ' selected' : '') + '>' + esc((j.jenis || '') + ' ' + j.produk) + ' · ' + rp(j.harga) + '</option>'; }).join('') + '</select>' +
+      '<input id="estJ" list="estJL" autocomplete="off" placeholder="Ketik nama produk untuk ganti jasa" style="width:100%" value="' + esc(D.jasa.filter(function (j) { return jasaKini === 'Jasa servis ' + j.produk; }).map(teksJ)[0] || '') + '" onfocus="this.select()">' +
+      '<datalist id="estJL">' + D.jasa.map(function (j) { return '<option value="' + esc(teksJ(j)) + '">'; }).join('') + '</datalist>' +
       '<h4>Sparepart</h4>' + daftar('part') +
       '<input id="estP" type="search" autocomplete="off" placeholder="Ketik min. 2 huruf: part, kode, produk" style="width:100%;margin-top:8px"><div id="estR"></div>' +
       '</div><div><p id="estT" style="margin:10px 0"></p><label>Estimasi hari kerja <input id="estH" value="' + esc(F.hari || '') + '"></label>' +
       '<div>' + tbl('estS', 'save', 'Simpan') + tbl('estC', 'wa', 'Salin') + tbl('estW', 'wa', 'Kirim') + tbl('estF', 'pdf', 'SPH') +
       (draft(F.token) ? '<button type="button" class="estb" id="estD">Buang draft</button>' : '') +
-      (last && last.status !== 'Cancel' ? '<button type="button" class="estb cx" id="estL">Cancel estimasi</button>' : '') + '</div>' +
+      '</div>' + (F.garansi ? '' : '<label>No. urut SPH <input id="estN" type="number" min="1" style="width:90px" placeholder="otomatis" value="' + (D.sph ? D.sph.urut : '') + '"></label> <span class="soft">' + esc(D.sph ? D.sph.nomor : '') + '</span>') +
       urut.map(function (h, i) {
         var c = i ? beda(urut[i - 1].data, h.data) : [];
         return '<div class="rw soft">Rev ' + h.rev + ' · ' + esc(h.waktu) + ' · ' + rp(h.grand) + ' · ' + esc(h.oleh) + (h.status === 'Cancel' ? ' <span class="cx">Cancel</span>' : '') + (c.length ? '<div style="width:100%">• ' + c.map(esc).join('<br>• ') + '</div>' : '') + '</div>';
@@ -233,7 +242,7 @@
       var t = e.target;
       if (t.id === 'estG') { F.garansi = t.checked; total(); simpanDraft(); }
       if (t.id === 'estJ' && t.value) {
-        var j = D.jasa[t.value], x = F.items.filter(function (y) { return y.tipe === 'jasa'; })[0];
+        var j = D.jasa.filter(function (y) { return (y.jenis || '') + ' ' + y.produk + ' · ' + rp(y.harga) === t.value; })[0]; if (!j) return; var x = F.items.filter(function (y) { return y.tipe === 'jasa'; })[0];
         x.nama = 'Jasa servis ' + j.produk; x.harga = j.harga; x.inc = false; F.hari = D.setting['HARI_' + j.level]; simpanDraft(); gambar();
       }
     };
@@ -259,28 +268,24 @@
       }
       var buang = function () { try { localStorage.removeItem(kunci(F.token)); } catch (x) {} };
       if (t.id === 'estD') { buang(); delete box.dataset.isi; box.hidden = true; label(F.token); }
-      if (t.id === 'estL' && confirm('Cancel estimasi ini?')) {
-        sibuk('Membatalkan…');
-        api('estimasiBatal', [F.token]).then(function () { sibuk(); D.riwayat[0].status = 'Cancel'; buang(); ubah = false; label(F.token); gambar(); })
-          .catch(function (x) { sibuk(); toast(x.message); });
-      }
       if (t.id === 'estC' || t.id === 'estW') {
         if (ubah || !D.riwayat.length) return toast('Simpan dulu');
         if (t.id === 'estC') navigator.clipboard.writeText(pesanWA()).then(function () { toast('Pesan disalin'); });
         else window.open('https://wa.me/' + String(HP).replace(/\D/g, '').replace(/^0/, '62') + '?text=' + encodeURIComponent(pesanWA()), '_blank', 'noopener');
       }
       if (t.id === 'estF') {
+        if (F.garansi) return toast('Unit garansi tidak perlu SPH');
         if (ubah || !D.riwayat.length) return toast('Simpan dulu');
-        if (D.riwayat[0].sph) return window.open(D.riwayat[0].sph, '_blank', 'noopener');
-        sibuk('Membuat SPH…');
-        api('estimasiSph', [F.token, D.riwayat[0].rev]).then(function (u) { sibuk(); D.riwayat[0].sph = u; gambar(); toast('SPH tersimpan, klik SPH untuk melihat'); })
-          .catch(function (x) { sibuk(); toast(x.message); });
+        var u = +$('estN').value;
+        if (D.sph && (!u || u === D.sph.urut)) return window.open(D.sph.url, '_blank', 'noopener');
+        buatSph(u);
       }
       if (t.id === 'estS') {
+        var no = $('estN') ? +$('estN').value : 0;
         sibuk('Menyimpan…');
         api('estimasiSimpan', [F.token, F]).then(function (r) {
           sibuk(); D.riwayat.unshift(JSON.parse(JSON.stringify(r))); ubah = false; buang();
-          label(F.token); gambar(); toast('Rev ' + r.rev + ' tersimpan');
+          label(F.token); gambar(); toast('Rev ' + r.rev + ' tersimpan'); if (!F.garansi) buatSph(no);
         }).catch(function (x) { sibuk(); toast(x.message); });
       }
     };
