@@ -2,17 +2,18 @@
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbxKnu5rQldB9OjgmS39LfoS9lvitv_xNaEUiD1BhLBCn6eJH3y1IHpsdUWey0RaIbS_yQ/exec';
   var cache = function (k) { try { return JSON.parse(localStorage.getItem(k)).data; } catch (e) { return null; } };
-  var lim = 30, tombol = null, parts = cache('sparepart_data_v1'), gud = cache('sparepart_gbmp_v1') || [], segar = false, D = null, F = null, HP = '', ubah = false, hits = [];
+  var lim = 30, tombol = null, parts = cache('sparepart_data_v1'), gud = cache('sparepart_gbmp_v1') || [], segar = false, D = null, F = null, minta = null, HP = '', ubah = false, hits = [];
   var rp = function (n) { return 'Rp' + Math.round(n || 0).toLocaleString('id-ID'); };
   var nk = function (s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
   var st = document.createElement('style');
-  st.textContent = '#est{grid-column:1/-1;border-top:3px solid var(--line)}#est[hidden]{display:none}#est .hdr{display:flex;gap:10px;align-items:flex-start}#estJudul{flex:1;display:flex;flex-direction:column;gap:4px;text-align:left}#estDel{border:1px solid;border-radius:8px;padding:6px 12px}#est .kol{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;margin-top:12px}@media(max-width:800px){#est .kol{grid-template-columns:1fr}}.btn.est-go{color:#2e9e5b;border-color:#2e9e5b}#est .ic{width:18px;height:18px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.thumb{border:1px solid var(--line);border-radius:10px;padding:4px;min-width:90px;min-height:90px;display:grid;place-items:center}.thumb img{width:120px;height:120px;object-fit:cover;border-radius:7px}#memoInl{grid-column:1/-1}.mo.inl{position:static;background:none;padding:0;display:block}.mo.inl .mb{max-width:none;max-height:none;width:100%;margin:0}#est .dr{color:#2e9e5b;font-weight:700}#est .cx{color:#d93025;border-color:#d93025;font-weight:700}#est input:not([type=checkbox]),#est select{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 8px;max-width:100%}#est .rw{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}#est img{width:44px;height:44px;object-fit:cover;border-radius:8px}#est .nm{flex:1;min-width:160px}#est h4{margin-top:12px}#est .noimg{width:44px;height:44px;display:grid;place-items:center;background:var(--panel)}.hit{width:100%;text-align:left}.hit:hover{background:var(--panel)}#estR{max-height:340px;overflow:auto}.tg{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.tg.on{background:var(--ac);color:#fff}#estZ{position:fixed;z-index:80;width:264px;height:264px;object-fit:contain;background:#fff;border-radius:12px;box-shadow:0 8px 30px #0006;pointer-events:none}#estB{position:fixed;inset:0;z-index:70;background:#0009;display:grid;place-items:center}#estB>div{background:var(--card);padding:18px 22px;border-radius:12px}.estb{border:1px solid var(--ac);color:var(--ac);border-radius:8px;padding:7px 12px;font-weight:600;margin:8px 8px 0 0;display:inline-flex;gap:6px;align-items:center}#est .estb img{width:18px;height:18px;border-radius:0}';
+  st.textContent = '#est{grid-column:1/-1;border-top:3px solid var(--line)}#est[hidden]{display:none}#est .hdr{display:flex;gap:10px;align-items:flex-start}#estJudul{flex:1;display:flex;flex-direction:column;gap:4px;text-align:left}#estDel{border:1px solid;border-radius:8px;padding:6px 12px}#est .kol{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;margin-top:12px}@media(max-width:800px){#est .kol{grid-template-columns:1fr}}#est .ic{width:18px;height:18px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.thumb{border:1px solid var(--line);border-radius:10px;padding:4px;min-width:90px;min-height:90px;display:grid;place-items:center}.thumb img{width:120px;height:120px;object-fit:cover;border-radius:7px}#est .dr{color:#2e9e5b;font-weight:700}#est .cx{color:#d93025;border-color:#d93025;font-weight:700}#est input:not([type=checkbox]),#est select{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 8px;max-width:100%}#est .rw{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}#est img{width:44px;height:44px;object-fit:cover;border-radius:8px}#est .nm{flex:1;min-width:160px}#est h4{margin-top:12px}#est .noimg{width:44px;height:44px;display:grid;place-items:center;background:var(--panel)}.hit{width:100%;text-align:left}.hit:hover{background:var(--panel)}#estR{max-height:340px;overflow:auto}.tg{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.tg.on{background:var(--ac);color:#fff}#estZ{position:fixed;z-index:80;width:264px;height:264px;object-fit:contain;background:#fff;border-radius:12px;box-shadow:0 8px 30px #0006;pointer-events:none}#estB{position:fixed;inset:0;z-index:70;background:#0009;display:grid;place-items:center}#estB>div{background:var(--card);padding:18px 22px;border-radius:12px}.estb{border:1px solid var(--ac);color:var(--ac);border-radius:8px;padding:7px 12px;font-weight:600;margin:8px 8px 0 0;display:inline-flex;gap:6px;align-items:center}#est .estb img{width:18px;height:18px;border-radius:0}';
   document.head.appendChild(st);
 
   var kunci = function (t) { return 'est_draft_' + t; };
   var draft = function (t) { try { return JSON.parse(localStorage.getItem(kunci(t))); } catch (e) { return null; } };
   function label(t) {
     var dr = !!draft(t), batal = D && D.riwayat[0] && D.riwayat[0].status === 'Cancel';
+    tombol.classList.toggle('ada', !!(D && D.riwayat.length));
     tombol.innerHTML = '<i class="fas fa-coins"></i> Estimasi' + (dr ? ' <small><em>Drafted</em></small>' : '');
     var tag = $('estTag'); if (tag) tag.innerHTML = dr ? '<span class="dr">Draft</span>' : batal ? '<span class="cx">Cancel</span>' : D && D.riwayat.length ? '<span class="soft">Tersimpan</span>' : '';
   }
@@ -32,7 +33,7 @@
     var v = {}; d.fields.forEach(function (f) { v[f.k] = f.v; });
     var det = $('det'), a = det.querySelector('.card.hd .acts'); if (!a) return;
     D = null; F = null; window.MEMO_SEC = null;
-    tombol = document.createElement('button'); tombol.type = 'button'; tombol.className = 'btn est-go';
+    tombol = document.createElement('button'); tombol.type = 'button'; tombol.className = 'btn';
     a.insertBefore(tombol, a.querySelector('[data-memo]'));
     var sec = document.createElement('div'); sec.id = 'est'; sec.className = 'card'; sec.hidden = true;
     sec.innerHTML = '<div class="hdr"><button type="button" id="estJudul"><span><b>Estimasi biaya</b> <span id="estTag"></span></span><span id="estSum"></span></button>' +
@@ -46,7 +47,7 @@
       if (!D || !confirm('Hapus estimasi biaya ini beserta semua revisinya?')) return;
       var beres = function () {
         sibuk(); try { localStorage.removeItem(kunci(token)); } catch (e) {}
-        sec.hidden = true; delete box.dataset.isi; D = null; label(token);
+        sec.hidden = true; delete box.dataset.isi; D = null; minta = null; label(token);
       };
       if (!D.riwayat.length) return beres();
       sibuk('Menghapus…');
@@ -58,6 +59,9 @@
       sec.scrollIntoView({ behavior: 'smooth' });
     };
     label(token); muatPart();
+    // cek di awal apakah estimasi sudah pernah dibuat, untuk warna tombol
+    var req = minta = api('estimasiData', [token, v.customer]);
+    req.then(function (r) { if (minta === req) { D = r; label(token); } }).catch(function () { if (minta === req) minta = null; });
   };
 
   function bukti(det) {
@@ -81,10 +85,9 @@
 
   // memo tampil di bawah estimasi, bukan jendela melayang
   window.memoInline = function () {
-    var det = $('det'), w = $('memoInl'), ring = $('mRing');
+    var det = $('det'), w = $('memoInl');
     if (!w) { w = document.createElement('div'); w.id = 'memoInl'; det.appendChild(w); }
     w.innerHTML = '';
-    if (ring) { ring.hidden = false; ring.open = true; if (!ring.innerHTML.trim()) ring.innerHTML = '<summary><b><i class="fas fa-file-lines"></i> Memo</b></summary><div class="soft">Belum ada memo dari token ini.</div>'; }
     window.MEMO_SEC = w;
     memoDari();
     setTimeout(function () { w.scrollIntoView({ behavior: 'smooth' }); }, 600);
@@ -100,7 +103,7 @@
 
   function buka(token, v) {
     box.dataset.isi = 1; box.innerHTML = '<p class="soft"><i class="fas fa-spinner fa-spin"></i> Memuat estimasi…</p>';
-    api('estimasiData', [token, v.customer]).then(function (r) {
+    (D ? Promise.resolve(D) : minta || api('estimasiData', [token, v.customer])).then(function (r) {
       D = r;
       var last = r.riwayat[0], dr = draft(token);
       var j = r.jasa.filter(function (x) { return nk(x.produk).length > 3 && nk(v.produk).indexOf(nk(x.produk)) > -1; })
@@ -113,7 +116,7 @@
       if (!F.items.some(function (x) { return x.tipe === 'jasa'; })) F.items.unshift({ tipe: 'jasa', nama: 'Jasa servis', harga: 0, qty: 1, disc: 0 });
       F.token = token; HP = v.hp || ''; ubah = !!dr || !last;
       label(token); gambar();
-    }).catch(function (e) { delete box.dataset.isi; box.innerHTML = ''; box.hidden = true; toast(e.message); });
+    }).catch(function (e) { minta = null; delete box.dataset.isi; box.innerHTML = ''; box.hidden = true; toast(e.message); });
   }
 
   // perubahan antar revisi
