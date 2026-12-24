@@ -42,7 +42,8 @@
     api('estimasiData', [token, v.customer]).then(function (r) {
       sibuk(); D = r;
       var last = r.riwayat[0], dr = draft(token);
-      var j = r.jasa.filter(function (x) { return nk(x.produk) === nk(v.produk); })[0];
+      var j = r.jasa.filter(function (x) { return nk(x.produk).length > 3 && nk(v.produk).indexOf(nk(x.produk)) > -1; })
+        .sort(function (x, y) { return nk(y.produk).length - nk(x.produk).length; })[0];
       F = dr || (last ? JSON.parse(JSON.stringify(last.data)) : {
         customer: v.customer, produk: v.produk, hari: j ? r.setting['HARI_' + j.level] : '',
         garansi: /^(dalam )?garansi$/i.test(String(v.status || '').trim()),
@@ -153,7 +154,7 @@
     m.innerHTML = '<div class="bx"><h3>Estimasi · ' + esc(F.token) + '</h3><p class="soft">' + esc(F.customer + ' · ' + F.produk) + '</p>' +
       '<label><input type="checkbox" id="estG"' + (F.garansi ? ' checked' : '') + '> Garansi (gratis)</label>' +
       '<h4>Jasa</h4>' + daftar('jasa') +
-      (D.jasa.length ? '<select id="estJ"><option value="">Ambil dari daftar harga jasa…</option>' + D.jasa.map(function (j, i) { return '<option value="' + i + '">' + esc(j.produk) + ' · L' + j.level + ' · ' + rp(j.harga) + '</option>'; }).join('') + '</select>' : '<small class="soft">Sheet Jasa_Servis masih kosong, isi harga manual.</small>') +
+      (D.jasa.length ? '<select id="estJ"><option value="">Ambil dari daftar harga jasa…</option>' + D.jasa.map(function (j, i) { return '<option value="' + i + '">' + esc((j.jenis || '') + ' ' + j.produk) + ' · L' + j.level + ' · ' + rp(j.harga) + '</option>'; }).join('') + '</select>' : '<small class="soft">Daftar harga jasa kosong, isi harga manual.</small>') +
       '<h4>Sparepart</h4>' + daftar('part') +
       '<input id="estP" type="search" autocomplete="off" placeholder="Cari part, kode, atau produk…" style="width:100%;margin-top:8px"><div id="estR"></div>' +
       '<p id="estT" style="margin:10px 0"></p><label>Estimasi hari kerja <input id="estH" value="' + esc(F.hari || '') + '"></label>' +
