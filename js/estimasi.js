@@ -6,15 +6,15 @@
   var rp = function (n) { return 'Rp' + Math.round(n || 0).toLocaleString('id-ID'); };
   var nk = function (s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
   var st = document.createElement('style');
-  st.textContent = '#est{margin-top:14px;border-top:3px solid var(--line)}#estJudul{display:flex;gap:10px;align-items:center;width:100%;text-align:left}#estJudul i{margin-left:auto}#est .dr{color:#2e9e5b;font-weight:700}#est .cx{color:#d93025;border-color:#d93025;font-weight:700}#est input:not([type=checkbox]),#est select{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 8px;max-width:100%}#est .rw{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}#est img{width:44px;height:44px;object-fit:cover;border-radius:8px}#est .nm{flex:1;min-width:160px}#est h4{margin-top:12px}#est .noimg{width:44px;height:44px;display:grid;place-items:center;background:var(--panel)}.hit{width:100%;text-align:left}.hit:hover{background:var(--panel)}#estR{max-height:340px;overflow:auto}.tg{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.tg.on{background:var(--ac);color:#fff}#estZ{position:fixed;z-index:80;width:264px;height:264px;object-fit:contain;background:#fff;border-radius:12px;box-shadow:0 8px 30px #0006;pointer-events:none}#estB{position:fixed;inset:0;z-index:70;background:#0009;display:grid;place-items:center}#estB>div{background:var(--card);padding:18px 22px;border-radius:12px}.estb{border:1px solid var(--ac);color:var(--ac);border-radius:8px;padding:7px 12px;font-weight:600;margin:8px 8px 0 0;display:inline-flex;gap:6px;align-items:center}#est .estb img{width:18px;height:18px;border-radius:0}';
+  st.textContent = '#est{grid-column:1/-1;border-top:3px solid var(--line)}#est[hidden]{display:none}#est .hdr{display:flex;gap:10px;align-items:flex-start}#estJudul{flex:1;display:flex;flex-direction:column;gap:4px;text-align:left}#estDel{border:1px solid;border-radius:8px;padding:6px 12px}#est .kol{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;margin-top:12px}@media(max-width:800px){#est .kol{grid-template-columns:1fr}}.btn.est-go{color:#2e9e5b;border-color:#2e9e5b}#est .ic{width:18px;height:18px;background:currentColor;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.thumb{border:1px solid var(--line);border-radius:10px;padding:4px;min-width:90px;min-height:90px;display:grid;place-items:center}.thumb img{width:120px;height:120px;object-fit:cover;border-radius:7px}#memoInl{grid-column:1/-1}.mo.inl{position:static;background:none;padding:0;display:block}.mo.inl .mb{max-width:none;max-height:none;width:100%;margin:0}#est .dr{color:#2e9e5b;font-weight:700}#est .cx{color:#d93025;border-color:#d93025;font-weight:700}#est input:not([type=checkbox]),#est select{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 8px;max-width:100%}#est .rw{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}#est img{width:44px;height:44px;object-fit:cover;border-radius:8px}#est .nm{flex:1;min-width:160px}#est h4{margin-top:12px}#est .noimg{width:44px;height:44px;display:grid;place-items:center;background:var(--panel)}.hit{width:100%;text-align:left}.hit:hover{background:var(--panel)}#estR{max-height:340px;overflow:auto}.tg{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.tg.on{background:var(--ac);color:#fff}#estZ{position:fixed;z-index:80;width:264px;height:264px;object-fit:contain;background:#fff;border-radius:12px;box-shadow:0 8px 30px #0006;pointer-events:none}#estB{position:fixed;inset:0;z-index:70;background:#0009;display:grid;place-items:center}#estB>div{background:var(--card);padding:18px 22px;border-radius:12px}.estb{border:1px solid var(--ac);color:var(--ac);border-radius:8px;padding:7px 12px;font-weight:600;margin:8px 8px 0 0;display:inline-flex;gap:6px;align-items:center}#est .estb img{width:18px;height:18px;border-radius:0}';
   document.head.appendChild(st);
 
   var kunci = function (t) { return 'est_draft_' + t; };
   var draft = function (t) { try { return JSON.parse(localStorage.getItem(kunci(t))); } catch (e) { return null; } };
   function label(t) {
     var dr = !!draft(t), batal = D && D.riwayat[0] && D.riwayat[0].status === 'Cancel';
-    tombol.innerHTML = '<span><i class="fas fa-coins"></i> Estimasi' + (dr ? '<br><small><i style="font-family:inherit;font-style:italic">Drafted</i></small>' : '') + '</span>';
-    var tag = $('estTag'); if (tag) tag.innerHTML = dr ? '<span class="dr">Draft</span>' : batal ? '<span class="cx">Cancel</span>' : '';
+    tombol.innerHTML = '<i class="fas fa-coins"></i> Estimasi' + (dr ? ' <small><em>Drafted</em></small>' : '');
+    var tag = $('estTag'); if (tag) tag.innerHTML = dr ? '<span class="dr">Draft</span>' : batal ? '<span class="cx">Cancel</span>' : D && D.riwayat.length ? '<span class="soft">Tersimpan</span>' : '';
   }
   function simpanDraft() {
     try { localStorage.setItem(kunci(F.token), JSON.stringify(F)); } catch (e) {}
@@ -30,22 +30,64 @@
   var box = null, tm = 0;
   window.muatEstimasi = function (token, d) {
     var v = {}; d.fields.forEach(function (f) { v[f.k] = f.v; });
-    var a = $('det').querySelector('.card.hd .acts'); if (!a) return;
-    tombol = document.createElement('button'); tombol.type = 'button'; tombol.className = 'btn';
+    var det = $('det'), a = det.querySelector('.card.hd .acts'); if (!a) return;
+    D = null; F = null; window.MEMO_SEC = null;
+    tombol = document.createElement('button'); tombol.type = 'button'; tombol.className = 'btn est-go';
     a.insertBefore(tombol, a.querySelector('[data-memo]'));
-    var sec = document.createElement('div'); sec.id = 'est'; sec.className = 'card';
-    sec.innerHTML = '<button type="button" id="estJudul"><b>Estimasi biaya</b> <span id="estTag"></span><i class="fas fa-chevron-down"></i></button><div class="bx" hidden></div>';
-    var bukti = Array.prototype.filter.call($('det').querySelectorAll('a.btn'), function (x) { return /^Bukti /.test(x.textContent); })[0];
-    var kartu = bukti && bukti.closest('.card');
-    if (kartu) kartu.after(sec); else $('det').appendChild(sec);
-    box = sec.querySelector('.bx'); F = null;
-    var buka_ = function (paksa) {
-      box.hidden = paksa ? false : !box.hidden;
-      if (!box.hidden && !box.dataset.isi) buka(token, v);
+    var sec = document.createElement('div'); sec.id = 'est'; sec.className = 'card'; sec.hidden = true;
+    sec.innerHTML = '<div class="hdr"><button type="button" id="estJudul"><span><b>Estimasi biaya</b> <span id="estTag"></span></span><span id="estSum"></span></button>' +
+      '<button type="button" id="estDel" class="cx"><i class="fas fa-trash"></i> Hapus</button></div><div class="bx" hidden></div>';
+    det.appendChild(sec); box = sec.querySelector('.bx');
+    var ring = $('mRing');
+    if (ring) { det.appendChild(ring); ring.style.gridColumn = '1/-1'; }
+    bukti(det);
+    sec.querySelector('#estJudul').onclick = function () { box.hidden = !box.hidden; };
+    sec.querySelector('#estDel').onclick = function () {
+      if (!D || !confirm('Hapus estimasi biaya ini beserta semua revisinya?')) return;
+      var beres = function () {
+        sibuk(); try { localStorage.removeItem(kunci(token)); } catch (e) {}
+        sec.hidden = true; delete box.dataset.isi; D = null; label(token);
+      };
+      if (!D.riwayat.length) return beres();
+      sibuk('Menghapus…');
+      api('estimasiHapus', [token]).then(beres).catch(function (e) { sibuk(); toast(e.message); });
     };
-    sec.querySelector('#estJudul').onclick = function () { buka_(); };
-    tombol.onclick = function () { buka_(true); sec.scrollIntoView({ behavior: 'smooth' }); };
+    tombol.onclick = function () {
+      sec.hidden = false; box.hidden = false;
+      if (!box.dataset.isi) buka(token, v);
+      sec.scrollIntoView({ behavior: 'smooth' });
+    };
     label(token); muatPart();
+  };
+
+  function bukti(det) {
+    var l = Array.prototype.filter.call(det.querySelectorAll('a.btn'), function (x) { return /^Bukti /.test(x.textContent); });
+    var produk = Array.prototype.filter.call(det.children, function (c) { return c.classList.contains('card') && /^\s*Produk/.test(c.textContent); })[0];
+    if (!l.length || !produk) return;
+    var k = document.createElement('div'); k.className = 'card'; k.innerHTML = '<b>Bukti</b><div class="thumbs"></div>';
+    l.forEach(function (x) {
+      var id = (x.href.match(/[-\w]{25,}/) || [])[0];
+      x.className = 'thumb';
+      if (id && /google\.com/.test(x.href)) {
+        var t = x.textContent, im = new Image();
+        im.alt = t; im.src = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w300';
+        im.onerror = function () { x.textContent = t; };
+        x.textContent = ''; x.appendChild(im);
+      }
+      k.lastChild.appendChild(x);
+    });
+    produk.after(k);
+  }
+
+  // memo tampil di bawah estimasi, bukan jendela melayang
+  window.memoInline = function () {
+    var det = $('det'), w = $('memoInl'), ring = $('mRing');
+    if (!w) { w = document.createElement('div'); w.id = 'memoInl'; det.appendChild(w); }
+    w.innerHTML = '';
+    if (ring) { ring.hidden = false; ring.open = true; if (!ring.innerHTML.trim()) ring.innerHTML = '<summary><b><i class="fas fa-file-lines"></i> Memo</b></summary><div class="soft">Belum ada memo dari token ini.</div>'; }
+    window.MEMO_SEC = w;
+    memoDari();
+    setTimeout(function () { w.scrollIntoView({ behavior: 'smooth' }); }, 600);
   };
 
   function sibuk(teks) {
@@ -100,6 +142,7 @@
     });
     sub = Math.round(sub);
     var pj = Math.round(sub * ppn / 100);
+    $('estSum').innerHTML = '<b class="' + (F.garansi ? 'dr">Garansi' : 'cx">Non garansi') + '</b> · ' + rp(sub + pj) + ' · ' + esc(F.hari ? F.hari + (/^\d+$/.test(F.hari) ? ' hari kerja' : '') : 'hari belum diisi');
     $('estT').innerHTML = 'Subtotal (sebelum PPN) ' + rp(sub) + '<br>PPN ' + ppn + '% ' + rp(pj) + '<br><b>Grand total ' + rp(sub + pj) + '</b>';
   }
 
@@ -156,21 +199,21 @@
       }).join('');
     };
     var jasaKini = (F.items.filter(function (x) { return x.tipe === 'jasa'; })[0] || {}).nama;
-    var tbl = function (id, ico, teks) { return '<button type="button" class="estb" id="' + id + '"><img src="assets/ico/' + ico + '.webp" alt="">' + teks + '</button>'; };
-    box.innerHTML = '<label><input type="checkbox" id="estG"' + (F.garansi ? ' checked' : '') + '> Garansi (semua biaya Rp0)</label>' +
+    var tbl = function (id, ico, teks) { var m = 'url(assets/ico/' + ico + '.webp)'; return '<button type="button" class="estb" id="' + id + '"><span class="ic" style="-webkit-mask-image:' + m + ';mask-image:' + m + '"></span>' + teks + '</button>'; };
+    box.innerHTML = '<div class="kol"><div><label><input type="checkbox" id="estG"' + (F.garansi ? ' checked' : '') + '> Garansi (semua biaya Rp0)</label>' +
       '<h4>Jasa</h4>' + daftar('jasa') +
       '<select id="estJ"><option value="">Ganti jasa dari daftar harga…</option>' + D.jasa.map(function (j, i) { return '<option value="' + i + '"' + (jasaKini === 'Jasa servis ' + j.produk ? ' selected' : '') + '>' + esc((j.jenis || '') + ' ' + j.produk) + ' · ' + rp(j.harga) + '</option>'; }).join('') + '</select>' +
       '<h4>Sparepart</h4>' + daftar('part') +
       '<input id="estP" type="search" autocomplete="off" placeholder="Ketik min. 2 huruf: part, kode, produk" style="width:100%;margin-top:8px"><div id="estR"></div>' +
-      '<p id="estT" style="margin:10px 0"></p><label>Estimasi hari kerja <input id="estH" value="' + esc(F.hari || '') + '"></label>' +
+      '</div><div><p id="estT" style="margin:10px 0"></p><label>Estimasi hari kerja <input id="estH" value="' + esc(F.hari || '') + '"></label>' +
       '<div>' + tbl('estS', 'save', 'Simpan') + tbl('estC', 'wa', 'Salin') + tbl('estW', 'wa', 'Kirim') + tbl('estF', 'pdf', 'SPH') +
       (draft(F.token) ? '<button type="button" class="estb" id="estD">Buang draft</button>' : '') +
       (last && last.status !== 'Cancel' ? '<button type="button" class="estb cx" id="estL">Cancel estimasi</button>' : '') + '</div>' +
       urut.map(function (h, i) {
         var c = i ? beda(urut[i - 1].data, h.data) : [];
         return '<div class="rw soft">Rev ' + h.rev + ' · ' + esc(h.waktu) + ' · ' + rp(h.grand) + ' · ' + esc(h.oleh) + (h.status === 'Cancel' ? ' <span class="cx">Cancel</span>' : '') + (c.length ? '<div style="width:100%">• ' + c.map(esc).join('<br>• ') + '</div>' : '') + '</div>';
-      }).join('');
-    total();
+      }).join('') + '</div></div>';
+    total(); label(F.token);
 
     box.oninput = function (e) {
       var t = e.target;
@@ -184,7 +227,7 @@
         if (t.dataset.k === 'harga') t.value = n ? ribu(n) : '';
         F.items[t.dataset.i][t.dataset.k] = n; total(); simpanDraft();
       }
-      if (t.id === 'estH') { F.hari = t.value; simpanDraft(); }
+      if (t.id === 'estH') { F.hari = t.value; total(); simpanDraft(); }
     };
     box.onchange = function (e) {
       var t = e.target;
