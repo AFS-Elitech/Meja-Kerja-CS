@@ -49,7 +49,7 @@ var FotoKomplain = (function () {
   function pasang(f) {
     var foto = [];
     var box = document.createElement('div'); box.className = 'f w';
-    box.innerHTML = 'Foto / video bukti (maksimal ' + MAKS + ' file, video 20 MB)<input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple><div style="display:flex;gap:10px;flex-wrap:wrap"></div>';
+    box.innerHTML = 'Foto / video bukti (maksimal ' + MAKS + ' file, video 20 MB)<div data-zona style="border:2px dashed var(--soft);border-radius:12px;padding:18px;text-align:center;display:grid;gap:10px;justify-items:center"><span>Seret foto/video ke sini, atau pilih file</span><input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple></div><div style="display:flex;gap:10px;flex-wrap:wrap"></div>';
     f.querySelector('.g').appendChild(box);
     var input = box.querySelector('input'), daftar = box.lastChild;
 
@@ -59,13 +59,27 @@ var FotoKomplain = (function () {
           '<button type="button" class="btn dng" data-buang="' + i + '">Hapus</button></div>';
       }).join('');
     }
-    input.addEventListener('change', function () {
-      var pilih = [].slice.call(input.files); input.value = '';
+    function tambah(pilih) {
       if (foto.length + pilih.length > MAKS) toast('Maksimal ' + MAKS + ' file');
       pilih.slice(0, MAKS - foto.length).forEach(function (file) {
         baca(file).then(function (data) { if (foto.length < MAKS) { foto.push({ nama: file.name, data: data }); gambar(); } })
           .catch(function (e) { toast(e.message); });
       });
+    }
+    input.addEventListener('change', function () { var pilih = [].slice.call(input.files); input.value = ''; tambah(pilih); });
+
+    /* seret dan lepas: berlaku di seluruh jendela form, supaya browser tidak membuka file yang meleset */
+    var zona = box.querySelector('[data-zona]'), jendela = f.parentNode;
+    var adaFile = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types, 'Files') > -1; };
+    var sorot = function (on) { zona.style.borderColor = on ? 'var(--ac)' : 'var(--soft)'; zona.style.background = on ? 'var(--acs)' : ''; };
+    jendela.addEventListener('dragover', function (e) { if (!adaFile(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; sorot(true); });
+    jendela.addEventListener('dragleave', function (e) { if (!jendela.contains(e.relatedTarget)) sorot(false); });
+    jendela.addEventListener('drop', function (e) {
+      if (!adaFile(e)) return;
+      e.preventDefault(); sorot(false);
+      tambah([].filter.call(e.dataTransfer.files, function (x) {
+        var ok = /^(image|video)\//.test(x.type); if (!ok) toast('Hanya foto atau video: ' + x.name); return ok;
+      }));
     });
     daftar.addEventListener('click', function (e) { var b = e.target.closest('[data-buang]'); if (b) { foto.splice(+b.dataset.buang, 1); gambar(); } });
 
