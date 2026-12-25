@@ -653,8 +653,11 @@ function KFS(o){var b=function(a){return[''].concat(a)};
 function editKomplain(){var tk=S.id;toast('Memuat data…');
  Promise.all([kpOp(),api('kpAmbil',[tk])]).then(function(r){var d=r[1];
   form('Edit komplain '+tk,KFS(r[0]),d.v,function(x){return api('kpUbah',[tk,x,d.versi])},function(){bukaDetail('komplain',tk);if(S.k=='komplain')S.lp=muat()})}).catch(function(e){toast(e.message)})}
-function fKomplain(){form('Buat komplain',[['timestamp','Tanggal dan jam kejadian','datetime-local',1,nowLocal()],['nama','Nama','text',1],['instansi','Instansi','text'],['noHp','No. HP','tel'],['alamat','Alamat','ta'],['namaBarang','Produk','text'],['noSeri','No. seri','text'],['noAkn','No. AKN / pesanan','text'],['statusGaransi','Status garansi',['Masih','Tidak','Tidak Tahu']],['pernahDiperbaiki','Pernah diperbaiki',['Tidak','Ya']],['detailKeluhan','Detail keluhan','ta',1]],{},
- function(o){return api('komplainSimpan',[o])},function(){if(S.k=='komplain'&&S.v=='d')S.lp=muat()})}
+function fKomplain(){var foto,f=form('Buat komplain',[['timestamp','Tanggal dan jam kejadian','datetime-local',1,nowLocal()],['nama','Nama','text',1],['instansi','Instansi','text'],['noHp','No. HP','tel'],['alamat','Alamat','ta'],['namaBarang','Produk','text'],['noSeri','No. seri','text'],['noAkn','No. AKN / pesanan','text'],['statusGaransi','Status garansi',['Masih','Tidak','Tidak Tahu']],['pernahDiperbaiki','Pernah diperbaiki',['Tidak','Ya']],['detailKeluhan','Detail keluhan','ta',1]],{},
+ function(o){return api('komplainSimpan',[o]).then(function(r){if(!r||r.success===false)return r;
+  return foto.lampirkan(r.token).then(function(){return r},function(e){r.peringatan='Komplain tersimpan, tetapi file bukti gagal dilampirkan: '+e.message;return r})})},
+ function(r){if(S.k=='komplain'&&S.v=='d')S.lp=muat();if(r&&r.peringatan)setTimeout(function(){toast(r.peringatan)},3000)});
+ foto=FotoKomplain.pasang(f)}
 
 /* ---------- memo: buat dan edit ---------- */
 var MT=['Pinjam','Penggantian','Kirim Kekurangan','Pameran','Lain-lain'],MK=['SPA','NBL','NBC','NBT','TANPA SJ'];
@@ -941,6 +944,8 @@ if(sessionStorage.getItem('mkcs_token'))masuk(false);
 <script src="js/dessert.js"></script>
 <script src="js/desserts.js"></script>
 <script src="js/sparepart.js"></script>
+<script src="js/foto-komplain.js"></script>
+<script src="js/bukti-lihat.js"></script>
 <script src="js/estimasi.js"></script>
 <script src="js/log.js"></script>
 <script src="js/memo-barang.js"></script>
