@@ -47,14 +47,17 @@
       if (!D || !confirm('Hapus estimasi biaya ini beserta semua revisinya?')) return;
       var beres = function () {
         sibuk(); try { localStorage.removeItem(kunci(token)); } catch (e) {}
-        sec.hidden = true; delete box.dataset.isi; D = null; minta = null; label(token);
+        sec.hidden = true; tombol.classList.remove('on'); delete box.dataset.isi; D = null; minta = null; label(token);
       };
       if (!D.riwayat.length) return beres();
       sibuk('Menghapus…');
       api('estimasiHapus', [token]).then(beres).catch(function (e) { sibuk(); toast(e.message); });
     };
     tombol.onclick = function () {
-      sec.hidden = false; box.hidden = false;
+      // saklar: klik untuk menampilkan, klik lagi untuk menyembunyikan
+      var on = sec.hidden; sec.hidden = !on; this.classList.toggle('on', on); this.setAttribute('aria-pressed', on);
+      if (!on) return;
+      box.hidden = false;
       if (!box.dataset.isi) buka(token, v);
       sec.scrollIntoView({ behavior: 'smooth' });
     };
@@ -134,7 +137,7 @@
       if (!F.items.some(function (x) { return x.tipe === 'jasa'; })) F.items.unshift({ tipe: 'jasa', nama: 'Jasa servis', harga: 0, qty: 1, disc: 0 });
       F.token = token; HP = v.hp || ''; ubah = !!dr || !last;
       label(token); gambar();
-    }).catch(function (e) { minta = null; delete box.dataset.isi; box.innerHTML = ''; box.hidden = true; toast(e.message); });
+    }).catch(function (e) { minta = null; delete box.dataset.isi; box.innerHTML = ''; $('est').hidden = true; tombol.classList.remove('on'); toast(e.message); });
   }
 
   // perubahan antar revisi
