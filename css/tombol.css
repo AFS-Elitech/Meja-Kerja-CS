@@ -1,0 +1,31 @@
+/* ==== SATU ATURAN TOMBOL (mode terang & gelap) ====
+   idle      : netral                      .btn
+   dipilih   : isi penuh warna aksen       .btn.p, .on
+   opsi      : garis tipis, teks redup     .tg, .kbm button (belum dipilih)
+   jika ada  : idle + titik merah          .btn.ada
+   hapus     : isi penuh merah             .btn.dng
+   Ukuran: aksi 36px, opsi/filter 30px. Warna mengikuti tema; merah sama di keduanya. */
+:root{--tb:36px;--tbk:30px;--merah:#d32f2f}
+/* tombol isi penuh selalu berteks putih (sama dengan Hapus); mode gelap: biru, bukan cyan */
+[data-theme=dark]{--isi:#2563eb}
+/* garis tepi dibuat lebih tegas dari --line agar terlihat di kedua mode */
+body .btn,body button.tg,body .kbm button{--tepi:color-mix(in srgb,var(--soft) 60%,var(--card))}
+
+body .btn{min-height:var(--tb);padding:0 14px;border-radius:10px;border:1px solid var(--tepi);background:var(--card);color:var(--text);font-size:.82rem;font-weight:600;line-height:1.2;gap:7px}
+body .btn:hover:not(:disabled){background:var(--panel)}
+body .sp-t .btn{min-height:var(--tbk)}
+
+body .btn.p{background:var(--isi,var(--ac));border-color:var(--isi,var(--ac));color:#fff}
+body .btn.p:hover:not(:disabled){background:var(--isi,var(--ac));filter:brightness(1.1)}
+
+/* sudah ada: gaya idle + titik merah seperti notifikasi */
+body .btn.ada{position:relative}
+body .btn.ada::after{content:"";position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--merah);border:2px solid var(--card);box-sizing:content-box}
+
+body .btn.dng,body .btn.dg,body .btn.mbx{background:var(--merah);border-color:var(--merah);color:#fff}
+body .btn.dng:hover:not(:disabled),body .btn.dg:hover:not(:disabled),body .btn.mbx:hover:not(:disabled){background:var(--merah);filter:brightness(1.12)}
+
+body button.tg,body .kbm button{min-height:var(--tbk);padding:0 13px;border-radius:15px;border:1px solid var(--tepi);background:transparent;color:var(--soft);font-size:.78rem;font-weight:600}
+body button.tg.on,body .kbm button.on,body .kbs button.on,body .seg button.on{background:var(--isi,var(--ac));border-color:var(--isi,var(--ac));color:#fff}
+body #fab .b{background:var(--isi,var(--ac));color:#fff}
+body .kbs button{min-height:var(--tbk);font-size:.78rem}
