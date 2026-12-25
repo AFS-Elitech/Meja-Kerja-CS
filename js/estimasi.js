@@ -6,7 +6,7 @@
   var rp = function (n) { return 'Rp' + Math.round(n || 0).toLocaleString('id-ID'); };
   var nk = function (s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
   var st = document.createElement('style');
-  st.textContent = '#est{container-type:inline-size;grid-column:1/-1;border-top:3px solid var(--line)}#est[hidden]{display:none}#est .hdr{display:flex;gap:10px;align-items:flex-start}#estJudul{flex:1;display:flex;flex-direction:column;gap:4px;text-align:left}#estJudul{border-radius:8px}#est .kol{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;margin-top:12px}@container (max-width:620px){#est .kol{grid-template-columns:1fr}}.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.thumb{border:1px solid var(--line);border-radius:10px;padding:4px;min-width:90px;min-height:90px;display:grid;place-items:center}.thumb img{width:120px;height:120px;object-fit:cover;border-radius:7px}#est .dr{color:var(--ok);font-weight:700}#est .cx{color:var(--bad);font-weight:700}#est .aksi{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#est input:not([type=checkbox]),#est select{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 8px;max-width:100%}#est .rw{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}#est img{width:44px;height:44px;object-fit:cover;border-radius:8px}#est .nm{flex:1;min-width:160px}#est h4{margin-top:12px}#est .noimg{width:44px;height:44px;display:grid;place-items:center;background:var(--panel)}.hit{width:100%;text-align:left}.hit:hover{background:var(--panel)}#estR{max-height:340px;overflow:auto}.tg{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.tg.on{background:var(--ac);color:#fff}#estZ{position:fixed;z-index:80;width:360px;height:360px;object-fit:contain;background:#fff;border-radius:12px;box-shadow:0 8px 30px #0006;pointer-events:none}#estB{position:fixed;inset:0;z-index:70;background:#0009;display:grid;place-items:center}#estB>div{background:var(--card);padding:18px 22px;border-radius:12px}';
+  st.textContent = '#est{container-type:inline-size;grid-column:1/-1;border-top:3px solid var(--line)}#est[hidden]{display:none}#est .hdr{display:flex;gap:10px;align-items:flex-start}#estJudul{flex:1;display:flex;flex-direction:column;gap:4px;text-align:left}#estJudul{border-radius:8px}#est .kol{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;margin-top:12px}@container (max-width:620px){#est .kol{grid-template-columns:1fr}}#est .dr{color:var(--ok);font-weight:700}#est .cx{color:var(--bad);font-weight:700}#est .aksi{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#est input:not([type=checkbox]),#est select{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 8px;max-width:100%}#est .rw{display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line);padding:8px 0}#est img{width:44px;height:44px;object-fit:cover;border-radius:8px}#est .nm{flex:1;min-width:160px}#est h4{margin-top:12px}#est .noimg{width:44px;height:44px;display:grid;place-items:center;background:var(--panel)}.hit{width:100%;text-align:left}.hit:hover{background:var(--panel)}#estR{max-height:340px;overflow:auto}.tg{border:1px solid var(--line);border-radius:8px;padding:6px 10px}.tg.on{background:var(--ac);color:#fff}#estZ{position:fixed;z-index:80;width:360px;height:360px;object-fit:contain;background:#fff;border-radius:12px;box-shadow:0 8px 30px #0006;pointer-events:none}#estB{position:fixed;inset:0;z-index:70;background:#0009;display:grid;place-items:center}#estB>div{background:var(--card);padding:18px 22px;border-radius:12px}';
   document.head.appendChild(st);
 
   var kunci = function (t) { return 'est_draft_' + t; };
@@ -41,7 +41,7 @@
     det.appendChild(sec); box = sec.querySelector('.bx');
     var ring = $('mRing');
     if (ring) { det.appendChild(ring); ring.style.gridColumn = '1/-1'; }
-    bukti(det, token);
+    tampilBukti(det, token);
     sec.querySelector('#estJudul').onclick = function (e) { box.hidden = !box.hidden; if (e.detail) this.blur(); };
     sec.querySelector('#estDel').onclick = function () {
       if (!D || !confirm('Hapus estimasi biaya ini beserta semua revisinya?')) return;
@@ -78,31 +78,6 @@
   }
   $('det').addEventListener('mouseover', zoom);
   $('det').addEventListener('mouseout', zoom);
-
-  function bukti(det, token) {
-    var l = Array.prototype.filter.call(det.querySelectorAll('a.btn'), function (x) { return /^Bukti /.test(x.textContent); });
-    var produk = Array.prototype.filter.call(det.children, function (c) { return c.classList.contains('card') && /^\s*Produk/.test(c.textContent); })[0];
-    if (!l.length || !produk) return;
-    var k = document.createElement('div'); k.className = 'card'; k.innerHTML = '<b>Bukti</b><div class="thumbs"></div>';
-    var server = null;
-    l.forEach(function (x, i) {
-      var id = (x.href.match(/[-\w]{25,}/) || [])[0], teks = x.textContent, drive = /google\.com|googleusercontent\.com/.test(x.href);
-      var sumber = id && drive ? ['https://drive.google.com/thumbnail?id=' + id + '&sz=w600', 'https://lh3.googleusercontent.com/d/' + id + '=w600'] : [x.href];
-      var im = new Image(), dariServer = false;
-      x.className = 'thumb'; im.className = 'zm'; im.alt = teks;
-      im.onerror = function () {
-        if (sumber.length) { im.src = sumber.shift(); return; }
-        x.textContent = teks;
-        if (dariServer || !drive) return;
-        dariServer = true;
-        server = server || api('buktiThumb', [token]);
-        server.then(function (r) { if (r && r[i]) { x.textContent = ''; x.appendChild(im); im.src = r[i]; } }).catch(function () {});
-      };
-      x.textContent = ''; x.appendChild(im); im.src = sumber.shift();
-      k.lastChild.appendChild(x);
-    });
-    produk.after(k);
-  }
 
   // memo tampil di bawah estimasi, bukan jendela melayang
   window.memoInline = function () {
