@@ -1,6 +1,6 @@
 /* ==== SATU ATURAN TOMBOL (mode terang & gelap) ====
    idle      : netral                      .btn
-   dipilih   : isi penuh warna aksen       .btn.p, .on
+   dipilih   : isi penuh warna aksen       .btn.p, .btn.on, .on
    opsi      : garis tipis, teks redup     .tg, .kbm button (belum dipilih)
    jika ada  : idle + titik merah          .btn.ada
    hapus     : isi penuh merah             .btn.dng
@@ -15,8 +15,8 @@ body .btn{min-height:var(--tb);padding:0 14px;border-radius:10px;border:1px soli
 body .btn:hover:not(:disabled){background:var(--panel)}
 body .sp-t .btn{min-height:var(--tbk)}
 
-body .btn.p{background:var(--isi,var(--ac));border-color:var(--isi,var(--ac));color:#fff}
-body .btn.p:hover:not(:disabled){background:var(--isi,var(--ac));filter:brightness(1.1)}
+body .btn.p,body .btn.on{background:var(--isi,var(--ac));border-color:var(--isi,var(--ac));color:#fff}
+body .btn.p:hover:not(:disabled),body .btn.on:hover:not(:disabled){background:var(--isi,var(--ac));filter:brightness(1.1)}
 
 /* sudah ada: gaya idle + titik merah seperti notifikasi */
 body .btn.ada{position:relative}
