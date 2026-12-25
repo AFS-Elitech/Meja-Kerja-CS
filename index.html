@@ -250,7 +250,6 @@ details.bw[open]>summary{margin-bottom:8px}
 .tkd b{display:block;font-size:.85rem}.tkd small{display:block;font-size:.75rem;color:var(--soft);font-weight:400}
 .btn.dg{background:#c62828;border-color:#c62828;color:#fff}.btn.dg:hover{background:#a81f1f}.btn.dg:disabled{opacity:.45;cursor:not-allowed}
 .hpl{margin:0 0 4px 18px;line-height:1.7}
-.btn.ada{color:#2e9e5b;border-color:#2e9e5b;background:color-mix(in srgb,#2e9e5b 14%,var(--card))}
 #memoInl{grid-column:1/-1}
 .mo.inl{position:static;background:none;padding:0;display:block}
 .mo.inl .mb{width:100%!important;max-width:none;max-height:none;margin:0;border:1px solid var(--line);border-radius:14px}
@@ -263,6 +262,7 @@ details.bw[open]>summary{margin-bottom:8px}
 <link rel="stylesheet" href="css/sparepart.css">
 <link rel="stylesheet" href="css/log.css">
 <link rel="stylesheet" href="css/kembali.css">
+<link rel="stylesheet" href="css/tombol.css">
 </head>
 <body>
 <div id="login" class="splash">
@@ -391,7 +391,7 @@ function api(fn,a){return fetch(API_URL,{method:'POST',headers:{'Content-Type':'
 function kv(a){return a.filter(function(x){return x[1]}).map(function(x){return '<div class="kv'+(x[2]?' '+x[2]:'')+'"><span>'+esc(x[0])+'</span><b>'+linkTok(esc(x[1]))+'</b></div>'}).join('')}
 function sec(t,a){var h=kv(a);return h?'<div class="card"><h3>'+esc(t)+'</h3><div class="g">'+h+'</div></div>':''}
 function tb(tok){return tok?'<button class="btn" data-logtok="'+esc(tok)+'"><i class="fas fa-clock-rotate-left"></i> Log</button>':''}
-function head(t,s,tok,x){return '<div class="card hd"><div class="ht">'+esc(t)+'</div><div class="soft">'+linkTok(esc(s))+'</div><div class="acts"><button class="btn p" data-edit><i class="fas fa-pen"></i> Edit</button>'+tb(tok)+(x||'')+'</div></div>'}
+function head(t,s,tok,x){return '<div class="card hd"><div class="ht">'+esc(t)+'</div><div class="soft">'+linkTok(esc(s))+'</div><div class="acts"><button class="btn" data-edit><i class="fas fa-pen"></i> Edit</button>'+tb(tok)+(x||'')+'</div></div>'}
 function headRO(t,s,tok){return '<div class="card hd"><div class="ht">'+esc(t)+'</div><div class="soft">'+linkTok(esc(s))+'</div>'+(tok?'<div class="acts">'+tb(tok)+'</div>':'')+'</div>'}
 /* ---------- progress perbaikan ---------- */
 var PGO=false,BLN={jan:0,feb:1,mar:2,apr:3,mei:4,may:4,jun:5,jul:6,agu:7,agt:7,aug:7,sep:8,okt:9,oct:9,nov:10,des:11,dec:11},BLM=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -736,7 +736,7 @@ function muatPeringatan(d){var tk=memoToken(d).slice(0,3),no=d.nomor;if(!tk.leng
 /* ringkasan memo yang sudah dibuat dari token ini (di detail komplain dan perbaikan) */
 function mrAksi(no,d){
  var b=function(a,ic,t,c){return '<button type="button" class="btn'+(c||'')+'" data-mr="'+a+'" data-no="'+esc(no)+'"><i class="fas fa-'+ic+'"></i> '+t+'</button>'};
- return '<div class="acts">'+b('edit','pen','Edit',' p')+(d.urlPdf?'<a class="btn" target="_blank" rel="noopener" href="'+esc(url(d.urlPdf))+'"><i class="fas fa-file-pdf"></i> Lihat PDF</a>':b('pdf','file-pdf','Buat PDF'))+b('email','envelope','Kirim email')+b('hapus','trash','Hapus',' dng')+'</div>'+
+ return '<div class="acts">'+b('edit','pen','Edit')+(d.urlPdf?'<a class="btn" target="_blank" rel="noopener" href="'+esc(url(d.urlPdf))+'"><i class="fas fa-file-pdf"></i> Lihat PDF</a>':b('pdf','file-pdf','Buat PDF'))+b('email','envelope','Kirim email')+b('hapus','trash','Hapus',' dng')+'</div>'+
   '<div class="mrem" hidden style="margin-top:10px">'+MAIL.map(function(m){return '<label class="chk"><input type="checkbox" value="'+m+'"> '+m+'</label>'}).join('')+
   '<label class="f" style="margin-top:8px">Email lain (pisahkan koma)<input data-ml></label><label class="f" style="margin-top:8px">Pesan tambahan (opsional)<input data-mp maxlength="300"></label>'+
   '<div class="acts"><button type="button" class="btn p" data-mr="kirim" data-no="'+esc(no)+'"><i class="fas fa-paper-plane"></i> Kirim email dengan PDF</button><span class="soft" data-ms></span></div></div>'}
