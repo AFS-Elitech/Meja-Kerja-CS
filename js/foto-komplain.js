@@ -1,4 +1,4 @@
-/* Upload foto/video bukti di form Buat komplain.
+/* Upload foto/video bukti di form Buat komplain dan Edit komplain.
    Memakai global dari index.html: esc, api, toast. */
 var FotoKomplain = (function () {
   var MAKS = 5, SISI = 1600, MAKS_VIDEO = 20 * 1024 * 1024;
@@ -31,18 +31,24 @@ var FotoKomplain = (function () {
   }
 
   /* kolom bukti berisi teks; pemisah yang dikenali server dicek lewat komplainDetail */
-  function catat(token, links, pemisah) {
-    var p = pemisah.shift();
+  function catat(token, lama, links, pemisah) {
+    var p = pemisah.shift(), total = lama.jumlah + links.length;
     return api('kpAmbil', [token]).then(function (d) {
-      var v = d.v; v.bukti = links.join(p);
+      var v = d.v; v.bukti = (lama.teks ? [lama.teks] : []).concat(links).join(p);
       return api('kpUbah', [token, v, d.versi]);
     }).then(function () {
-      if (links.length < 2) return;
+      if (total < 2) return;
       return api('komplainDetail', [token]).then(function (d) {
-        if (d.info.bukti.length === links.length) return;
+        if (d.info.bukti.length === total) return;
         if (!pemisah.length) throw new Error('Link tersimpan, tetapi tidak terbaca terpisah. Cek kolom Bukti.');
-        return catat(token, links, pemisah);
+        return catat(token, lama, links, pemisah);
       });
+    });
+  }
+  /* bukti yang sudah ada dipertahankan, file baru ditambahkan di belakangnya */
+  function yangLama(token) {
+    return Promise.all([api('kpAmbil', [token]), api('komplainDetail', [token])]).then(function (r) {
+      return { teks: String(r[0].v.bukti || '').trim(), jumlah: r[1].info.bukti.length };
     });
   }
 
@@ -93,7 +99,8 @@ var FotoKomplain = (function () {
             toast('Mengunggah file ' + (i + 1) + ' dari ' + foto.length + '…');
             return api('buktiUnggah', [token, x.data.split(',')[1], x.data.slice(5, x.data.indexOf(';'))]).then(function (url) { links.push(url); });
           });
-        }, Promise.resolve()).then(function () { return catat(token, links, [', ', '\n', ';', ' ']); });
+        }, Promise.resolve()).then(function () { return yangLama(token); })
+          .then(function (lama) { return catat(token, lama, links, [', ', '\n', ';', ' ']); });
       }
     };
   }
