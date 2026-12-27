@@ -90,7 +90,17 @@ var FotoKomplain = (function () {
     daftar.addEventListener('click', function (e) { var b = e.target.closest('[data-buang]'); if (b) { foto.splice(+b.dataset.buang, 1); gambar(); } });
 
     return {
-      /* dipanggil sesudah komplain tersimpan */
+      /* komplain baru belum punya token: file dikirim bersama komplainSimpan */
+      berkas: function () {
+        var total = 0, a = foto.map(function (x) {
+          var mime = x.data.slice(5, x.data.indexOf(';')), b = x.data.split(',')[1];
+          total += b.length * 0.75;
+          return { fileName: mime === 'image/jpeg' ? x.nama.replace(/\.[^.]*$/, '') + '.jpg' : x.nama, mimeType: mime, base64: b };
+        });
+        if (total > 45 * 1024 * 1024) throw new Error('Total file lebih dari 45 MB. Kurangi jumlah file.');
+        return a;
+      },
+      /* untuk komplain yang sudah punya token (Edit komplain) */
       lampirkan: function (token) {
         if (!foto.length) return Promise.resolve();
         var links = [];
