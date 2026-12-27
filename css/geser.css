@@ -14,3 +14,31 @@
 body.menggeser{cursor:col-resize;user-select:none;-webkit-user-select:none}
 /* selama digeser, lebar langsung mengikuti kursor tanpa animasi */
 body.menggeser #app,body.menggeser #app *{transition-duration:0s!important}
+
+/* isi panel ikut menyesuaikan saat lebarnya berubah */
+.lt{flex-wrap:wrap}.lt input{flex:1 1 80px}.lt select{flex:0 1 112px}
+#det>*{min-width:0}
+#det .card td{overflow-wrap:break-word}
+.ps{container:tahap/inline-size}
+.st{min-width:0}.st b{max-width:100%;overflow-wrap:anywhere}
+@container tahap (max-width:560px){.st b{font-size:.66rem}.st small{font-size:.58rem}.st img{height:38px}}
+/* baris filter di atas daftar: turun ke baris baru kalau sempit, tidak terjepit */
+body .kbm{flex-wrap:wrap}
+body #pfb .pfc-w{flex:1 1 130px;min-width:0}
+body #pfb .pfc-w input{width:100%;min-width:0}
+/* tabel barang memo: kalau kartu sempit, tiap barang jadi blok ke bawah (tanpa geser samping) */
+#det .cbrg{container:barang/inline-size}
+@container barang (max-width:460px){
+ .cbrg table,.cbrg tbody,.cbrg tr,.cbrg td{display:block;width:100%}
+ .cbrg tr:first-child{display:none}
+ .cbrg tr{padding:8px 0;border-bottom:1px solid var(--line)}
+ .cbrg tr:last-child{border-bottom:0}
+ .cbrg td{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;border:0;padding:2px 0}
+ .cbrg td::before{color:var(--soft);font-weight:600}
+ .cbrg td:nth-child(1)::before{content:"Kode"}.cbrg td:nth-child(2)::before{content:"Nama"}.cbrg td:nth-child(3)::before{content:"No. seri"}.cbrg td:nth-child(4)::before{content:"Qty"}.cbrg td:nth-child(5)::before{content:"Ket."}
+}
+/* mode ikon: semua ikon menu tepat di tengah */
+@media(min-width:901px){#app.mini>.tabs .tab,#app.mini>.tabs .ovb,#app.mini>.tabs .tdb{display:flex;justify-content:center;align-items:center;gap:0;padding-left:0;padding-right:0}
+ #app.mini>.tabs :is(.tab,.ovb,.tdb) i{width:22px;margin:0;text-align:center}}
+/* grafik tren tidak membesar berlebihan saat area lebar */
+.ovm .ovtc{max-height:320px}
