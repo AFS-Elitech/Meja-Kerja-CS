@@ -1,0 +1,16 @@
+/* pegangan untuk menggeser lebar panel (layar lebar saja) */
+.geser{display:none}
+@media(min-width:901px){
+ #app,#mn{position:relative}
+ .geser{display:block;position:absolute;cursor:col-resize;touch-action:none;z-index:30;outline:none}
+ .geser::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:44px;margin:-22px 0 0 -2px;border-radius:4px;background:color-mix(in srgb,var(--soft) 45%,transparent)}
+ .geser:hover::after,.geser:focus-visible::after,.geser.aktif::after{background:var(--ac);height:100%;top:0;margin-top:0;width:3px;margin-left:-1.5px}
+ /* menu: di garis tepi menu; daftar: di celah antara daftar dan detail */
+ #app>.g-menu{grid-column:2;grid-row:1/3;top:0;bottom:0;left:-6px;width:12px}
+ #mn>.g-daftar{grid-column:2;grid-row:1;top:0;bottom:0;left:-16px;width:16px}
+ html.lb-menu #app:not(.mini){grid-template-columns:var(--lb-menu) minmax(0,1fr)}
+ html.lb-daftar #mn{grid-template-columns:clamp(280px,var(--lb-daftar),calc(100% - 390px)) minmax(0,1fr)}
+}
+body.menggeser{cursor:col-resize;user-select:none;-webkit-user-select:none}
+/* selama digeser, lebar langsung mengikuti kursor tanpa animasi */
+body.menggeser #app,body.menggeser #app *{transition-duration:0s!important}
