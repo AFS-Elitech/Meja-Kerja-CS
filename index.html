@@ -324,7 +324,7 @@ details.bw[open]>summary{margin-bottom:8px}
  </nav>
  <section id="dash" aria-live="polite"></section>
  <main class="main" id="mn" hidden>
-  <section class="pane"><div class="lt"><input id="lq" type="search" placeholder="Filter di daftar ini" aria-label="Filter daftar"><select id="lf" aria-label="Filter"></select><span id="cnt"></span></div><div id="list"></div></section>
+  <section class="pane"><div class="lt"><input id="lq" type="search" placeholder="Filter…" aria-label="Filter daftar"><select id="lf" aria-label="Filter"></select><span id="cnt"></span></div><div id="list"></div></section>
   <section class="pane dp" id="det"></section>
  </main>
  <section id="sp" hidden aria-label="Sparepart">
@@ -447,7 +447,7 @@ var K={
   row:function(x){return{id:x.nomor,a:x.nomor,b:x.untuk,m:x.tgl+' · '+x.tujuan+(x.diminta?' · '+x.diminta:''),k:x.barang}},
   det:function(d){var v=d.values;return head(d.nomor,(d.kategoriKode||v.kategori)+' · '+d.status,'',MD)+
    '<div class="card wd"><h3>Informasi memo</h3><div id="mWarn"></div><div class="g">'+kv([['Kepada',v.untuk],['Tanggal',v.tanggal],['Tujuan',v.tujuan],['Prioritas',v.prioritas],['Diminta oleh',[v.diminta,v.jabatan&&'('+v.jabatan+')'].filter(Boolean).join(' ')],['Tanggal pengiriman',v.pengiriman],['Alamat pengiriman',v.alamat,'w2']])+'</div>'+(v.keterangan?'<div class="ct"><div class="kv"><span>Catatan</span><b>'+linkTok(esc(v.keterangan))+'</b></div></div>':'')+'</div>'+
-   '<div class="card bw"><h3>Daftar barang</h3><table><tr><th>Kode</th><th>Nama</th><th>No. seri</th><th>Qty</th><th>Ket.</th></tr>'+d.items.map(function(i){return '<tr><td>'+esc(i.kode)+'</td><td>'+esc(i.nama)+'</td><td>'+esc(i.seri)+'</td><td>'+esc(i.qty)+'</td><td>'+linkTok(esc(i.keterangan))+'</td></tr>'}).join('')+'</table></div>'+
+   '<div class="card bw cbrg"><h3>Daftar barang</h3><table><tr><th>Kode</th><th>Nama</th><th>No. seri</th><th>Qty</th><th>Ket.</th></tr>'+d.items.map(function(i){return '<tr><td>'+esc(i.kode)+'</td><td>'+esc(i.nama)+'</td><td>'+esc(i.seri)+'</td><td>'+esc(i.qty)+'</td><td>'+linkTok(esc(i.keterangan))+'</td></tr>'}).join('')+'</table></div>'+
    '<details class="card bw"><summary><b>PDF dan kirim email</b></summary><div class="acts" style="margin:0 0 8px"><button class="btn" data-pdf><i class="fas fa-file-pdf"></i> '+(d.urlPdf?'Lihat':'Buat')+' PDF</button></div>'+
    MAIL.map(function(m){return '<label class="chk"><input type="checkbox" value="'+m+'"> '+m+'</label>'}).join('')+
    '<label class="f" style="margin-top:8px">Email lain (pisahkan koma)<input id="ml"></label><label class="f" style="margin-top:8px">Pesan tambahan (opsional)<input id="mp" maxlength="300"></label>'+
