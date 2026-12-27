@@ -38,7 +38,7 @@
     [].forEach.call(bar.querySelectorAll('button'), function (b) { b.classList.toggle('on', (b.dataset.m == '1') == KB.mode); });
     var lf = $('lf');
     lf.innerHTML = '<option value="">' + (KB.mode ? 'Belum selesai' : 'Semua') + '</option>' + (KB.mode ? FL_KB : K.memo.fl).map(function (o) { return '<option>' + o + '</option>'; }).join('');
-    $('lq').placeholder = KB.mode ? 'Cari nomor memo, penerima, nama barang, atau no. seri' : 'Filter di daftar ini';
+    $('lq').placeholder = KB.mode ? 'Cari nomor memo, penerima, nama barang, atau no. seri' : 'Filter…';
     S.lp = muat();
   }
   bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setMode(b.dataset.m == '1'); });
