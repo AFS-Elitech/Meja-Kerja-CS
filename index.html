@@ -659,9 +659,8 @@ function editKomplain(){var tk=S.id;toast('Memuat data…');
    function(h){bukaDetail('komplain',tk);if(S.k=='komplain')S.lp=muat();if(h&&h.peringatan)setTimeout(function(){toast(h.peringatan)},3000)});
   foto=FotoKomplain.pasang(f)}).catch(function(e){toast(e.message)})}
 function fKomplain(){var foto,f=form('Buat komplain',[['timestamp','Tanggal dan jam kejadian','datetime-local',1,nowLocal()],['nama','Nama','text',1],['instansi','Instansi','text'],['noHp','No. HP','tel'],['alamat','Alamat','ta'],['namaBarang','Produk','text'],['noSeri','No. seri','text'],['noAkn','No. AKN / pesanan','text'],['statusGaransi','Status garansi',['Masih','Tidak','Tidak Tahu']],['pernahDiperbaiki','Pernah diperbaiki',['Tidak','Ya']],['detailKeluhan','Detail keluhan','ta',1]],{},
- function(o){return api('komplainSimpan',[o]).then(function(r){if(!r||r.success===false)return r;
-  return foto.lampirkan(r.token).then(function(){return r},function(e){r.peringatan='Komplain tersimpan, tetapi file bukti gagal dilampirkan: '+e.message;return r})})},
- function(r){if(S.k=='komplain'&&S.v=='d')S.lp=muat();if(r&&r.peringatan)setTimeout(function(){toast(r.peringatan)},3000)});
+ function(o){try{o.files=foto.berkas()}catch(e){return Promise.reject(e)}return api('komplainSimpan',[o])},
+ function(){if(S.k=='komplain'&&S.v=='d')S.lp=muat()});
  foto=FotoKomplain.pasang(f)}
 
 /* ---------- memo: buat dan edit ---------- */
