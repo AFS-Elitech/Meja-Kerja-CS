@@ -295,23 +295,23 @@
     '#pfs[hidden],#pfb[hidden]{display:none}#pfb{align-items:center}' +
     '#pfb>button{white-space:nowrap}' +
     '.pfc-w{position:relative;flex:1;min-width:0}' +
-    '#pfc{width:100%;padding:5px 30px 5px 13px;border:1px solid var(--line);border-radius:16px;background:var(--panel);font-size:.8rem;outline:none}' +
+    '#pfc{width:100%;padding:4px 32px 4px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:.8125rem;outline:none}' +
     '#pfc:focus{border-color:var(--ac)}' +
     '.pfc-x{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--soft)}' +
     '.pfc-d{position:absolute;left:auto;right:0;top:calc(100% + 6px);width:max(100%,260px);max-height:280px;overflow-y:auto;z-index:20;' +
     'background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.25);padding:4px}' +
     '.pfc-d[hidden]{display:none}' +
-    '.pfc-d button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:7px 10px;border-radius:8px;font-size:.78rem}' +
+    '.pfc-d button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:8px 8px;border-radius:8px;font-size:.75rem}' +
     '.pfc-d button:hover,.pfc-d button.hi{background:var(--acs)}.pfc-d i{font-style:normal;color:var(--soft)}' +
-    '.pfc-n{padding:8px 10px;font-size:.78rem;color:var(--soft)}' +
-    '.pfg{display:flex;justify-content:space-between;gap:8px;padding:6px 4px;font-size:.74rem;font-weight:700;color:var(--soft)}' +
-    '.pfw{padding:8px 10px;margin-bottom:8px;border-radius:10px;background:rgba(240,140,0,.14);font-size:.76rem}' +
+    '.pfc-n{padding:8px 8px;font-size:.75rem;color:var(--soft)}' +
+    '.pfg{display:flex;justify-content:space-between;gap:8px;padding:8px 4px;font-size:.75rem;font-weight:600;color:var(--soft)}' +
+    '.pfw{padding:8px 8px;margin-bottom:8px;border-radius:8px;background:rgba(240,140,0,.14);font-size:.75rem}' +
     '.pfl{display:block;margin:4px auto 8px}' +
-    '.pfm{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-top:6px}' +
+    '.pfm{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}' +
     '.row .pfm small{margin:0}' +
-    '.row .pfc{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:12px;font-size:.72rem;font-weight:700;' +
+    '.row .pfc{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:600;' +
     'color:color-mix(in srgb,var(--c) 75%,currentColor);background:color-mix(in srgb,var(--c) 15%,transparent)}' +
-    '.pfp{display:block;height:5px;margin-top:6px;border-radius:3px;background:var(--panel);overflow:hidden}.pfp i{display:block;height:100%;background:var(--c)}';
+    '.pfp{display:block;height:5px;margin-top:8px;border-radius:3px;background:var(--panel);overflow:hidden}.pfp i{display:block;height:100%;background:var(--c)}';
   document.head.appendChild(css);
   tampil();
   if (pakai(S.k) && !$('app').hidden && !$('mn').hidden) S.lp = muat();
