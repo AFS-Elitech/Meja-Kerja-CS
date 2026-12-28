@@ -262,6 +262,8 @@ details.bw[open]>summary{margin-bottom:8px}
 .mo.inl{position:static;background:none;padding:0;display:block}
 .mo.inl .mb{width:100%!important;max-width:none;max-height:none;overflow:visible;margin:0;border:1px solid var(--line);border-radius:12px}
 .mo.inl form.mb>.acts{bottom:0;border-radius:0 0 12px 12px;padding-right:76px}
+.f.salah{color:var(--bad)}.f.salah input,.f.salah select,.f.salah textarea{border-color:var(--bad)}
+.mb.dlg{width:min(440px,94vw)}.dlg p{margin-bottom:12px}.dlg .f{margin-bottom:4px}.dlg .acts{justify-content:flex-end;margin-top:12px}
 .msec{grid-column:1/-1;color:var(--ac);font-size:.875rem;border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:8px}
 </style>
 <link rel="stylesheet" href="css/login.css">
@@ -393,10 +395,29 @@ var url=function(x){return /^https?:\/\//i.test(x||'')?x:'#'};
 var TOK=/\b\d{8}-[A-Z0-9]{8}\b/g;/* format token: yyyymmdd-8 karakter. Ubah di sini bila token perbaikan berbeda */
 function linkTok(h){return h.replace(TOK,function(t){return '<a href="#/token/'+t+'" class="tk" data-tok="'+t+'">'+t+'</a>'})}
 var S={k:'komplain',v:'r',id:'',lp:null,n:0,dn:0,ld:0,d:null,opsi:null,kp:null,nm:null,pi:0},G={n:0,flat:[],i:-1,t:0,q:''};
-function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show')},2800)}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show')},Math.max(2800,String(m).length*60))}
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-function api(fn,a){return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a||[],token:sessionStorage.getItem('mkcs_token')||''})}).then(function(r){return r.text()}).then(function(t){var j;try{j=JSON.parse(t)}catch(e){throw new Error('Server tidak merespons dengan benar. Coba lagi sebentar.')}
- if(!j.ok){if(/Sesi habis/.test(j.error))keluar(j.error);throw new Error(j.error)}return j.data})}
+/* error teknis dan koneksi diterjemahkan; pesan berbahasa Indonesia dari server ditampilkan apa adanya */
+function pesanGagal(fn,teks){var tulis=/(Simpan|Ubah|Hapus|Batal|Tenggat|Pulihkan|Kirim|Tahan|Tutup)/.test(fn)&&!/Pratinjau|Status/.test(fn);
+ return teks+(tulis?' Sebelum menyimpan ulang, cek dulu apakah datanya sudah masuk.':'')}
+function api(fn,a){return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:a||[],token:sessionStorage.getItem('mkcs_token')||''})}).then(function(r){return r.text()}).catch(function(){throw new Error(pesanGagal(fn,'Tidak bisa tersambung ke server. Periksa koneksi internet, lalu coba lagi.'))}).then(function(t){var j;try{j=JSON.parse(t)}catch(e){throw new Error(pesanGagal(fn,'Server tidak merespons dengan benar. Coba lagi sebentar.'))}
+ if(!j.ok){if(/Sesi habis/.test(j.error))keluar(j.error);var er=String(j.error||'');
+  if(!er||/^(Exception|TypeError|ReferenceError|RangeError|SyntaxError)\b|Cannot |Service |exceeded|You do not have|is not a function|is not defined|timed out/i.test(er))throw new Error(pesanGagal(fn,'Server gagal memproses permintaan.')+(er?' Bila berulang, kirim pesan ini ke admin: '+er:''));
+  throw new Error(er)}return j.data})}
+
+/* dialog konfirmasi seragam, pengganti confirm() dan prompt() bawaan browser.
+   Hasil: null bila dibatalkan; bila disetujui, teks isian (atau '' tanpa isian). */
+function konfirmasi(o){return new Promise(function(selesai){var prev=document.activeElement,m=document.createElement('div');m.className='mo';
+ m.innerHTML='<form class="mb dlg" role="alertdialog" aria-modal="true" aria-label="'+esc(o.judul)+'"><h2>'+esc(o.judul)+'</h2><p class="soft">'+esc(o.pesan)+'</p>'+(o.isian?'<label class="f">'+esc(o.isian)+'<input name="isi" autocomplete="off"></label>':'')+'<div class="acts"><button type="button" class="btn" data-x>'+esc(o.batal||'Batal')+'</button><button class="btn '+(o.bahaya?'dng':'p')+'">'+esc(o.ok)+'</button></div></form>';
+ document.body.appendChild(m);var f=m.firstChild,sudah=false;
+ function tutup(v){if(sudah)return;sudah=true;m.remove();try{prev&&prev.focus()}catch(e){}selesai(v)}
+ m.cl=function(){tutup(null)};
+ m.addEventListener('mousedown',function(e){m.dn=e.target==m});
+ m.addEventListener('click',function(e){if((e.target==m&&m.dn)||e.target.closest('[data-x]'))tutup(null)});
+ m.addEventListener('keydown',function(e){if(e.key=='Escape'){e.preventDefault();e.stopPropagation();tutup(null);return}
+  if(e.key=='Tab'){var l=f.querySelectorAll('input,button'),a=l[0],z=l[l.length-1];if(e.shiftKey&&document.activeElement==a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement==z){e.preventDefault();a.focus()}}});
+ f.addEventListener('submit',function(e){e.preventDefault();tutup(o.isian?f.elements.isi.value.trim():'')});
+ (o.isian?f.elements.isi:f.querySelector('[data-x]')).focus()})}
 
 /* ---------- modul ---------- */
 function kv(a){return a.filter(function(x){return x[1]}).map(function(x){return '<div class="kv'+(x[2]?' '+x[2]:'')+'"><span>'+esc(x[0])+'</span><b>'+linkTok(esc(x[1]))+'</b></div>'}).join('')}
@@ -659,12 +680,17 @@ function form(title,spec,vals,run,after){vals=vals||{};var prev=document.activeE
  m.addEventListener('click',function(e){if((e.target==m&&m.dn&&!m.classList.contains('inl'))||(e.target.dataset&&e.target.dataset.x!=null))m.tutup()});
  m.addEventListener('keydown',function(e){if(e.key!='Tab'||m.classList.contains('inl'))return;var l=[].filter.call(f.querySelectorAll('input,select,textarea,button'),function(x){return !x.disabled}),a=l[0],z=l[l.length-1];
   if(e.shiftKey&&document.activeElement==a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement==z){e.preventDefault();a.focus()}});
- f.addEventListener('submit',function(e){e.preventDefault();var o={},bad='';spec.forEach(function(s){o[s[0]]=f.elements[s[0]].value.trim();if(s[3]&&!o[s[0]])bad=s[1]+' wajib diisi.'});
-  if(bad){$('fe').textContent=bad;return}
+ f.addEventListener('submit',function(e){e.preventDefault();var o={},kosong=[];spec.forEach(function(s){var el=f.elements[s[0]];o[s[0]]=el.value.trim();var k=s[3]&&!o[s[0]];el.parentNode.classList.toggle('salah',!!k);if(k){el.setAttribute('aria-invalid','true');kosong.push([el,s[1]])}else el.removeAttribute('aria-invalid')});
+  if(kosong.length){$('fe').textContent='Lengkapi dulu: '+kosong.map(function(x){return x[1]}).join(', ')+'.';var p=kosong[0][0];if(p.offsetParent){p.focus();p.scrollIntoView({block:'center'})}return}
+  $('fe').textContent='';
   var b=f.querySelector('.p');b.disabled=true;b.textContent='Menyimpan...';sibuk=true;
   run(o).then(function(r){if(r&&r.success===false)throw new Error(r.error);m.cl();toast('Tersimpan');after(r)})
   .catch(function(er){sibuk=false;b.disabled=false;b.textContent='Simpan';$('fe').textContent=er.message})});
+ f.addEventListener('input',function(e){var l=e.target.parentNode;if(l&&l.classList.contains('salah')&&e.target.value.trim()){l.classList.remove('salah');e.target.removeAttribute('aria-invalid')}});
  return f}
+/* judul kelompok isian: [[nama kolom pertama, judul]] */
+function kelompok(f,a){a.forEach(function(x){var el=f.elements[x[0]];if(el)el.parentNode.insertAdjacentHTML('beforebegin','<h3 class="msec">'+x[1]+'</h3>')})}
+function judulBukti(f){var g=f.querySelector('.g'),b=g.lastElementChild;if(b&&b.querySelector('[data-zona]'))b.insertAdjacentHTML('beforebegin','<h3 class="msec">Bukti</h3>')}
 window.addEventListener('beforeunload',function(e){if([].some.call(document.querySelectorAll('.mo'),function(m){return m.isi&&m.isi()})){e.preventDefault();e.returnValue=''}});
 function opts(id,a){$(id).innerHTML=(a||[]).map(function(p){return '<option value="'+esc(p)+'">'}).join('')}
 
@@ -673,21 +699,22 @@ function kpOp(){return S.kp?Promise.resolve(S.kp):api('kpOpsi').then(function(o)
 function KFS(o){var b=function(a){return[''].concat(a)};
  return [['tgl','Tanggal komplain','date',1],['solusi','Solusi',b(o.solusi)],['customer','Customer','text',1,'','dlc'],['alamat','Alamat','ta'],['pic','PIC','text'],['hp','No. HP','tel'],
  ['produk','Produk','text',1,'','dlprod'],['seri','No. seri','text'],['akn','No. AKN','text'],['qty','Qty','text'],['sj','Surat jalan terjual','text'],['tglJual','Tanggal terjual','date'],
- ['garansi','Status unit',b(o.garansi)],['kategori','Kategori komplain','text',0,'','dlk'],['keluhan','Keluhan','ta'],['penanganan','Penanganan','ta'],
- ['kirim','Dikirim barang pengganti',b(o.ya)],['tglKirim','Tgl kirim pengganti','date'],['sjKirim','No SJ pengganti','text'],['ditujukan','Ditujukan ke',b(o.dept)],
- ['kembali','Pengembalian barang komplain',b(o.ya)],['tglTerima','Tgl barang diterima','date'],['olehTerima','Diterima oleh',b(o.oleh)],
- ['analisa','Hasil analisa','ta']]}
+ ['garansi','Status unit',b(o.garansi)],['kategori','Kategori komplain','text',0,'','dlk'],['keluhan','Keluhan','ta'],['penanganan','Penanganan','ta'],['analisa','Hasil analisa','ta'],['ditujukan','Ditujukan ke',b(o.dept)],
+ ['kirim','Dikirim barang pengganti',b(o.ya)],['tglKirim','Tgl kirim pengganti','date'],['sjKirim','No SJ pengganti','text'],
+ ['kembali','Pengembalian barang komplain',b(o.ya)],['tglTerima','Tgl barang diterima','date'],['olehTerima','Diterima oleh',b(o.oleh)]]}
 function editKomplain(){var tk=S.id;toast('Memuat data…');
  Promise.all([kpOp(),api('kpAmbil',[tk])]).then(function(r){var d=r[1],foto,f;
   f=form('Edit komplain '+tk,KFS(r[0]),d.v,
    function(x){return api('kpUbah',[tk,Object.assign({},d.v,x),d.versi]).then(function(h){if(h&&h.success===false)return h;
     return foto.lampirkan(tk).then(function(){return h},function(e){return{peringatan:'Perubahan tersimpan, tetapi file bukti gagal dilampirkan: '+e.message}})})},
    function(h){bukaDetail('komplain',tk);if(S.k=='komplain')S.lp=muat();if(h&&h.peringatan)setTimeout(function(){toast(h.peringatan)},3000)});
-  foto=FotoKomplain.pasang(f)}).catch(function(e){toast(e.message)})}
+  kelompok(f,[['tgl','Komplain'],['customer','Pelanggan'],['produk','Produk'],['kategori','Keluhan dan penanganan'],['kirim','Pengiriman pengganti'],['kembali','Pengembalian barang']]);
+  foto=FotoKomplain.pasang(f);judulBukti(f)}).catch(function(e){toast(e.message)})}
 function fKomplain(){var foto,f=form('Buat komplain',[['timestamp','Tanggal dan jam kejadian','datetime-local',1,nowLocal()],['nama','Nama','text',1],['instansi','Instansi','text'],['noHp','No. HP','tel'],['alamat','Alamat','ta'],['namaBarang','Produk','text'],['noSeri','No. seri','text'],['noAkn','No. AKN / pesanan','text'],['statusGaransi','Status garansi',['Masih','Tidak','Tidak Tahu']],['pernahDiperbaiki','Pernah diperbaiki',['Tidak','Ya']],['detailKeluhan','Detail keluhan','ta',1]],{},
  function(o){try{o.files=foto.berkas()}catch(e){return Promise.reject(e)}return api('komplainSimpan',[o])},
  function(){if(S.k=='komplain'&&S.v=='d')S.lp=muat()});
- foto=FotoKomplain.pasang(f)}
+ kelompok(f,[['timestamp','Pelapor'],['namaBarang','Produk'],['detailKeluhan','Keluhan']]);
+ foto=FotoKomplain.pasang(f);judulBukti(f)}
 
 /* ---------- memo: buat dan edit ---------- */
 var MT=['Pinjam','Penggantian','Kirim Kekurangan','Pameran','Lain-lain'],MK=['SPA','NBL','NBC','NBT','TANPA SJ'];
