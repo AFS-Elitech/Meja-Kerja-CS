@@ -108,3 +108,19 @@
  #login *,#login{animation:none!important}
  .lg-wall i{transition:none}
 }
+
+/* ---- mode gelap: mengikuti tema aplikasi ---- */
+[data-theme=dark] #login{--p:#3566C4;--pd:#E4E9F5;--pl:#7C8BAE;--sb:#17213C;--sf:#0E1528;--t:#E4E9F5;--t2:#97A3BD;--bd:#232D4A;--er:#FF9B92;--ok:#7FD48A;background:#0B1020;color-scheme:dark}
+[data-theme=dark] #login .lg-card{background:#121A30;box-shadow:none}
+[data-theme=dark] .lg-i input,[data-theme=dark] .lg-i select{background:#18223D}
+[data-theme=dark] .lg-i input:focus,[data-theme=dark] .lg-i select:focus{border-color:#7AA2EE;box-shadow:0 0 0 4px rgba(122,162,238,.22)}
+[data-theme=dark] .lg-i:focus-within>i:first-child,[data-theme=dark] .lg-cap i,[data-theme=dark] #login .lnk button,[data-theme=dark] #login #eye:hover{color:#8FB4F0}
+[data-theme=dark] #login :focus-visible{outline-color:#8FB4F0}
+[data-theme=dark] .lg-btn:hover{background:#4477D6;box-shadow:none}
+[data-theme=dark] #login .lg-brand img.dy{display:block;filter:brightness(0) invert(1)}
+[data-theme=dark] .lg-wall{opacity:.12}
+[data-theme=dark] .lg-deco .s1,[data-theme=dark] .lg-deco .s2{border-color:#7C8BAE}
+[data-theme=dark] .lg-cap{background:rgba(18,26,48,.88)}
+[data-theme=dark] #le.bad{background:#3A1A1C;border-color:#6B2F31}
+[data-theme=dark] #le.ok{background:#12301C;border-color:#2C5B3A}
+@media(max-width:900px){[data-theme=dark] .lg-panel{background:#0B1020}}

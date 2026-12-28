@@ -129,3 +129,8 @@
 #bear.rdy{translate:0 0;transition:translate 1.2s cubic-bezier(.22,1,.36,1),opacity .45s ease}
 @media(max-width:900px){#bear:not(.rdy){translate:0 30%}}
 @media(prefers-reduced-motion:reduce){#bear:not(.rdy){translate:none}#bear.rdy{transition:none}}
+
+/* ===== Bear di tampilan kosong (gambar diam, di luar halaman login) ===== */
+.state.kosong::before{content:'';display:block;width:112px;height:112px;margin:0 auto 8px;background:url("../assets/bear/reference/watching.webp") center/contain no-repeat}
+.state.kosong.beres::before{background-image:url("../assets/bear/reference/thumbs%20up.webp")}
+#np .state.kosong::before,#gp .state.kosong::before{width:80px;height:80px}
