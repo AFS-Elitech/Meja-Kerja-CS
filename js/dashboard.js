@@ -35,7 +35,7 @@ function trendOf(d){return d.charts.filter(function(x){return x.type=='trend'||/
 function bulanIni(rows){var m=new Date().getMonth(),i=-1;rows.forEach(function(r,j){if(BLN[String(r[0]).slice(0,3).toLowerCase()]===m)i=j});return i}
 function delta(c){if(!c||!c.rows||c.rows.length<2)return null;var i=bulanIni(c.rows);if(i<1)return null;var cur=+c.rows[i][1]||0,pv=+c.rows[i-1][1]||0;if(!pv)return null;return Math.round((cur-pv)/pv*100)}
 function nice(m){var p=Math.pow(10,Math.floor(Math.log10(Math.max(m,4)/4))),c=[1,2,5,10],i=0;for(;i<3;i++)if(m/(c[i]*p)<=4)break;return Math.max(1,c[i]*p)}
-function ovKpi(k,ic,col,judul,x,sub){var dl=sub&&typeof sub=='object'?sub.p:null,pie=dl==null?'<span class="dl soft">'+esc(typeof sub=='string'?sub:'')+'</span>':'<span class="dl"><span class="'+(dl>=0?'up':'dn')+'"><i class="fas fa-arrow-'+(dl>=0?'up':'down')+'"></i> '+Math.abs(dl)+'%</span> <span class="soft">vs bulan lalu</span></span>';
+function ovKpi(k,ic,col,judul,x,sub){var dl=sub&&typeof sub=='object'?sub.p:null,pie=dl==null?'<span class="dl soft">'+esc(typeof sub=='string'?sub:'')+'</span>':'<span class="dl"><span class="'+(sub.netral||!dl?'soft':dl>0?'dn':'up')+'"><i class="fas fa-arrow-'+(dl>=0?'up':'down')+'"></i> '+Math.abs(dl)+'%</span> <span class="soft">vs bulan lalu</span></span>';
  return '<button type="button" class="ovc" data-go="'+k+'" style="--c:'+col+'"><span class="ic"><i class="fas fa-'+ic+'"></i></span><span class="tx"><small>'+esc(judul)+'</small><b>'+esc(x[1])+'</b>'+pie+'</span><i class="fas fa-chevron-right ch"></i></button>'}
 function ovTrend(c){var rows=(c&&c.rows)||[],n=rows.length,yr=new Date().getFullYear(),head='<h3><i class="fas fa-chart-simple"></i>Tren Komplain per Bulan ('+yr+')<span class="pill">Tahun Ini</span></h3>';
  if(!n)return '<section class="ovp">'+head+'<div class="soft" style="margin-top:14px">Belum ada data.</div></section>';
@@ -59,7 +59,7 @@ function badge(t){t=String(t||'-');var c=/batal|cancel/i.test(t)?'rd':/selesai|t
 function ovTbl(ic,judul,go,kepala,rows){return '<section class="ovp"><h3><i class="fas fa-'+ic+'"></i>'+judul+'<button type="button" class="lh" data-go="'+go+'">Lihat Semua <i class="fas fa-arrow-right"></i></button></h3><div class="ovx"><table class="ovtb"><thead><tr>'+kepala.map(function(h){return '<th>'+h+'</th>'}).join('')+'<th></th></tr></thead><tbody>'+(rows.join('')||'<tr><td colspan="'+(kepala.length+1)+'" class="soft">Belum ada data.</td></tr>')+'</tbody></table></div></section>'}
 function ovHtml(a,b,c){
  var tk=trendOf(a),tm=trendOf(c),kt=cari(a,/total/i),ka=cari(a,/proses|berjalan|belum/i),kp=cari(b,/proses|berjalan/i),km=cari(c,/bulan|total/i),dk=delta(tk),dm=delta(tm),
- kpis='<div class="ovk">'+ovKpi('komplain','comment-dots','var(--bl)','Total Komplain',kt,dk==null?'':{p:dk})+ovKpi('komplain','triangle-exclamation','var(--or)','Komplain Aktif',ka,'Perlu ditindaklanjuti')+ovKpi('perbaikan','wrench','var(--bl)','Perbaikan Berlangsung',kp,'Sedang dikerjakan')+ovKpi('memo','file-lines','var(--gr)',/bulan/i.test(km[0])?'Memo Bulan Ini':'Memo Terbaru',km,dm==null?'':{p:dm})+'</div>',
+ kpis='<div class="ovk">'+ovKpi('komplain','comment-dots','var(--bl)','Total Komplain',kt,dk==null?'':{p:dk})+ovKpi('komplain','triangle-exclamation','var(--or)','Komplain Aktif',ka,'Perlu ditindaklanjuti')+ovKpi('perbaikan','wrench','var(--bl)','Perbaikan Berlangsung',kp,'Sedang dikerjakan')+ovKpi('memo','file-lines','var(--gr)',/bulan/i.test(km[0])?'Memo Bulan Ini':'Memo Terbaru',km,dm==null?'':{p:dm,netral:1})+'</div>',
  kr=a.recent.items.slice(0,5).map(function(x){var p=String(x.m||'').split(' · ');return '<tr data-open data-k="komplain" data-id="'+esc(x.id)+'"><td><b>'+esc(x.id)+'</b></td><td>'+esc(p[0])+'</td><td>'+esc(x.b)+'</td><td>'+esc(x.a)+'</td><td class="kel">'+esc(x.k||'-')+'</td><td>'+badge(!p[1]||/belum/i.test(p[1])?'Baru':p[1])+'</td><td class="aks"><i class="fas fa-ellipsis"></i></td></tr>'}),
  aktif=b.recent.items.filter(function(x){return !/selesai|terkirim|dikirim|batal/i.test(x.m||'')}),pr=(aktif.length?aktif:b.recent.items).slice(0,5).map(function(x){var p=String(x.m||'').split(' · ');return '<tr data-open data-k="perbaikan" data-id="'+esc(x.id)+'"><td><b>'+esc(x.id)+'</b></td><td>'+esc(x.s||'-')+'</td><td>'+esc(x.b)+'</td><td>'+esc(x.a)+'</td><td>'+esc((p[0]||'').replace(/^Masuk /,''))+'</td><td>'+badge(p[1]||'-')+'</td><td class="aks"><i class="fas fa-ellipsis"></i></td></tr>'});
  return '<div class="ovh"><h1>'+esc(sapaan())+'</h1><p>Pantau dan kelola komplain, perbaikan, dan memo dengan lebih mudah.</p></div>'+kpis+'<div class="ovm">'+ovTrend(tk)+ovStatus(b)+ovAkt(a,b,c)+'</div><div class="ovt">'+
@@ -107,10 +107,10 @@ $('th').onclick=function(){
  function ganti(){tema(t,1);btn.classList.remove('spin');void btn.offsetWidth;btn.classList.add('spin')}
  if(diam.matches){ganti();return}
  if(document.startViewTransition){h.classList.add('vt');var v=document.startViewTransition(ganti);
-  v.ready.then(function(){h.animate({clipPath:kf},{duration:1200,easing:EASE,pseudoElement:'::view-transition-new(root)'})});
+  v.ready.then(function(){h.animate({clipPath:kf},{duration:450,easing:EASE,pseudoElement:'::view-transition-new(root)'})});
   v.finished.finally(function(){h.classList.remove('vt')});return}
  var s=document.createElement('div');s.style.cssText='position:fixed;inset:0;z-index:9999;pointer-events:none;background:'+(t=='dark'?'#0b1020':'#F7F8FC');
  document.body.appendChild(s);
- s.animate({clipPath:kf},{duration:1000,easing:EASE,fill:'forwards'}).onfinish=function(){ganti();s.animate({opacity:[1,0]},{duration:600,fill:'forwards'}).onfinish=function(){s.remove()}}};
+ s.animate({clipPath:kf},{duration:400,easing:EASE,fill:'forwards'}).onfinish=function(){ganti();s.animate({opacity:[1,0]},{duration:200,fill:'forwards'}).onfinish=function(){s.remove()}}};
 
 })();
