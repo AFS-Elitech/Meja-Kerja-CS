@@ -26,27 +26,26 @@ details.dd[open]>summary::after{transform:rotate(180deg)}
 .di small{display:block;color:var(--soft)}
 .bdd>summary .br{flex:1}
 
-/* animasi minimal 1 detik */
-#app *,#app *::before,#app *::after,.mo,.mo *,#toast{transition-duration:1s!important}
-.main.anim,#dash.anim,.kpi,.fl,.tc .ln,.tc .ar,.pf,.pk,.mo,.mb,.st em{animation-duration:1s!important}
+/* gerak singkat: 150ms untuk elemen tanpa aturan sendiri (:where = kalah dari aturan lain) */
+:where(#app *,.mo,.mo *,#toast),:where(#app *)::before,:where(#app *)::after{transition-duration:.15s}
 @keyframes masuk{from{opacity:0;transform:translateY(16px)}}
-.sum>*,.dg>*,#list>.row,#det>*,.bd>*{animation:masuk 1s cubic-bezier(.22,1,.36,1) backwards}
-.dg>:nth-child(2),.sum>:nth-child(2){animation-delay:.1s}.dg>:nth-child(3),.sum>:nth-child(3){animation-delay:.2s}
-.dg>:nth-child(n+4),.sum>:nth-child(n+4){animation-delay:.3s}
+.sum>*,.dg>*,#list>.row,#det>*,.bd>*{animation:masuk .22s cubic-bezier(.22,1,.36,1) backwards}
+.dg>:nth-child(2),.sum>:nth-child(2){animation-delay:.03s}.dg>:nth-child(3),.sum>:nth-child(3){animation-delay:.06s}
+.dg>:nth-child(n+4),.sum>:nth-child(n+4){animation-delay:.09s}
 html.vt *,html.vt *::before,html.vt *::after{transition:none!important}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @keyframes putar{from{transform:rotate(-360deg) scale(.3)}}
-#th.spin i{display:inline-block;animation:putar 1.2s cubic-bezier(.22,1,.36,1)}
+#th.spin i{display:inline-block;animation:putar .4s cubic-bezier(.22,1,.36,1)}
 
 /* dropdown: tinggi dianimasikan browser, tidak lagi lewat JS */
 :root{interpolate-size:allow-keywords}
-#app details.dd::details-content{height:0;overflow:clip;transition:height 1s cubic-bezier(.65,0,.35,1),content-visibility 1s allow-discrete}
+#app details.dd::details-content{height:0;overflow:clip;transition:height .22s cubic-bezier(.22,1,.36,1),content-visibility .22s allow-discrete}
 #app details.dd[open]::details-content{height:auto}
 .dg>*,.sum>*,details.dd,.bd{min-width:0}
 .bd{overscroll-behavior:contain}
 
 /* laporan */
-#lap{position:fixed;inset:0;z-index:80;overflow:auto;background:var(--bg);color:var(--text);padding:20px;font-family:Inter,system-ui,sans-serif;animation:masuk 1s;--hd:#204794}
+#lap{position:fixed;inset:0;z-index:80;overflow:auto;background:var(--bg);color:var(--text);padding:20px;font-family:Inter,system-ui,sans-serif;animation:masuk .22s;--hd:#204794}
 [data-theme=dark] #lap{--hd:#1a3f7a}
 #lap nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}#lap select{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text)}
 #lap header{display:flex;justify-content:space-between;gap:16px;background:var(--hd);color:#fff;padding:18px 22px;border-radius:14px}
@@ -120,12 +119,12 @@ html.vt *,html.vt *::before,html.vt *::after{transition:none!important}
 .ovp .lh{margin-left:auto;color:var(--bl);font-size:.8rem;font-weight:600;white-space:nowrap}.ovp .lh i{font-size:.75rem;margin-left:3px}
 .pill{margin-left:auto;font-size:.76rem;font-weight:600;padding:6px 12px;border:1px solid var(--line);border-radius:18px;background:var(--panel)}
 .ovtc{width:100%;height:auto;display:block;overflow:visible}.ovtc text{font-size:12px;fill:var(--soft)}
-.ovtc .gl{stroke:var(--line);stroke-width:1}.ovtc .ln{fill:none;stroke:var(--bl);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:dr 1.2s cubic-bezier(.22,1,.36,1) .2s backwards}
+.ovtc .gl{stroke:var(--line);stroke-width:1}.ovtc .ln{fill:none;stroke:var(--bl);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:dr .5s cubic-bezier(.22,1,.36,1) .05s backwards}
 .ovtc circle{fill:var(--bl);stroke:var(--card);stroke-width:2}
 @keyframes dr{from{stroke-dashoffset:1}}
 .sb{display:grid;grid-template-columns:minmax(110px,1.15fr) 1.3fr 26px;gap:14px;align-items:center;margin:20px 0}
 .sb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sb b{text-align:right}
-.trk{display:block;height:8px;border-radius:4px;background:var(--panel);overflow:hidden}.trk u{display:block;height:100%;border-radius:4px;text-decoration:none;animation:grow 1s cubic-bezier(.22,1,.36,1) .2s backwards;transform-origin:left}
+.trk{display:block;height:8px;border-radius:4px;background:var(--panel);overflow:hidden}.trk u{display:block;height:100%;border-radius:4px;text-decoration:none;animation:grow .4s cubic-bezier(.22,1,.36,1) .05s backwards;transform-origin:left}
 .trk .bl,.dot.bl{background:var(--bl)}.trk .or,.dot.or{background:var(--or)}.trk .gy,.dot.gy{background:var(--gy)}.trk .gr,.dot.gr{background:var(--gr)}.trk .rd{background:var(--rd)}
 @keyframes grow{from{transform:scaleX(0)}}
 .akl{display:grid}
@@ -138,8 +137,8 @@ html.vt *,html.vt *::before,html.vt *::after{transition:none!important}
 .ovtb .kel{max-width:150px;overflow:hidden;text-overflow:ellipsis}.ovtb .aks{color:var(--soft);text-align:center}
 .sbdg{display:inline-block;padding:3px 11px;border-radius:12px;font-size:.72rem;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
 .sbdg.bl{--c:var(--bl)}.sbdg.or{--c:var(--or)}.sbdg.gr{--c:var(--gr)}.sbdg.gy{--c:var(--gy)}.sbdg.rd{--c:var(--rd)}
-.ovk>*,.ovm>*,.ovt>*,.ovh{animation:masuk 1s cubic-bezier(.22,1,.36,1) backwards}
-.ovk>:nth-child(2){animation-delay:.08s}.ovk>:nth-child(3){animation-delay:.16s}.ovk>:nth-child(4){animation-delay:.24s}.ovm>*{animation-delay:.3s}.ovt>*{animation-delay:.4s}
+.ovk>*,.ovm>*,.ovt>*,.ovh{animation:masuk .22s cubic-bezier(.22,1,.36,1) backwards}
+.ovk>:nth-child(2){animation-delay:.02s}.ovk>:nth-child(3){animation-delay:.04s}.ovk>:nth-child(4){animation-delay:.06s}.ovm>*{animation-delay:.08s}.ovt>*{animation-delay:.1s}
 /* mengikuti lebar area isi (bukan lebar layar), jadi ikut menyesuaikan saat panel digeser */
 #dash{container:isi/inline-size}
 @container isi (max-width:1428px){.ovt{grid-template-columns:1fr}}
