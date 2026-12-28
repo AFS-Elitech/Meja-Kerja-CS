@@ -134,7 +134,7 @@
     var l = Array.prototype.filter.call(det.querySelectorAll('a.btn'), function (a) { return /^Bukti /.test(a.textContent); });
     var produk = Array.prototype.filter.call(det.children, function (c) { return c.classList.contains('card') && /^\s*Produk/.test(c.textContent); })[0];
     if (!l.length || !produk) return;
-    var k = document.createElement('div'); k.className = 'card'; k.innerHTML = '<b>Bukti</b><div class="thumbs"></div>';
+    var k = document.createElement('div'); k.className = 'card info'; k.innerHTML = '<b>Bukti</b><div class="thumbs"></div>';
     var info = api('buktiInfo', [token]).catch(function () { return null; });
     l.forEach(function (a, i) {
       var url = a.href, teks = a.textContent, drive = /google\.com|googleusercontent\.com/.test(url);
