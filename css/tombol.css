@@ -11,7 +11,7 @@
 /* garis tepi dibuat lebih tegas dari --line agar terlihat di kedua mode */
 body .btn,body button.tg,body .kbm button{--tepi:color-mix(in srgb,var(--soft) 60%,var(--card))}
 
-body .btn{min-height:var(--tb);padding:0 14px;border-radius:10px;border:1px solid var(--tepi);background:var(--card);color:var(--text);font-size:.82rem;font-weight:600;line-height:1.2;gap:7px}
+body .btn{min-height:var(--tb);padding:0 12px;border-radius:8px;border:1px solid var(--tepi);background:var(--card);color:var(--text);font-size:.8125rem;font-weight:600;line-height:1.2;gap:8px}
 body .btn:hover:not(:disabled){background:var(--panel)}
 body .sp-t .btn{min-height:var(--tbk)}
 
@@ -25,7 +25,7 @@ body .btn.ada::after{content:"";position:absolute;top:-4px;right:-4px;width:10px
 body .btn.dng,body .btn.dg,body .btn.mbx{background:var(--merah);border-color:var(--merah);color:#fff}
 body .btn.dng:hover:not(:disabled),body .btn.dg:hover:not(:disabled),body .btn.mbx:hover:not(:disabled){background:var(--merah);filter:brightness(1.12)}
 
-body button.tg,body .kbm button{min-height:var(--tbk);padding:0 13px;border-radius:15px;border:1px solid var(--tepi);background:transparent;color:var(--soft);font-size:.78rem;font-weight:600}
+body button.tg,body .kbm button{min-height:var(--tbk);padding:0 12px;border-radius:999px;border:1px solid var(--tepi);background:transparent;color:var(--soft);font-size:.75rem;font-weight:600}
 body button.tg.on,body .kbm button.on,body .kbs button.on,body .seg button.on{background:var(--isi,var(--ac));border-color:var(--isi,var(--ac));color:#fff}
 body #fab .b{background:var(--isi,var(--ac));color:#fff}
-body .kbs button{min-height:var(--tbk);font-size:.78rem}
+body .kbs button{min-height:var(--tbk);font-size:.75rem}

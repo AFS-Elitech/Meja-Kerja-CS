@@ -1,78 +1,78 @@
 /* ---- tabel barang di form memo ---- */
 .mbw{display:block}
-.mbh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.mbh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--line)}
 .mbh b{color:var(--ac)}
 .mbs{overflow-x:auto}
 .mbt{min-width:860px}
-.mbt th{background:var(--ac);color:var(--acf);padding:8px 6px;font-size:.78rem}
-.mbt td{padding:6px 4px;vertical-align:middle}
-.mbt td.no{width:34px;text-align:center;font-weight:700}
-.mbt input{width:100%;padding:8px 9px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);outline:none;font-size:.85rem}
+.mbt th{background:var(--ac);color:var(--acf);padding:8px 8px;font-size:.75rem}
+.mbt td{padding:8px 4px;vertical-align:middle}
+.mbt td.no{width:34px;text-align:center;font-weight:600}
+.mbt input{width:100%;padding:8px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);outline:none;font-size:.8125rem}
 .mbt input:focus{border-color:var(--ac);background:var(--card)}
 .mbt input[data-c=qty]{width:66px;text-align:center}
 .mbt th:nth-child(2){width:130px}.mbt th:nth-child(4){width:150px}.mbt th:nth-child(5){width:70px}.mbt th:nth-child(6){width:150px}.mbt th:last-child{width:70px}
 .mbt .lm{display:none}.mbw.lama .lm{display:table-cell}
-.mbx{padding:6px 10px;border-color:var(--bad);color:var(--bad);font-size:.78rem}
-.mbf{text-align:center;padding:8px 0 2px;font-size:.8rem}
-.mbwarn,.mbtrk{margin-top:8px;padding:8px 12px;border-radius:10px;font-size:.82rem}
+.mbx{padding:8px 8px;border-color:var(--bad);color:var(--bad);font-size:.75rem}
+.mbf{text-align:center;padding:8px 0 2px;font-size:.8125rem}
+.mbwarn,.mbtrk{margin-top:8px;padding:8px 12px;border-radius:8px;font-size:.8125rem}
 .mbwarn{background:color-mix(in srgb,#f59e0b 16%,transparent);border:1px solid color-mix(in srgb,#f59e0b 55%,transparent)}
 .mbtrk{background:var(--acs);border:1px solid var(--ac)}
-.mbdd{position:fixed;z-index:120;max-height:260px;overflow-y:auto;background:var(--card);border:1px solid var(--ac);border-radius:10px;box-shadow:0 12px 30px rgba(10,20,50,.28)}
+.mbdd{position:fixed;z-index:120;max-height:260px;overflow-y:auto;background:var(--card);border:1px solid var(--ac);border-radius:8px;box-shadow:0 12px 30px rgba(10,20,50,.28)}
 .mbdd button{display:block;width:100%;text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);color:var(--text)}
 .mbdd button:last-child{border-bottom:0}
 .mbdd button:hover,.mbdd button.on{background:var(--acs)}
-.mbdd b{display:block;font-size:.85rem}.mbdd small{display:block;font-size:.75rem;color:var(--soft);font-weight:400}
-.mbst{font-size:.7rem;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--panel);margin-left:4px}
+.mbdd b{display:block;font-size:.8125rem}.mbdd small{display:block;font-size:.75rem;color:var(--soft);font-weight:400}
+.mbst{font-size:.75rem;font-weight:600;padding:1px 8px;border-radius:8px;background:var(--panel);margin-left:4px}
 
 /* ---- tab Pengembalian ---- */
-.kbp{display:inline-block;padding:2px 10px;border-radius:10px;font-size:.72rem;font-weight:700;white-space:nowrap}
+.kbp{display:inline-block;padding:2px 8px;border-radius:8px;font-size:.75rem;font-weight:600;white-space:nowrap}
 .kbp.BELUM{background:color-mix(in srgb,#f59e0b 22%,transparent);color:#a15c00}
 .kbp.SEBAGIAN{background:color-mix(in srgb,#2f6bff 20%,transparent);color:#1f4fd1}
 .kbp.KEMBALI{background:color-mix(in srgb,#2e7d32 20%,transparent);color:#2e7d32}
 .kbp.TIDAK{background:color-mix(in srgb,#6b7380 22%,transparent);color:var(--soft)}
 .kbp.BATAL{background:color-mix(in srgb,#c62828 18%,transparent);color:var(--bad)}
 [data-theme=dark] .kbp.BELUM{color:#ffc766}[data-theme=dark] .kbp.SEBAGIAN{color:#8fb0ff}
-.kbt input[type=number]{width:70px;padding:6px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel)}
-.kbt select{padding:6px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel)}
+.kbt input[type=number]{width:70px;padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel)}
+.kbt select{padding:8px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel)}
 .kbt small{display:block;color:var(--soft)}
-.kbh{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.82rem}
-.kbtelat{color:var(--bad);font-weight:700}
+.kbh{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:.8125rem}
+.kbtelat{color:var(--bad);font-weight:600}
 .row .kbr{display:flex;justify-content:space-between;gap:8px}
 
 /* ---- pengembalian di menu Memo ---- */
-.kbm{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line)}
-.kbm button{padding:5px 13px;border-radius:16px;font-weight:600;font-size:.8rem;color:var(--soft);border:1px solid var(--line)}
+.kbm{display:flex;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.kbm button{padding:4px 12px;border-radius:12px;font-weight:600;font-size:.8125rem;color:var(--soft);border:1px solid var(--line)}
 .kbm .on{background:var(--ac);color:var(--acf);border-color:var(--ac)}
-.kbtg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
-.kbte{display:flex;gap:6px;align-items:center;margin-left:auto}
-.kbte input{padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--card)}
-.kbn{margin-bottom:10px;font-size:.85rem}
-.kbk{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:6px 0 14px}
+.kbtg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.kbte{display:flex;gap:8px;align-items:center;margin-left:auto}
+.kbte input{padding:8px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--card)}
+.kbn{margin-bottom:8px;font-size:.8125rem}
+.kbk{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:8px 0 12px}
 .kbk .card{margin-bottom:0}
-.kbk small{display:block;color:var(--soft);font-size:.78rem}
-.kbk b{display:block;font-size:1.7rem;line-height:1.2}
+.kbk small{display:block;color:var(--soft);font-size:.75rem}
+.kbk b{display:block;font-size:1.75rem;line-height:1.2}
 .kbk .kbbad b{color:var(--bad)}
-.kbjd{margin:18px 0 8px;font-size:1.05rem}
-#kbDash .card{margin-bottom:14px}
-.kbr2{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr auto auto;gap:10px;align-items:center;padding:5px 0}
+.kbjd{margin:16px 0 8px;font-size:1rem}
+#kbDash .card{margin-bottom:12px}
+.kbr2{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr auto auto;gap:8px;align-items:center;padding:4px 0}
 .kbr2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ---- pengingat email ---- */
 .mebar{margin:8px 12px}
-.meb{display:inline-block;min-width:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:#f08c00;color:#fff;font-size:.65rem;font-style:normal;line-height:18px;text-align:center}
+.meb{display:inline-block;min-width:18px;margin-left:8px;padding:0 4px;border-radius:8px;background:#f08c00;color:#fff;font-size:.65rem;font-style:normal;line-height:18px;text-align:center}
 .mebar[hidden],.meb[hidden]{display:none}
 
 /* ---- hasil pengembalian per barang ---- */
-.kbi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
-.kbi-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.kbi{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:8px}
+.kbi-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .kbi-h small{display:block}
-.kbs{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.kbs button{padding:7px 12px;font-size:.8rem;font-weight:600;color:var(--soft);border-right:1px solid var(--line)}
+.kbs{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.kbs button{padding:8px 12px;font-size:.8125rem;font-weight:600;color:var(--soft);border-right:1px solid var(--line)}
 .kbs button:last-child{border-right:0}
 .kbs button.on{background:var(--ac);color:var(--acf)}
 .kbs button:focus-visible{outline:2px solid var(--ac);outline-offset:-3px}
-.kbi-d{margin-top:10px;display:grid;gap:8px}.kbi-d[hidden],.kbi-k[hidden],.kbi-s[hidden]{display:none}
+.kbi-d{margin-top:8px;display:grid;gap:8px}.kbi-d[hidden],.kbi-k[hidden],.kbi-s[hidden]{display:none}
 .kbi-k{display:grid;grid-template-columns:140px 180px;gap:8px}
-.kbi input:not([type=checkbox]),.kbi select,.kbf input{width:100%;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel)}
+.kbi input:not([type=checkbox]),.kbi select,.kbf input{width:100%;padding:8px 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel)}
 .kbf{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:12px}
-.kbsum{padding-bottom:9px;font-weight:600}
+.kbsum{padding-bottom:8px;font-weight:600}
