@@ -108,11 +108,17 @@ html.vt *,html.vt *::before,html.vt *::after{transition:none!important}
 .ovh h1{font-size:1.75rem;font-weight:600;letter-spacing:-.01em}.ovh p{color:var(--soft);margin-top:4px}
 .ovk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:20px 0 16px}
 .ovc,.ovp{background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 3px rgba(23,43,77,.05);min-width:0}
-.ovc{display:flex;align-items:center;gap:16px;padding:16px 20px;text-align:left;cursor:pointer}.ovc:hover{border-color:var(--c)}
-.ovc .ic{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;font-size:1.25rem;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
-.ovc .tx{display:grid;gap:2px;min-width:0}.ovc small{font-size:.875rem;font-weight:500}.ovc b{font-size:1.75rem;line-height:1.1;font-weight:600}
-.ovc .dl{font-size:.75rem;font-weight:600}.up{color:var(--up)}.dn{color:var(--dn)}.ovc .dl .soft{font-weight:500}
-.ovc .ch{margin-left:auto;color:var(--soft);font-size:.8125rem;align-self:flex-start;margin-top:12px}
+.ovc{display:grid;gap:4px;align-content:start;padding:12px 16px;text-align:left;cursor:pointer}.ovc:hover{border-color:var(--c)}
+.ovc small{font-size:.8125rem;font-weight:600;color:var(--soft)}.ovc b{font-size:1.75rem;line-height:1.1;font-weight:600}
+.ovc .dl{font-size:.75rem;font-weight:600;min-height:1.2em}.up{color:var(--up)}.dn{color:var(--dn)}.ovc .dl .soft{font-weight:500}
+/* antrean kerja */
+.ovq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px;align-items:start}
+.ovq .ovp>h3{margin:0 0 4px}.ovq .sk{height:44px;margin-top:8px}
+.qn{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--soft);font-size:.8125rem;margin:0 0 8px}.qn b{color:var(--text);font-weight:600}
+.qr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 4px;border-top:1px solid var(--line)}.qr:hover{background:var(--panel)}
+.qt{flex:1;display:grid;min-width:0}.qt b,.qt small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qt small{color:var(--soft);font-size:.8125rem}
+.qu{display:grid;justify-items:end;white-space:nowrap;font-size:.8125rem}.qu b{font-weight:600}.qu.lama b{color:var(--dn)}.qu small{color:var(--soft);font-size:.75rem}
+.qs{color:var(--soft);font-size:.75rem;margin-top:8px}
 .ovm{display:grid;grid-template-columns:1.5fr 1.1fr 1.25fr;gap:16px;margin-bottom:16px}
 .ovt{display:grid;grid-template-columns:1.2fr 1fr;gap:16px}
 .ovp{padding:16px 20px}.ovp>h3{display:flex;align-items:center;gap:8px;font-size:1rem;margin:0 0 12px}.ovp>h3>i{color:var(--bl);font-size:1rem}
@@ -137,15 +143,16 @@ html.vt *,html.vt *::before,html.vt *::after{transition:none!important}
 .ovtb .kel{max-width:150px;overflow:hidden;text-overflow:ellipsis}.ovtb .aks{color:var(--soft);text-align:center}
 .sbdg{display:inline-block;padding:4px 12px;border-radius:12px;font-size:.75rem;font-weight:600;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
 .sbdg.bl{--c:var(--bl)}.sbdg.or{--c:var(--or)}.sbdg.gr{--c:var(--gr)}.sbdg.gy{--c:var(--gy)}.sbdg.rd{--c:var(--rd)}
-.ovk>*,.ovm>*,.ovt>*,.ovh{animation:masuk .22s cubic-bezier(.22,1,.36,1) backwards}
+.ovq>*,.ovk>*,.ovm>*,.ovt>*,.ovh{animation:masuk .22s cubic-bezier(.22,1,.36,1) backwards}
 .ovk>:nth-child(2){animation-delay:.02s}.ovk>:nth-child(3){animation-delay:.04s}.ovk>:nth-child(4){animation-delay:.06s}.ovm>*{animation-delay:.08s}.ovt>*{animation-delay:.1s}
 /* mengikuti lebar area isi (bukan lebar layar), jadi ikut menyesuaikan saat panel digeser */
 #dash{container:isi/inline-size}
 @container isi (max-width:1428px){.ovt{grid-template-columns:1fr}}
 @container isi (max-width:1250px){.ovm{grid-template-columns:1fr 1fr}.ovm>:first-child{grid-column:1/-1}}
-@container isi (max-width:1088px){.ovk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container isi (max-width:720px){.ovk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container isi (max-width:900px){.ovq{grid-template-columns:1fr}}
 @container isi (max-width:720px){.ovm{grid-template-columns:1fr}}
 @container isi (max-width:610px){.ak{grid-template-columns:10px max-content minmax(0,1fr)}.ak time{display:none}}
-@container isi (max-width:480px){.ovk{grid-template-columns:1fr}.ovc b{font-size:1.75rem}}
+@container isi (max-width:480px){.ovk{grid-template-columns:1fr}}
 @media(max-width:900px){.ovh h1{font-size:1.25rem}}
 [data-theme=dark] .ovc,[data-theme=dark] .ovp{box-shadow:none}
