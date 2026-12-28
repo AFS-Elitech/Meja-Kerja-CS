@@ -216,7 +216,7 @@
       h += kartu(x);
     });
     if (a.length > batas) h += '<button type="button" class="btn pfl" data-lagi>Muat ' + Math.min(100, a.length - batas) + ' lagi</button>';
-    if (!a.length) h += '<div class="state">Tidak ada data. Ubah kata kunci atau filter.</div>';
+    if (!a.length) h += '<div class="state kosong">Tidak ada data. Ubah kata kunci atau filter.</div>';
     $('list').innerHTML = h;
   }
 

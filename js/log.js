@@ -135,7 +135,7 @@
       if (d != day) { day = d; h += '<div class="lg2-dy">' + esc(d) + '</div>'; }
       h += item(x);
     });
-    $('lgl').innerHTML = h || '<div class="state">Belum ada aktivitas yang cocok dengan filter ini.</div>';
+    $('lgl').innerHTML = h || '<div class="state kosong">Belum ada aktivitas yang cocok dengan filter ini.</div>';
     $('lgm').hidden = !st.more;
   }
 
