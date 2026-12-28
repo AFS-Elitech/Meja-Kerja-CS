@@ -36,7 +36,7 @@ function periode(){var d=new Date(),y=d.getFullYear(),q=Math.floor(d.getMonth()/
 function selesai(x){return /SELESAI|BATAL|CANCEL/i.test(x.status||'')}
 function muat(){var my=++muatKe;memuat=1;galat='';gambar();
  var j=api('jadwalDaftar').then(function(a){return a||[]},function(){return null});
- Promise.all([j].concat(periode().map(function(p){return api('laporanKomplain',p)}))).then(function(r){if(my!=muatKe)return;
+ return Promise.all([j].concat(periode().map(function(p){return api('laporanKomplain',p)}))).then(function(r){if(my!=muatKe)return;
   var js=r.shift();adaJadwal=!!js;jadwal={};(js||[]).forEach(function(x){x._t=baca(x.tgl);if(x._t!=null)jadwal[x.token]=x});
   var ada={};data=[];r.forEach(function(a){(a||[]).forEach(function(x){var k=x.token||x.no+'|'+x.tgl;if(ada[k])return;ada[k]=1;x._t=baca(x.tgl);data.push(x)})});
   memuat=0;gambar()}).catch(function(e){if(my!=muatKe)return;memuat=0;galat=e.message;gambar()})}
@@ -59,6 +59,11 @@ function pesanRangkum(){var r=rangkum(),b=bagi();
   '*Belum selesai minggu ini:*'].concat(r.belum.map(satu),r.belum.length?[]:['(tidak ada)'],['','*Selesai minggu ini:*'],r.beres.map(satu),r.beres.length?[]:['(tidak ada)']).join('\n')}
 function salin(t){var gagal=function(){toast('Gagal menyalin')};
  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).then(function(){toast('Disalin, tempel di WhatsApp')},gagal);gagal()}
+
+/* dipakai Overview: daftar komplain belum selesai dengan aturan yang sama seperti To-do */
+window.todoAntrean=function(){return muat().then(function(){if(galat)throw new Error(galat);if(!data)return null;var b=bagi(),h=kini();
+ var isi=function(x){return{id:x.token,customer:x.customer,produk:x.produk,keluhan:x.keluhan,umur:x._t==null?null:h-x._t,jadwal:!!jadwal[x.token]}};
+ return{nanti:b.nanti.length,baru:b.baru.map(isi),pr:b.pr.map(isi),hari:HARI}})};
 
 /* ---------- tampilan ---------- */
 var view=document.createElement('section');view.id='todo';view.hidden=true;view.setAttribute('aria-label','To-do komplain');$('app').appendChild(view);
