@@ -42,3 +42,11 @@ body #pfb .pfc-w input{width:100%;min-width:0}
  #app.mini>.tabs :is(.tab,.ovb,.tdb) i{width:22px;margin:0;text-align:center}}
 /* grafik tren tidak membesar berlebihan saat area lebar */
 .ovm .ovtc{max-height:320px}
+/* detail: kartu info (komplain, pelanggan, produk, bukti) berbagi seluruh lebar; kartu lain satu baris penuh */
+@media(min-width:901px){
+ #det{display:flex;flex-flow:row wrap;align-content:flex-start;gap:12px}
+ #det>*{flex:0 0 100%;margin-bottom:0}
+ #det>.info{flex:1 1 260px}
+ /* form memo yang menempel di halaman: kolom bertambah di layar lebar supaya tidak melar dan lebih pendek */
+ .mo.inl .mb>.g{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+}

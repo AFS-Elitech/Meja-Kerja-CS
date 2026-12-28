@@ -1,5 +1,5 @@
 :root:not([data-theme=dark]){--bg:#F7F8FC;--card:#fff;--text:#172B4D;--line:#E8EBF1;--panel:#F1F3F7;--ac:#204794;--acs:#EAF1FB;--ok:#22A06B;--bad:#E55353}
-#app *:not(i){font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+#app *:not(i){font-family:Inter,system-ui,sans-serif}
 .card,.pane{border-radius:12px;box-shadow:0 1px 3px rgba(23,43,77,.05)}
 .sbrand{display:flex;gap:8px;align-items:center;justify-content:space-between;font-weight:600;padding:0 8px 16px}
 #ind{display:none}
