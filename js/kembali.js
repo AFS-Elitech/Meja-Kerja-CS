@@ -178,15 +178,20 @@
       return;
     }
     if (b.dataset.kbBatal != null) {
-      var alasan = prompt('Tandai memo ' + D.nomor + ' sebagai batal kirim?\nAlasan (opsional):', '');
-      if (alasan === null) return;
-      b.disabled = true;
-      api('kembaliBatal', [D.nomor, alasan]).then(function () { selesai('Ditandai batal kirim'); }).catch(function (er) { b.disabled = false; toast(er.message); });
+      var no = D.nomor;
+      konfirmasi({ judul: 'Tandai batal kirim?', pesan: 'Memo ' + no + ' akan ditandai batal kirim.', isian: 'Alasan (opsional)', ok: 'Tandai batal kirim', batal: 'Kembali' }).then(function (alasan) {
+        if (alasan === null) return;
+        b.disabled = true;
+        api('kembaliBatal', [no, alasan]).then(function () { selesai('Ditandai batal kirim'); }).catch(function (er) { b.disabled = false; toast(er.message); });
+      });
       return;
     }
     if (b.dataset.kbDel) {
-      if (!confirm('Hapus catatan ini?')) return;
-      api('kembaliHapus', [D.nomor, b.dataset.kbDel]).then(function () { selesai('Catatan dihapus'); }).catch(function (er) { toast(er.message); });
+      var nm = D.nomor, id = b.dataset.kbDel;
+      konfirmasi({ judul: 'Hapus catatan ini?', pesan: 'Catatan pada memo ' + nm + ' akan dihapus.', ok: 'Hapus catatan', bahaya: 1 }).then(function (ya) {
+        if (ya === null) return;
+        api('kembaliHapus', [nm, id]).then(function () { selesai('Catatan dihapus'); }).catch(function (er) { toast(er.message); });
+      });
     }
   });
 

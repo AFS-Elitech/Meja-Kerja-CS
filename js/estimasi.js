@@ -44,7 +44,9 @@
     tampilBukti(det, token);
     sec.querySelector('#estJudul').onclick = function (e) { box.hidden = !box.hidden; if (e.detail) this.blur(); };
     sec.querySelector('#estDel').onclick = function () {
-      if (!D || !confirm('Hapus estimasi biaya ini beserta semua revisinya?')) return;
+      if (!D) return;
+      konfirmasi({ judul: 'Hapus estimasi biaya?', pesan: 'Estimasi ' + token + ' beserta semua revisinya akan dihapus.', ok: 'Hapus estimasi', bahaya: 1 }).then(function (ya) {
+      if (ya === null || !D) return;
       var beres = function () {
         sibuk(); try { localStorage.removeItem(kunci(token)); } catch (e) {}
         sec.hidden = true; tombol.classList.remove('on'); delete box.dataset.isi; D = null; minta = null; label(token);
@@ -52,6 +54,7 @@
       if (!D.riwayat.length) return beres();
       sibuk('Menghapus…');
       api('estimasiHapus', [token]).then(beres).catch(function (e) { sibuk(); toast(e.message); });
+      });
     };
     tombol.onclick = function () {
       // saklar: klik untuk menampilkan, klik lagi untuk menyembunyikan
